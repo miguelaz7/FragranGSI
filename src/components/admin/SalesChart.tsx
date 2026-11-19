@@ -3,58 +3,54 @@
 import { useState } from "react";
 import { formatEur } from "@/lib/format";
 
-type Day = { label: string; value: number };
+type Day = { label: string; value: number; count: number };
 
-// Gráfico de barras das vendas diárias. O último dia é "Hoje" e fica destacado.
-// Os valores aparecem ao passar o rato (ou com o teclado); o de hoje fica sempre visível.
+// Gráfico de barras das vendas diárias. Cada barra é um botão: ao escolher um dia,
+// o detalhe (valor e n.º de encomendas) aparece por cima. Começa em "Hoje".
 export function SalesChart({ days }: { days: Day[] }) {
-  const [active, setActive] = useState<number | null>(null);
-  const max = Math.max(...days.map((d) => d.value));
-
-  if (max === 0) {
-    return <p className="flex h-[220px] items-center justify-center text-sm text-admin-muted">Sem vendas nos últimos 7 dias.</p>;
-  }
-
   const today = days.length - 1;
+  const [active, setActive] = useState(today);
+  const max = Math.max(...days.map((d) => d.value));
+  const d = days[active];
+  const orders = (n: number) => `${n} ${n === 1 ? "encomenda" : "encomendas"}`;
 
   return (
-    <div>
-      <div className="flex h-[220px] items-end gap-3.5 border-b border-admin-line" aria-hidden>
-        {days.map((d, i) => {
-          const showValue = i === active || (active === null && i === today);
-          return (
-            <div
-              key={d.label}
-              className="relative flex h-full flex-1 flex-col items-center justify-end gap-2"
-              onMouseEnter={() => setActive(i)}
-              onMouseLeave={() => setActive(null)}
-            >
-              <span className={`text-[11px] whitespace-nowrap text-admin-muted ${showValue ? "" : "invisible"}`}>
-                {formatEur(d.value)}
-              </span>
-              <div
-                className={`w-full max-w-11 rounded-t-[4px] ${i === today ? "bg-[#8A6A2F]" : "bg-[#C9B68E]"} ${i === active ? "opacity-80" : ""}`}
-                style={{ height: `${Math.max((d.value / max) * 170, d.value > 0 ? 2 : 0)}px` }}
-              />
-            </div>
-          );
-        })}
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="vendas7" className="font-display text-xl font-extrabold">Vendas dos últimos 7 dias</h2>
+        <span aria-live="polite" className="text-sm font-bold text-link">
+          {active === today ? "Hoje" : `Dia ${d.label}`} · {formatEur(d.value)} · {orders(d.count)}
+        </span>
       </div>
-      <div className="mt-2 flex gap-3.5" aria-hidden>
-        {days.map((d) => (
-          <span key={d.label} className="flex-1 text-center text-xs text-admin-muted">{d.label}</span>
-        ))}
-      </div>
-
-      {/* Versão em tabela para leitores de ecrã */}
-      <table className="sr-only">
-        <caption>Vendas por dia</caption>
-        <tbody>
-          {days.map((d) => (
-            <tr key={d.label}><th scope="row">{d.label}</th><td>{formatEur(d.value)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+      {max === 0 ? (
+        <p className="flex h-[230px] items-center justify-center text-sm text-muted">Sem vendas nos últimos 7 dias.</p>
+      ) : (
+        <div>
+          <div role="group" aria-label="Vendas por dia, escolhe um dia para ver o detalhe" className="flex h-[230px] items-end gap-3 border-b-2 border-[#EEE9F6]">
+            {days.map((day, i) => (
+              <button
+                key={day.label}
+                type="button"
+                aria-pressed={i === active}
+                aria-label={`${day.label === "Hoje" ? "Hoje" : day.label}: ${formatEur(day.value)}, ${orders(day.count)}`}
+                onClick={() => setActive(i)}
+                className="flex h-full flex-1 cursor-pointer flex-col items-center justify-end gap-2"
+              >
+                <span className="text-xs font-bold whitespace-nowrap text-muted">{formatEur(Math.round(day.value))}</span>
+                <span
+                  className={`w-full max-w-12 rounded-t-[10px] transition-colors ${i === active ? "bg-violeta" : "bg-[#8F72FF] hover:bg-violeta/80"}`}
+                  style={{ height: `${Math.max((day.value / max) * 180, day.value > 0 ? 3 : 0)}px` }}
+                />
+              </button>
+            ))}
+          </div>
+          <div aria-hidden className="mt-2 flex gap-3">
+            {days.map((day) => (
+              <span key={day.label} className="flex-1 text-center text-xs font-semibold text-muted">{day.label}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

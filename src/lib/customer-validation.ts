@@ -30,12 +30,12 @@ function isValidNif(nif: string) {
 /** Os limites de tamanho são os dos campos do SAP. */
 export function validateCustomer(data: CustomerFields) {
   const errors: Record<string, string> = {};
-  if (data.name.split(/\s+/).length < 2 || data.name.length > 80) errors.name = "Indique o nome e o apelido (máx. 80 caracteres).";
+  if (data.name.split(/\s+/).length < 2 || data.name.length > 80) errors.name = "Indica o nome e o apelido (máx. 80 caracteres).";
   if (!/^\S+@\S+\.\S+$/.test(data.email)) errors.email = "Email inválido.";
   if (data.nif && !isValidNif(data.nif)) errors.nif = "NIF inválido.";
-  if (!data.address || data.address.length > 60) errors.address = "Indique a morada (máx. 60 caracteres).";
-  if (!/^\d{4}-\d{3}$/.test(data.postalCode)) errors.postalCode = "Use o formato 4700-000.";
-  if (!data.city || data.city.length > 40) errors.city = "Indique a localidade (máx. 40 caracteres).";
+  if (!data.address || data.address.length > 60) errors.address = "Indica a morada (máx. 60 caracteres).";
+  if (!/^\d{4}-\d{3}$/.test(data.postalCode)) errors.postalCode = "Usa o formato 4700-000.";
+  if (!data.city || data.city.length > 40) errors.city = "Indica a localidade (máx. 40 caracteres).";
   return errors;
 }
 

@@ -6,8 +6,8 @@ import { formatDuration, formatEur } from "@/lib/format";
 // Painéis do dashboard com dados que já existem antes do checkout:
 // catálogo/stock (SAP), carrinhos (BD local) e saúde da integração (IntegrationLog).
 
-const card = "flex flex-col gap-4 border border-admin-line bg-admin-card p-[22px]";
-const tile = "flex flex-col gap-1 border border-admin-line p-4";
+const card = "flex flex-col gap-4 rounded-3xl bg-white p-6";
+const tile = "flex flex-col gap-1 rounded-[18px] bg-nevoa p-4";
 
 const DAY = 24 * 60 * 60 * 1000;
 const ABANDONED_AFTER_MS = DAY; // carrinho sem mexer há mais de 24 h = abandonado
@@ -21,14 +21,14 @@ async function catalogOrNull(): Promise<CatalogProduct[] | null> {
 }
 
 function Tile({ label, value, tone, href }: { label: string; value: string | number; tone?: "warn" | "bad"; href?: string }) {
-  const color = tone === "bad" ? "text-erro" : tone === "warn" ? "text-[#9A5B00]" : "";
+  const color = tone === "bad" ? "text-erro" : tone === "warn" ? "text-[#B45309]" : "";
   const body = (
     <>
-      <span className="text-[13px] text-admin-muted">{label}</span>
-      <span className={`text-2xl font-bold tabular-nums ${color}`}>{value}</span>
+      <span className="text-[13px] text-muted">{label}</span>
+      <span className={`font-display text-2xl font-extrabold tabular-nums ${color}`}>{value}</span>
     </>
   );
-  return href ? <Link href={href} className={`${tile} hover:border-admin-text`}>{body}</Link> : <div className={tile}>{body}</div>;
+  return href ? <Link href={href} className={`${tile} btn-lift`}>{body}</Link> : <div className={tile}>{body}</div>;
 }
 
 /** Estado do catálogo: o que está à venda, valor do stock e o que precisa de atenção. */
@@ -80,7 +80,7 @@ export async function CartsPanel({ now }: { now: Date }) {
 
   return (
     <section aria-labelledby="carrinhos" className={`${card} flex-[1_1_360px]`}>
-      <h2 id="carrinhos" className="text-base font-bold">Carrinhos</h2>
+      <h2 id="carrinhos" className="font-display text-xl font-extrabold">Carrinhos</h2>
       <div className="grid grid-cols-2 gap-3">
         <Tile label="Ativos (últimas 24 h)" value={active.length} />
         <Tile label="Valor nos ativos" value={catalog ? formatEur(value(active.flatMap((c) => c.items))) : "—"} />
@@ -88,13 +88,13 @@ export async function CartsPanel({ now }: { now: Date }) {
         <Tile label="Valor nos abandonados" value={catalog ? formatEur(value(abandoned.flatMap((c) => c.items))) : "—"} />
       </div>
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-semibold">Mais adicionados ao carrinho</span>
+        <span className="text-[13px] font-bold">Mais adicionados ao carrinho</span>
         {top.length === 0 ? (
-          <span className="text-sm text-admin-muted">Ainda não há carrinhos com artigos.</span>
+          <span className="text-sm text-muted">Ainda não há carrinhos com artigos.</span>
         ) : (
           <ul className="flex flex-col">
             {top.map(([code, qty]) => (
-              <li key={code} className="flex justify-between gap-4 border-b border-admin-line py-2 text-sm last:border-0">
+              <li key={code} className="flex justify-between gap-4 border-b border-linha-2 py-2 text-sm last:border-0">
                 <span>{nameOf.get(code) ?? code}</span>
                 <span className="font-semibold tabular-nums">{qty} un.</span>
               </li>
@@ -102,7 +102,7 @@ export async function CartsPanel({ now }: { now: Date }) {
           </ul>
         )}
       </div>
-      <span className="text-xs text-admin-muted">Abandonado = sem alterações há mais de 24 h. Valores com os preços atuais do SAP.</span>
+      <span className="text-xs text-muted">Abandonado = sem alterações há mais de 24 h. Valores com os preços atuais do SAP.</span>
     </section>
   );
 }
@@ -123,15 +123,15 @@ export async function IntegrationHealth({ now }: { now: Date }) {
   return (
     <section aria-labelledby="saude" className={`${card} flex-[1_1_360px]`}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="saude" className="text-base font-bold">Saúde da integração <span className="font-normal text-admin-muted">(7 dias)</span></h2>
-        <Link href="/admin/integracao" className="text-[13px] underline">Ver registo</Link>
+        <h2 id="saude" className="font-display text-xl font-extrabold">Saúde da integração <span className="font-normal text-muted">(7 dias)</span></h2>
+        <Link href="/admin/integracao" className="text-sm font-bold text-link hover:underline">Ver registo</Link>
       </div>
       {stats.length === 0 ? (
-        <span className="text-sm text-admin-muted">Sem chamadas nos últimos 7 dias.</span>
+        <span className="text-sm text-muted">Sem chamadas nos últimos 7 dias.</span>
       ) : (
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-admin-muted">
-            <tr className="border-b border-admin-line">
+          <thead className="text-xs text-muted">
+            <tr className="border-b border-linha-2">
               <th className="py-2 font-medium">Sistema</th>
               <th className="py-2 text-right font-medium">Chamadas</th>
               <th className="py-2 text-right font-medium">Taxa de erro</th>
@@ -147,7 +147,7 @@ export async function IntegrationHealth({ now }: { now: Date }) {
               const open = pendingBy.get(s.system) ?? 0;
               const rate = total ? Math.round((errors / total) * 100) : 0;
               return (
-                <tr key={s.system} className="border-b border-admin-line last:border-0">
+                <tr key={s.system} className="border-b border-linha-2 last:border-0">
                   <td className="py-2.5 font-semibold">{s.system}</td>
                   <td className="py-2.5 text-right tabular-nums">{total}</td>
                   <td className={`py-2.5 text-right tabular-nums ${rate > 10 ? "font-semibold text-erro" : ""}`}>{rate}%</td>

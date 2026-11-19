@@ -5,10 +5,10 @@ import { changePassword, login, register, updateProfile, type AccountFormState }
 import { useKeptForm } from "@/lib/use-kept-form";
 
 const inputClass =
-  "h-12 w-full border border-loja-line bg-loja-bg px-3 text-[15px] placeholder:text-loja-muted/60 focus:border-ouro focus:outline-none aria-[invalid=true]:border-[#F2B8B5]";
-const primaryButton = "h-13 w-full bg-ouro px-8 font-semibold text-loja-bg hover:opacity-90 disabled:opacity-60";
-const secondaryButton = "h-12 border border-ouro px-6 text-sm font-semibold text-ouro hover:bg-ouro hover:text-loja-bg disabled:opacity-60";
-const errorText = "text-sm leading-snug text-[#F2B8B5]";
+  "h-13 w-full rounded-2xl border-2 border-linha bg-white px-4 text-base placeholder:text-muted/70 focus:border-violeta focus:outline-none aria-[invalid=true]:border-erro";
+const primaryButton = "btn-lift h-14.5 w-full cursor-pointer rounded-full bg-violeta px-8 text-base font-bold text-white disabled:opacity-60";
+const secondaryButton = "btn-lift h-12 cursor-pointer rounded-full border-2 border-ink px-6 text-[15px] font-bold disabled:opacity-60";
+const errorText = "text-sm font-semibold leading-snug text-erro";
 
 type FieldProps = ComponentProps<"input"> & { name: string; label: string; hint?: string; state: AccountFormState };
 
@@ -16,7 +16,7 @@ function Field({ name, label, hint, state, ...rest }: FieldProps) {
   const error = state?.errors?.[name];
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm">{label}</label>
+      <label htmlFor={name} className="text-sm font-bold">{label}</label>
       <input
         id={name}
         name={name}
@@ -28,7 +28,7 @@ function Field({ name, label, hint, state, ...rest }: FieldProps) {
       {error ? (
         <span id={`${name}-erro`} className={errorText}>{error}</span>
       ) : (
-        hint && <span id={`${name}-ajuda`} className="text-[13px] text-loja-muted">{hint}</span>
+        hint && <span id={`${name}-ajuda`} className="text-[13px] text-muted">{hint}</span>
       )}
     </div>
   );
@@ -40,7 +40,7 @@ function PasswordField({ name, label, hint, state, ...rest }: FieldProps) {
   const error = state?.errors?.[name];
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm">{label}</label>
+      <label htmlFor={name} className="text-sm font-bold">{label}</label>
       <div className="relative">
         <input
           id={name}
@@ -56,7 +56,7 @@ function PasswordField({ name, label, hint, state, ...rest }: FieldProps) {
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
           aria-label={visible ? "Esconder palavra-passe" : "Mostrar palavra-passe"}
-          className="absolute inset-y-0 right-0 px-3 text-[13px] text-loja-muted hover:text-ouro"
+          className="absolute inset-y-0 right-0 cursor-pointer px-4 text-[13px] font-bold text-muted hover:text-violeta"
         >
           {visible ? "Esconder" : "Mostrar"}
         </button>
@@ -64,7 +64,7 @@ function PasswordField({ name, label, hint, state, ...rest }: FieldProps) {
       {error ? (
         <span id={`${name}-erro`} className={errorText}>{error}</span>
       ) : (
-        hint && <span id={`${name}-ajuda`} className="text-[13px] text-loja-muted">{hint}</span>
+        hint && <span id={`${name}-ajuda`} className="text-[13px] text-muted">{hint}</span>
       )}
     </div>
   );
@@ -73,7 +73,7 @@ function PasswordField({ name, label, hint, state, ...rest }: FieldProps) {
 function Message({ state }: { state: AccountFormState }) {
   // Com erros nos campos, a mensagem geral só repetia o que já está assinalado
   if (!state?.message || state.errors) return null;
-  return <p role={state.ok ? "status" : "alert"} className={state.ok ? "text-sm text-stock-ok" : errorText}>{state.message}</p>;
+  return <p role={state.ok ? "status" : "alert"} className={state.ok ? "text-sm font-semibold text-em-stock" : errorText}>{state.message}</p>;
 }
 
 const twoColumns = "grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] items-start gap-4";
@@ -108,22 +108,22 @@ export function RegisterForm({ voltar }: { voltar: string }) {
         <Field name="postalCode" label="Código postal" placeholder="4700-000" autoComplete="postal-code" inputMode="numeric" state={state} />
         <Field name="city" label="Localidade" autoComplete="address-level2" maxLength={40} state={state} />
       </div>
-      <Field name="nif" label="NIF (opcional)" hint="Sem NIF, as faturas saem como consumidor final." inputMode="numeric" maxLength={11} state={state} />
+      <Field name="nif" label="NIF (opcional, para as faturas)" hint="Sem NIF, as faturas saem como consumidor final." inputMode="numeric" maxLength={11} state={state} />
       <div className="flex flex-col gap-1.5">
-        <label className="flex items-start gap-2.5 text-sm leading-snug">
+        <label className="flex items-start gap-2.5 text-sm leading-normal text-muted-2">
           <input
             type="checkbox"
             name="terms"
             aria-invalid={termsError ? true : undefined}
             aria-describedby={termsError ? "terms-erro" : undefined}
-            className="mt-0.5 size-4 shrink-0 accent-ouro"
+            className="mt-0.5 size-5 shrink-0 accent-violeta"
           />
           Aceito os termos e a política de privacidade.
         </label>
         {termsError && <span id="terms-erro" className={errorText}>{termsError}</span>}
       </div>
       <Message state={state} />
-      <button type="submit" disabled={pending} className={primaryButton}>{pending ? "A criar a sua conta…" : "Criar conta"}</button>
+      <button type="submit" disabled={pending} className={primaryButton}>{pending ? "A criar a tua conta…" : "Criar conta"}</button>
     </form>
   );
 }
@@ -135,7 +135,7 @@ export function ProfileForm({ profile, email }: { profile: Profile; email: strin
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-5">
       <Field name="name" label="Nome completo" autoComplete="name" maxLength={80} defaultValue={profile.name} state={state} />
-      <Field name="email" label="Email" type="email" autoComplete="email" hint="É com este email que entra na loja." defaultValue={email} state={state} />
+      <Field name="email" label="Email" type="email" autoComplete="email" hint="É com este email que entras na loja." defaultValue={email} state={state} />
       <Field name="address" label="Morada" autoComplete="street-address" maxLength={60} defaultValue={profile.address ?? ""} state={state} />
       <div className={twoColumns}>
         <Field name="postalCode" label="Código postal" autoComplete="postal-code" inputMode="numeric" defaultValue={profile.postalCode ?? ""} state={state} />

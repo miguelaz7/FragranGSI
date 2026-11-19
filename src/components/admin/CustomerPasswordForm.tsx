@@ -16,10 +16,10 @@ export function CustomerPasswordForm({ id }: { id: string }) {
           name="password"
           type="password"
           autoComplete="new-password"
-          className="h-10 w-60 border border-[#D4D0C8] bg-admin-card px-3 text-sm font-normal focus:border-admin-text focus:outline-none"
+          className="h-11 w-60 rounded-xl border-2 border-linha bg-white px-3.5 text-sm font-normal focus:border-violeta focus:outline-none"
         />
       </label>
-      <button type="submit" disabled={pending} className="h-10 border border-admin-text px-4 text-[13px] font-semibold hover:bg-admin-bg disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn-lift h-11 cursor-pointer rounded-full border-2 border-ink px-5 text-sm font-bold disabled:opacity-60">
         {pending ? "A guardar…" : "Definir"}
       </button>
       {message && <span role="status" className="basis-full text-sm">{message}</span>}

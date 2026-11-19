@@ -46,17 +46,17 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
   if (!/^[A-Z0-9-]{3,40}$/.test(sapProduct) || !sapProduct.startsWith(prefix)) {
     errors.sapProduct = `Código SAP inválido: tem de começar por ${prefix} (ex.: ${prefix}002-093).`;
   }
-  if (mode === "novo" && (!name || name.length > 40)) errors.name = "Indique o nome do perfume (máx. 40 caracteres).";
+  if (mode === "novo" && (!name || name.length > 40)) errors.name = "Indica o nome do perfume (máx. 40 caracteres).";
   if (mode === "novo" && price !== null && !(price > 0 && price <= 9999.99)) errors.price = "Preço entre 0,01 € e 9 999,99 €.";
   if (mode === "novo" && !(Number.isInteger(stock) && stock >= 0 && stock <= MAX_STOCK_ENTRY)) errors.stock = `Quantidade inteira entre 0 e ${MAX_STOCK_ENTRY}.`;
-  if (!data.family) errors.family = "Indique a família olfativa.";
-  if (!GENDERS.some((g) => g.value === data.gender)) errors.gender = "Escolha o género.";
-  if (!CONCENTRATIONS.includes(data.concentration)) errors.concentration = "Escolha a concentração.";
+  if (!data.family) errors.family = "Indica a família olfativa.";
+  if (!GENDERS.some((g) => g.value === data.gender)) errors.gender = "Escolhe o género.";
+  if (!CONCENTRATIONS.includes(data.concentration)) errors.concentration = "Escolhe a concentração.";
   if (!(Number.isInteger(data.sizeMl) && data.sizeMl > 0 && data.sizeMl <= 1000)) errors.sizeMl = "Tamanho em ml inválido.";
   for (const f of ["topNotes", "heartNotes", "baseNotes", "description"] as const) {
     if (!data[f]) errors[f] = "Campo obrigatório.";
   }
-  if (Object.keys(errors).length > 0) return { ok: false, message: "Corrija os campos assinalados.", errors };
+  if (Object.keys(errors).length > 0) return { ok: false, message: "Corrige os campos assinalados.", errors };
 
   if (mode === "novo" && (await db.productInfo.findUnique({ where: { sapProduct } }))) {
     return { ok: false, message: "Já existe uma ficha para este código.", errors: { sapProduct: "Código já usado." } };
@@ -121,7 +121,7 @@ export type StockFormState = { ok: boolean; message: string } | null;
 export async function addStock(_prev: StockFormState, fd: FormData): Promise<StockFormState> {
   const quantity = Number(text(fd, "quantity"));
   if (!(Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_STOCK_ENTRY)) {
-    return { ok: false, message: `Indique uma quantidade inteira entre 1 e ${MAX_STOCK_ENTRY}.` };
+    return { ok: false, message: `Indica uma quantidade inteira entre 1 e ${MAX_STOCK_ENTRY}.` };
   }
   try {
     await addStockEntry(text(fd, "sapProduct"), quantity);
@@ -137,7 +137,7 @@ export type PriceFormState = { ok: boolean; message: string } | null;
 /** Altera o preço de venda, com IVA. */
 export async function changePrice(_prev: PriceFormState, fd: FormData): Promise<PriceFormState> {
   const price = Number(text(fd, "price").replace(",", "."));
-  if (!(price > 0 && price <= 9999.99)) return { ok: false, message: "Indique um preço entre 0,01 € e 9 999,99 €." };
+  if (!(price > 0 && price <= 9999.99)) return { ok: false, message: "Indica um preço entre 0,01 € e 9 999,99 €." };
 
   try {
     await changeProductPrice(text(fd, "sapProduct"), Number(price.toFixed(2)));

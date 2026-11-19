@@ -1,18 +1,18 @@
 import { Suspense } from "react";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AnalystProvider } from "@/components/admin/AnalystProvider";
 import { AnalystWidget } from "@/components/admin/AnalystWidget";
 
-// Layout do backoffice (tema claro, barra lateral escura).
+// Layout do backoffice (fundo névoa, barra lateral escura).
 // TODO: proteger /admin (role admin no User) antes de ir para produção.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     // O AnalystProvider guarda as conversas do Analista IA para todo o backoffice
     <AnalystProvider>
-      <div className="flex min-h-screen flex-wrap bg-admin-bg text-admin-text">
-        <AdminNav />
+      <div className="flex min-h-screen flex-wrap bg-nevoa text-ink">
+        <AdminSidebar />
         {/* pb-20: espaço para o separador do Analista IA não tapar o fim da página */}
-        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 px-4 pt-8 pb-20 sm:px-10">
+        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-[clamp(16px,3vw,40px)] pt-7 pb-20">
           {children}
         </main>
       </div>

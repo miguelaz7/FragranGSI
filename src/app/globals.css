@@ -1,29 +1,128 @@
 @import "tailwindcss";
 
-/* Paleta definida no CLAUDE.md. Usar como classes: bg-loja-bg, text-ouro, border-admin-line… */
+/* Visual "pop" (fragrangsi-design/DESIGN.md). Usar como classes:
+   bg-ink, text-violeta, bg-lima, bg-floral-tint, rounded-card, font-display… */
 @theme {
-  /* Loja (tema escuro) */
-  --color-loja-bg: #12110f;
-  --color-loja-surface: #1c1a17;
-  --color-loja-line: #2e2a25;
-  --color-loja-text: #efe9df;
-  --color-loja-muted: #a39a8c;
-  --color-ouro: #c9a96e;
-  --color-stock-ok: #a8d5b0;
-  --color-stock-low: #e8b96a;
+  /* Base */
+  --color-ink: #16121d; /* texto e fundos escuros */
+  --color-ink-2: #221c2c; /* inputs e cartões sobre fundo escuro */
+  --color-ink-3: #2a2336; /* hover e pills sobre fundo escuro */
+  --color-ink-line: #3a3347; /* linhas sobre fundo escuro */
+  --color-nevoa: #f4f1fa; /* secções e inputs */
+  --color-linha: #e2dcec;
+  --color-linha-2: #f0ecf6;
+  --color-violeta: #5b2eff; /* ação principal */
+  --color-violeta-claro: #ede7ff;
+  --color-link: #4a22e0;
+  --color-lima: #d4ff3f; /* destaques; texto sempre ink por cima */
+  --color-muted: #5e5670; /* texto secundário sobre branco */
+  --color-muted-2: #3d3550; /* texto secundário sobre fundos pastel */
+  --color-muted-escuro: #b8b0c8; /* texto secundário sobre fundo escuro */
+  --color-muted-claro: #d5cee3;
 
-  /* Backoffice (tema claro) */
-  --color-admin-bg: #f7f6f3;
-  --color-admin-card: #ffffff;
-  --color-admin-line: #e4e1db;
-  --color-admin-text: #1a1917;
-  --color-admin-muted: #5f5b54;
-  --color-sucesso: #1f7a4d;
-  --color-erro: #b3261e;
+  /* Famílias olfativas: cor forte + fundo pastel dos cartões */
+  --color-amadeirado: #2f6b4f;
+  --color-amadeirado-tint: #e3ebd3;
+  --color-floral: #ff4f9a;
+  --color-floral-tint: #ffd6e7;
+  --color-oriental: #ff7a1a;
+  --color-oriental-tint: #ffe0c7;
+  --color-citrico: #ffc300;
+  --color-citrico-tint: #fff3b0;
+  --color-aquatico: #2bb3f0;
+  --color-aquatico-tint: #d3f0ff;
+  --color-verde: #3e9b5f;
+  --color-verde-tint: #d9f5e3;
+  --color-gourmand: #8c5bff;
+  --color-gourmand-tint: #e9ddff;
+
+  /* Estados */
+  --color-em-stock: #1f9d55;
+  --color-pendente-bg: #fff3b0;
+  --color-pendente: #6b4e00;
+  --color-enviada-bg: #d3f0ff;
+  --color-enviada: #0b4f6c;
+  --color-entregue-bg: #d9f5e3;
+  --color-entregue: #145a32;
+  --color-erro-bg: #ffd6e7;
+  --color-erro: #9b1047;
+
+  /* Forma */
+  --radius-section: 40px;
+  --radius-card: 28px;
+
+  /* Movimento (desligado com prefers-reduced-motion, mais abaixo) */
+  --animate-marquee: marquee 34s linear infinite;
+  --animate-spin-slow: spin 32s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-live: live 1.6s ease-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes live {
+    0% { box-shadow: 0 0 0 0 rgb(31 157 85 / 0.5); }
+    100% { box-shadow: 0 0 0 10px rgb(31 157 85 / 0); }
+  }
+
 }
 
 /* As fontes são carregadas em layout.tsx (next/font) e expostas como variáveis */
 @theme inline {
-  --font-serif: var(--font-bodoni);
-  --font-sans: var(--font-manrope);
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-bricolage); /* títulos, 800 */
+  --font-accent: var(--font-instrument); /* palavra de destaque, itálico */
+}
+
+/* Cartões: sobem 6px com sombra */
+@utility lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px -24px rgb(22 18 29 / 0.45);
+  }
+}
+
+/* Botões: sobem 2px e ganham brilho */
+@utility btn-lift {
+  transition: transform 0.15s ease, filter 0.15s ease;
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+}
+
+/* Títulos: Bricolage 800 apertado */
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+}
+
+@layer base {
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-violeta);
+    outline-offset: 3px;
+  }
+}
+
+/* Quem pede menos movimento não vê animações nem transições */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

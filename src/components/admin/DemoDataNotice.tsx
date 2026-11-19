@@ -13,13 +13,13 @@ export async function DemoDataNotice({ offerCreate = false }: { offerCreate?: bo
 
   if (demo > 0) {
     return (
-      <div role="status" className="flex flex-wrap items-center justify-between gap-3 border border-[#E8D9B5] bg-[#FBF6EA] px-4 py-3 text-sm">
+      <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-citrico-tint px-5 py-3.5 text-sm">
         <span>
           <strong>Dados de demonstração:</strong> {demo} encomendas fictícias estão incluídas nos números
           {real > 0 ? ` (e ${real} reais)` : ""}.
         </span>
         <form action={removeDemoData}>
-          <button type="submit" className="h-9 border border-[#C9A96E] px-4 text-[13px] font-semibold hover:bg-white">Apagar dados de demonstração</button>
+          <button type="submit" className="btn-lift h-10 cursor-pointer rounded-full border-2 border-ink px-4 text-[13px] font-bold">Apagar dados de demonstração</button>
         </form>
       </div>
     );
@@ -27,10 +27,10 @@ export async function DemoDataNotice({ offerCreate = false }: { offerCreate?: bo
 
   if (offerCreate && real === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-admin-line bg-admin-card px-4 py-3 text-sm">
-        <span className="text-admin-muted">Ainda não há vendas. Para experimentar o dashboard e o analista, pode gerar 30 dias de encomendas fictícias.</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-white px-5 py-3.5 text-sm">
+        <span className="text-muted">Ainda não há vendas. Para experimentar o dashboard e o analista, podes gerar 30 dias de encomendas fictícias.</span>
         <form action={createDemoData}>
-          <button type="submit" className="h-9 bg-admin-text px-4 text-[13px] font-semibold text-white hover:bg-black">Gerar dados de demonstração</button>
+          <button type="submit" className="btn-lift h-10 cursor-pointer rounded-full bg-ink px-4 text-[13px] font-bold text-white">Gerar dados de demonstração</button>
         </form>
       </div>
     );

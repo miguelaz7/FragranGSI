@@ -20,7 +20,7 @@ function rateLimited(ip: string) {
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (rateLimited(ip)) {
-    return Response.json({ error: "Demasiados pedidos. Tente novamente dentro de um minuto." }, { status: 429 });
+    return Response.json({ error: "Demasiados pedidos. Tenta outra vez daqui a um minuto." }, { status: 429 });
   }
 
   let body: Record<string, unknown>;
@@ -39,12 +39,12 @@ export async function POST(req: Request) {
   if (typeof body.texto === "string" && body.texto.trim()) answers.texto = body.texto.trim().slice(0, MAX_TEXT);
 
   if (!answers.ocasiao && !answers.notas && !answers.intensidade && !answers.texto) {
-    return Response.json({ error: "Responda a pelo menos uma pergunta ou descreva o que procura." }, { status: 400 });
+    return Response.json({ error: "Responde a pelo menos uma pergunta ou descreve o que procuras." }, { status: 400 });
   }
 
   try {
     return Response.json(await recommend(answers));
   } catch {
-    return Response.json({ error: "Não foi possível consultar o catálogo agora. Tente novamente dentro de momentos." }, { status: 503 });
+    return Response.json({ error: "Não foi possível consultar o catálogo agora. Tenta outra vez daqui a pouco." }, { status: 503 });
   }
 }

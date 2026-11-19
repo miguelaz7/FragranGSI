@@ -33,7 +33,7 @@ export async function updateSapPrice(sapProduct: string, price: number, referenc
   });
 
   if (records.some((r) => !r.IsActiveEntity)) {
-    throw new IntegrationError("SAP", "Este preço tem um rascunho aberto no SAP. Grave-o ou cancele-o em Manage Prices e tente de novo.");
+    throw new IntegrationError("SAP", "Este preço tem um rascunho aberto no SAP. Grava-o ou cancela-o em Manage Prices e tenta de novo.");
   }
   const now = new Date();
   const current = records.find(

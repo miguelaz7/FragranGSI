@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Pedido inválido." }, { status: 400 });
   }
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
-    return Response.json({ error: "Escreva uma pergunta." }, { status: 400 });
+    return Response.json({ error: "Escreve uma pergunta." }, { status: 400 });
   }
 
   try {

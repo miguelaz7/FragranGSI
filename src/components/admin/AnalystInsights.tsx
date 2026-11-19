@@ -15,10 +15,10 @@ const TOPICS = [
 
 function Fact({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "up" | "down" }) {
   return (
-    <div className="flex flex-col gap-0.5 border-b border-admin-line py-2.5 last:border-0">
-      <span className="text-xs text-admin-muted">{label}</span>
-      <span className="text-sm font-semibold">{value}</span>
-      {note && <span className={`text-xs ${tone === "up" ? "text-sucesso" : tone === "down" ? "text-erro" : "text-admin-muted"}`}>{note}</span>}
+    <div className="flex flex-col gap-0.5 border-b-2 border-nevoa py-2.5 last:border-0">
+      <span className="text-xs text-muted">{label}</span>
+      <span className="font-display text-base font-extrabold">{value}</span>
+      {note && <span className={`text-xs ${tone === "up" ? "text-em-stock" : tone === "down" ? "text-erro" : "text-muted"}`}>{note}</span>}
     </div>
   );
 }
@@ -38,10 +38,10 @@ export async function AnalystInsights() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="border border-admin-line bg-admin-card p-4">
-        <h2 className="mb-1 text-sm font-semibold">O que o analista está a ver</h2>
+      <section className="rounded-3xl bg-white p-5">
+        <h2 className="mb-1 font-display text-lg font-extrabold">O que o analista está a ver</h2>
         {week.encomendas === 0 && prev.encomendas === 0 ? (
-          <p className="py-2 text-[13px] text-admin-muted">Ainda não há encomendas nos últimos 14 dias.</p>
+          <p className="py-2 text-[13px] text-muted">Ainda não há encomendas nos últimos 14 dias.</p>
         ) : (
           <>
             <Fact
@@ -61,14 +61,14 @@ export async function AnalystInsights() {
           </>
         )}
         <Fact label="Erros de integração por resolver" value={String(openErrors)} tone={openErrors ? "down" : undefined} />
-        {s.avisoDados && <p className="mt-2 text-xs text-[#9A5B00]">Inclui dados de demonstração.</p>}
+        {s.avisoDados && <p className="mt-2 text-xs text-[#B45309]">Inclui dados de demonstração.</p>}
       </section>
 
-      <section className="flex flex-col gap-3 border border-admin-line bg-admin-card p-4">
-        <h2 className="text-sm font-semibold">Perguntas sugeridas</h2>
+      <section className="flex flex-col gap-3 rounded-3xl bg-white p-5">
+        <h2 className="font-display text-lg font-extrabold">Perguntas sugeridas</h2>
         {TOPICS.map((t) => (
           <div key={t.title} className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold tracking-wide text-admin-muted uppercase">{t.title}</span>
+            <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">{t.title}</span>
             {t.questions.map((q) => <AskButton key={q} question={q} />)}
           </div>
         ))}

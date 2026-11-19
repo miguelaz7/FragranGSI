@@ -20,7 +20,7 @@ import { db } from "@/lib/db";
 
 export type AccountFormState = { ok?: boolean; message: string; errors?: Record<string, string> } | null;
 
-const NIF_REJECTED = "Este NIF não foi aceite. Confirme o número.";
+const NIF_REJECTED = "Este NIF não foi aceite. Confirma o número.";
 
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
 // Espaços numa password contam: só o resto dos campos leva trim
@@ -40,7 +40,7 @@ function profileFields(fd: FormData) {
 export async function login(_prev: AccountFormState, fd: FormData): Promise<AccountFormState> {
   const email = text(fd, "email").toLowerCase();
   if (await tooManyAttempts(email)) {
-    return { message: "Demasiadas tentativas. Tente novamente dentro de 15 minutos." };
+    return { message: "Demasiadas tentativas. Tenta outra vez daqui a 15 minutos." };
   }
 
   const user = await db.user.findUnique({ where: { email } });
@@ -70,20 +70,20 @@ export async function register(_prev: AccountFormState, fd: FormData): Promise<A
   // O formulário tem nome e apelido separados: o erro aparece no campo em falta
   if (errors.name) {
     delete errors.name;
-    if (!firstName) errors.firstName = "Indique o nome.";
-    if (!lastName) errors.lastName = "Indique o apelido.";
+    if (!firstName) errors.firstName = "Indica o nome.";
+    if (!lastName) errors.lastName = "Indica o apelido.";
   }
   const passwordProblem = validatePassword(password);
   if (passwordProblem) errors.password = passwordProblem;
-  if (fd.get("terms") !== "on") errors.terms = "Tem de aceitar os termos para criar conta.";
+  if (fd.get("terms") !== "on") errors.terms = "Tens de aceitar os termos para criar conta.";
   if (!errors.email && (await db.user.findUnique({ where: { email: data.email } }))) {
     errors.email = "Já existe uma conta com este email.";
   }
-  if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
+  if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
   // Se o Moloni ou o SAP falharem, a conta fica criada e o erro fica no monitor de integração
   const result = await registerCustomer({ ...data, passwordHash: await hashPassword(password) });
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: NIF_REJECTED } };
+  if (result.nifRejected) return { message: "Corrige os campos assinalados.", errors: { nif: NIF_REJECTED } };
 
   await createSession(result.user.id);
   await attachCartToUser(result.user.id);
@@ -106,10 +106,10 @@ export async function updateProfile(_prev: AccountFormState, fd: FormData): Prom
   if (!errors.email && changes.email !== user.email && (await db.user.findUnique({ where: { email: changes.email } }))) {
     errors.email = "Já existe uma conta com este email.";
   }
-  if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
+  if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
   const result = await updateCustomer(user.id, changes);
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: NIF_REJECTED } };
+  if (result.nifRejected) return { message: "Corrige os campos assinalados.", errors: { nif: NIF_REJECTED } };
 
   refresh();
   if (result.moloniOk && result.sapOk) return { ok: true, message: "Dados atualizados." };
@@ -121,16 +121,16 @@ export async function changePassword(_prev: AccountFormState, fd: FormData): Pro
   if (!user) redirect("/conta");
 
   if (await tooManyAttempts(user.email)) {
-    return { message: "Demasiadas tentativas. Tente novamente dentro de 15 minutos." };
+    return { message: "Demasiadas tentativas. Tenta outra vez daqui a 15 minutos." };
   }
   if (!(await verifyPassword(secret(fd, "current"), user))) {
     await recordFailedAttempt(user.email);
-    return { message: "Corrija os campos assinalados.", errors: { current: "A palavra-passe atual está incorreta." } };
+    return { message: "Corrige os campos assinalados.", errors: { current: "A palavra-passe atual está incorreta." } };
   }
 
   const password = secret(fd, "password");
   const problem = validatePassword(password);
-  if (problem) return { message: "Corrija os campos assinalados.", errors: { password: problem } };
+  if (problem) return { message: "Corrige os campos assinalados.", errors: { password: problem } };
 
   await db.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(password) } });
   await destroyOtherSessions(user.id); // quem tinha a password antiga deixa de ter acesso
