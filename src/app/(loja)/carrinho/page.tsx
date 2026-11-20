@@ -5,10 +5,10 @@ import { connection } from "next/server";
 import { getCartView } from "@/lib/cart";
 import { getStoreCatalog, stockLabel } from "@/lib/catalog";
 import { formatEur } from "@/lib/format";
-import { PAGE, bottleFor, familyStyle } from "@/lib/design";
+import { PAGE, familyStyle } from "@/lib/design";
 import { CatalogError } from "@/components/loja/CatalogError";
 import { QuickAdd } from "@/components/loja/QuickAdd";
-import { Bottle } from "@/components/ui/Bottle";
+import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
@@ -49,7 +49,7 @@ async function Upsell({ inCart }: { inCart: string[] }) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
         {picks.map((p) => (
           <div key={p.sapProduct} className={`flex items-center gap-3 rounded-3xl px-3.5 py-3 ${familyStyle(p.info?.family).tintClass}`}>
-            <Bottle {...bottleFor(p.sapProduct, p.info?.family)} width={56} simple className="shrink-0" />
+            <Bottle code={p.sapProduct} width={56} className="shrink-0" />
             <Link href={`/produto/${encodeURIComponent(p.sapProduct)}`} className="flex min-w-0 flex-auto flex-col gap-0.5">
               <span className="text-base font-extrabold">{p.name}</span>
               <span className="text-[13px] text-muted-2">{formatEur(p.price!)}{p.info && ` · ${p.info.sizeMl} ml`}</span>
@@ -104,7 +104,7 @@ async function Cart() {
                     aria-hidden
                     className={`flex h-36 w-30 shrink-0 items-end justify-center rounded-[20px] ${familyStyle(p?.info?.family).tintClass}`}
                   >
-                    <Bottle {...bottleFor(line.sapProduct, p?.info?.family)} width={90} className="mb-1.5" />
+                    <Bottle code={line.sapProduct} width={90} className="mb-1.5" />
                   </Link>
                   <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
                     {p?.info && <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">{p.info.family}</span>}

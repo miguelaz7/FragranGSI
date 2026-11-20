@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatEur } from "@/lib/format";
 import { PAGE } from "@/lib/design";
-import { Bottle } from "@/components/ui/Bottle";
+import Bottle from "@/components/Bottle";
 import { Pill } from "@/components/ui/Pill";
 import { Accent } from "@/components/ui/Title";
 import { logout } from "./actions";
@@ -68,9 +68,9 @@ function SignIn({ creating, voltar }: { creating: boolean; voltar: string }) {
       <div className="relative order-2 flex min-h-[620px] flex-[1_1_520px] flex-col justify-end gap-8 overflow-hidden rounded-section bg-violeta p-[clamp(28px,4vw,56px)] text-white lg:order-1">
         <div aria-hidden className="relative flex h-[330px] items-end justify-center">
           <div className="absolute bottom-0 left-1/2 -ml-[150px] size-[300px] rounded-full bg-lima" />
-          <Bottle liquid="#FF4F9A" shape="round" cap="#E9C46A" width={140} simple className="relative -mr-6.5 -rotate-12" />
-          <div className="relative animate-float"><Bottle liquid="#FF7A1A" shape="square" width={200} /></div>
-          <Bottle liquid="#2BB3F0" shape="slim" width={126} simple className="relative -ml-6.5 rotate-10" />
+          <Bottle code="PERF002-093" width={140} className="relative -mr-6.5 -rotate-12" />
+          <div className="relative animate-float"><Bottle code="PERF001-093" width={200} /></div>
+          <Bottle code="PERF006-093" width={126} className="relative -ml-6.5 rotate-10" />
         </div>
         <div className="relative flex flex-col gap-4.5">
           <h2 className="title text-[clamp(36px,4vw,56px)] leading-[0.95]">Tudo o que compras, <Accent>num só sítio.</Accent></h2>

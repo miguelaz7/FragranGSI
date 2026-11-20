@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import { formatEur } from "@/lib/format";
-import { bottleFor, familyStyle } from "@/lib/design";
+import { familyStyle } from "@/lib/design";
 import { MAX_TEXT, QUESTIONS, type Answers, type RecommendResult } from "@/lib/assistant-options";
-import { Bottle } from "@/components/ui/Bottle";
+import Bottle from "@/components/Bottle";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
 import { QuickAdd } from "./QuickAdd";
 
@@ -48,7 +48,7 @@ function RecBottle({ sapProduct, families, href }: { sapProduct: string; familie
       className="flex h-34 w-26 shrink-0 items-end justify-center rounded-[20px]"
       style={{ background: familyStyle(family).tint }}
     >
-      <Bottle {...bottleFor(sapProduct, family)} width={82} className="mb-1.5" />
+      <Bottle code={sapProduct} width={82} className="mb-1.5" />
     </Link>
   );
 }

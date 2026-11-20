@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { BottleShape } from "@/lib/design";
-import { Bottle } from "@/components/ui/Bottle";
+import Bottle from "@/components/Bottle";
 
 type Props = {
   name: string;
   tint: string;
-  bottle: { liquid: string; shape: BottleShape; cap: string };
+  code: string; // material SAP (estilo do frasco)
   photo?: string | null; // foto carregada no backoffice (ficha do produto)
   notes: string[]; // até 4 notas, a flutuar à volta do frasco
 };
@@ -21,7 +20,7 @@ const NOTE_STYLES = [
 ];
 
 // Galeria da página de produto: frasco ilustrado e, se existir, a foto real.
-export function ProductGallery({ name, tint, bottle, photo, notes }: Props) {
+export function ProductGallery({ name, tint, code, photo, notes }: Props) {
   const [view, setView] = useState<"frasco" | "foto">("frasco");
   const showPhoto = view === "foto" && photo;
 
@@ -35,7 +34,7 @@ export function ProductGallery({ name, tint, bottle, photo, notes }: Props) {
           <>
             <div aria-hidden className="absolute aspect-square w-[min(440px,84%)] rounded-full bg-white/45" />
             <div className="relative animate-float">
-              <Bottle {...bottle} width={300} label={`Frasco de ${name}`} className="h-auto max-w-[58vw]" />
+              <Bottle code={code} width={300} label={`Frasco de ${name}`} className="h-auto max-w-[58vw]" />
             </div>
             {notes.slice(0, 4).map((n, i) => (
               <span
@@ -63,7 +62,7 @@ export function ProductGallery({ name, tint, bottle, photo, notes }: Props) {
                 style={{ background: tint }}
               >
                 {v === "frasco" ? (
-                  <Bottle {...bottle} width={52} simple className="mb-1.5" />
+                  <Bottle code={code} width={52} className="mb-1.5" />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photo} alt="" className="size-full object-cover" />

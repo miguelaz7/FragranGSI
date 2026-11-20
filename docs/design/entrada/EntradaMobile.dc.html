@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Entrada · Cortina · Telemóvel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4A22E0}a:hover{color:#16121D}
+.fe-skip{position:absolute;left:16px;top:-90px;z-index:50;padding:14px 22px;border-radius:999px;background:#D4FF3F;color:#16121D;font-weight:800;text-decoration:none}
+.fe-skip:focus{top:16px;outline:3px solid #FFFFFF;outline-offset:3px}
+.fe-tab:focus-visible{outline:3px solid #FFFFFF;outline-offset:4px}
+@keyframes fe-nudge{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-6px)}90%{transform:translateY(0)}}
+.fe-nudge{animation:fe-nudge 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.fe-nudge{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #FFFFFF; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; cursor: {{v.cursor}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onPointerLeave="{{leave}}" onWheel="{{wheel}}">
+<a href="#fe-loja" class="fe-skip" onClick="{{skip}}">Saltar para a loja</a>
+<section id="fe-loja" tabIndex="-1" aria-labelledby="fe-loja-title" aria-hidden="{{v.shopHidden}}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; outline: none">
+<header style="height: 64px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF">
+<a href="Main.dc.html" tabIndex="{{v.shopTab}}" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #16121D; text-decoration: none">fragran<span style="color: #5B2EFF">GSI</span></a>
+<a href="Carrinho.dc.html" tabIndex="{{v.shopTab}}" aria-label="Carrinho, 2 artigos" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; background: #16121D; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg>2</a>
+</header>
+<div style="position: absolute; left: 12px; top: 72px; width: 366px; height: 680px; border-radius: 28px; background: #5B2EFF; color: #FFFFFF; overflow: hidden; transform-origin: 50% 0; transform: {{v.shopT}}; opacity: {{v.shopO}}">
+<div aria-hidden="true" style="position: absolute; left: 78px; top: 451px; width: 210px; height: 210px; border-radius: 50%; background: #7B55FF"></div>
+<div style="position: absolute; left: 20px; top: 24px; width: 326px; display: flex; flex-direction: column; gap: 14px">
+<span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 12px; font-weight: 800">✦ Stock em tempo real</span>
+<h2 id="fe-loja-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 46px; font-weight: 800; line-height: 0.95; letter-spacing: -0.05em">Um perfume para cada <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em">versão de ti.</span></h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #F1ECFF">Diz-nos o que te apetece hoje e mostramos o perfume certo.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{v.chips}}" as="ch" hint-placeholder-count="5"><button type="button" tabIndex="{{v.shopTab}}" aria-pressed="{{ch.pressed}}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #FFFFFF; background: {{ch.bg}}; color: {{ch.fg}}; font: inherit; font-size: 15px; font-weight: 700; opacity: {{ch.o}}; transform: translateY({{ch.ty}}px)">{{ch.label}}</button></sc-for>
+</div>
+<a href="Catalogo.dc.html" tabIndex="{{v.shopTab}}" style="align-self: flex-start; display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 16px; font-weight: 800; text-decoration: none">Ver todos os perfumes</a>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: -20px; top: 768px; width: 600px; height: 48px; background: #D4FF3F; color: #16121D; transform: rotate(-2deg); display: flex; align-items: center; gap: 24px; padding-left: 36px; box-sizing: border-box; white-space: nowrap; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Stock em tempo real <span>✦</span> Fatura na hora <span>✦</span> IA</div>
+</section>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 756px; z-index: 1; pointer-events: none; transform: translateY({{v.cy}}px)">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 756px; overflow: hidden; background: #0E0B14; box-shadow: 0 18px 40px rgba(14, 11, 20, 0.45)">
+<sc-if value="{{v.cssPleats}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0px, rgba(255, 255, 255, 0.035) 39px, rgba(255, 255, 255, 0) 78px)"></div></sc-if>
+<div style="position: absolute; left: {{v.glowA.x}}px; top: {{v.glowA.y}}px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(91, 46, 255, 0.55) 0%, rgba(91, 46, 255, 0) 65%)"></div>
+<div style="position: absolute; left: {{v.glowB.x}}px; top: {{v.glowB.y}}px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 122, 26, 0.38) 0%, rgba(255, 122, 26, 0) 65%)"></div>
+<div style="position: absolute; left: 150px; top: 0; width: 240px; height: 700px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0) 85%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: 50% 0; transform: rotate({{v.beamRot}}deg)"></div>
+<sc-if value="{{v.ondas}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="390" height="756" viewBox="0 0 390 756" style="position: absolute; left: 0; top: 0"><sc-for list="{{v.pleats}}" as="pl" hint-placeholder-count="24"><path d="{{pl.d}}" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="24"></path><path d="{{pl.d}}" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1.5"></path></sc-for><sc-for list="{{v.rings}}" as="rg" hint-placeholder-count="0"><circle cx="{{rg.x}}" cy="{{rg.y}}" r="{{rg.r}}" fill="none" stroke="{{rg.c}}" stroke-width="{{rg.w}}" opacity="{{rg.o}}"></circle></sc-for></svg></sc-if>
+<sc-if value="{{v.lanternNotes}}" hint-placeholder-val="{{false}}"><sc-for list="{{v.lnotes}}" as="ln" hint-placeholder-count="6"><span style="position: absolute; left: {{ln.x}}px; top: {{ln.y}}px; transform: translate(-50%, -50%) rotate({{ln.r}}deg); font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 28px; color: #F4F1FA; white-space: nowrap">{{ln.label}}</span></sc-for></sc-if>
+</div>
+<svg width="390" height="102" viewBox="0 0 390 102" style="position: absolute; left: 0; top: 756px; overflow: visible"><path d="{{v.skirt}}" fill="#0E0B14"></path><path d="{{v.edge}}" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"></path></svg>
+</div>
+<div aria-hidden="true" style="position: absolute; left: {{v.bottle.x}}px; top: {{v.bottle.y}}px; width: {{v.bottle.w}}px; height: {{v.bottle.h}}px; z-index: 2; pointer-events: none; transform-origin: 50% 70%; transform: perspective(1100px) rotateY({{v.bottle.yaw}}deg) rotateX({{v.bottle.pitch}}deg) rotate({{v.bottle.rot}}deg) scale({{v.bottle.sx}}, {{v.bottle.sy}})">
+<svg width="100%" height="100%" viewBox="0 0 160 220" role="img" aria-label="Frasco de Âmbar Amadeirado, Eau de Parfum 100 ml">
+<defs>
+<radialGradient id="fe-sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.55"></stop><stop offset="100%" stop-color="#000000" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="fe-lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EFBF77"></stop><stop offset="55%" stop-color="#E8A33D"></stop><stop offset="100%" stop-color="#A2722B"></stop></linearGradient>
+<linearGradient id="fe-gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"></stop><stop offset="9%" stop-color="#FFFFFF" stop-opacity="0.08"></stop><stop offset="50%" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset="88%" stop-color="#16121D" stop-opacity="0.18"></stop><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.38"></stop></linearGradient>
+<linearGradient id="fe-cp" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0E0C13"></stop><stop offset="30%" stop-color="#8A8494"></stop><stop offset="55%" stop-color="#16121D"></stop><stop offset="100%" stop-color="#0E0C13"></stop></linearGradient>
+<filter id="fe-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="1" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="{{v.bottle.disp}}" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<clipPath id="fe-clip"><rect x="33" y="87" width="94" height="105" rx="11"></rect></clipPath>
+</defs>
+<ellipse cx="{{v.bottle.shx}}" cy="211" rx="68" ry="8" fill="url(#fe-sh)"></ellipse>
+<ellipse cx="80" cy="207" rx="46" ry="5" fill="#E8A33D" opacity="0.5"></ellipse>
+<g filter="url(#fe-wob)">
+<rect x="{{v.bottle.csx}}" y="42" width="{{v.bottle.csw}}" height="32" rx="3" fill="#0E0C13"></rect>
+<rect x="{{v.bottle.sdx}}" y="84" width="{{v.bottle.sdw}}" height="120" rx="6" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-opacity="0.2"></rect>
+<rect x="{{v.bottle.sdx}}" y="104" width="{{v.bottle.sdw}}" height="86" rx="4" fill="#A2722B" opacity="0.9"></rect>
+<rect x="65" y="72" width="30" height="12" rx="2" fill="url(#fe-cp)"></rect>
+<rect x="56" y="42" width="48" height="32" rx="5" fill="url(#fe-cp)"></rect>
+<rect x="60" y="45" width="40" height="3" rx="1.5" fill="#FFFFFF" opacity="0.35"></rect>
+<rect x="28" y="82" width="104" height="124" rx="16" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.3"></rect>
+<g clip-path="url(#fe-clip)"><g transform="rotate({{v.bottle.liq}} 80 150)"><rect x="-30" y="103" width="220" height="170" fill="url(#fe-lq)"></rect><rect x="-30" y="103" width="220" height="3" fill="#F7DCAE" opacity="0.9"></rect></g></g>
+<rect x="33" y="191" width="94" height="14" rx="10" fill="#FFFFFF" opacity="0.3"></rect>
+<rect x="28" y="82" width="104" height="124" rx="16" fill="url(#fe-gl)"></rect>
+<rect x="{{v.bottle.hx}}" y="92" width="5" height="94" rx="2.5" fill="#FFFFFF" opacity="0.8"></rect>
+<rect x="{{v.bottle.h2x}}" y="98" width="3" height="76" rx="1.5" fill="#FFFFFF" opacity="0.35"></rect>
+<rect x="49" y="133" width="62" height="30" rx="3" fill="#FBF9F6"></rect>
+<text x="80" y="150" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="8" font-weight="700" letter-spacing="0.5" fill="#16121D">fragranGSI</text>
+<rect x="69" y="155" width="22" height="1.5" fill="#16121D" opacity="0.35"></rect>
+</g>
+</svg>
+</div>
+<sc-if value="{{v.lantern}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 756px; z-index: 3; pointer-events: none; transform: translateY({{v.cy}}px); opacity: {{v.maskO}}; background: {{v.maskBg}}"></div></sc-if>
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 756px; z-index: 4; pointer-events: none; transform: translateY({{v.cy}}px)">
+<p style="position: absolute; left: 0; top: 22px; width: 390px; margin: 0; text-align: center; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF">fragran<span style="color: #D4FF3F">GSI</span></p>
+<h1 id="fe-title" style="position: absolute; left: 22px; top: 92px; margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 100px; font-weight: 800; line-height: 0.84; letter-spacing: -0.06em; color: #FFFFFF">Cheira<br>a <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.03em; color: #D4FF3F">ti.</span></h1>
+<p style="position: absolute; left: 24px; top: 278px; width: 220px; margin: 0; font-size: 16px; line-height: 1.5; color: #D5CEE3">Onze perfumes novos. Um deles é teu.</p>
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0; overflow: visible">
+<defs>
+<radialGradient id="fe-m1"><stop offset="0%" stop-color="#E8A33D" stop-opacity="0.9"></stop><stop offset="100%" stop-color="#E8A33D" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="fe-m2"><stop offset="0%" stop-color="#8F6BFF" stop-opacity="0.9"></stop><stop offset="100%" stop-color="#5B2EFF" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="fe-m3"><stop offset="0%" stop-color="#FF7A1A" stop-opacity="0.85"></stop><stop offset="100%" stop-color="#FF7A1A" stop-opacity="0"></stop></radialGradient>
+</defs>
+<sc-for list="{{v.puffs}}" as="pf" hint-placeholder-count="0"><circle cx="{{pf.x}}" cy="{{pf.y}}" r="{{pf.r}}" fill="{{pf.f}}" opacity="{{pf.o}}"></circle></sc-for>
+</svg>
+<sc-for list="{{v.notes}}" as="nt" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; left: {{nt.x}}px; top: {{nt.y}}px; transform: translate(-50%, -50%); opacity: {{nt.o}}; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 30px; color: #FFFFFF; white-space: nowrap; text-shadow: 0 2px 18px rgba(14, 11, 20, 0.6)">{{nt.label}}</span></sc-for>
+<sc-if value="{{v.notRed}}" hint-placeholder-val="{{true}}"><p aria-hidden="true" class="{{v.nudge}}" style="position: absolute; left: {{v.tabX}}px; top: 722px; width: 80px; margin: 0; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 0.22em; color: #D5CEE3">PUXA</p></sc-if>
+<sc-if value="{{v.red}}" hint-placeholder-val="{{false}}"><p aria-hidden="true" style="position: absolute; left: 0; top: 712px; width: 390px; margin: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4FF3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Puxa para cima para abrir a loja</p></sc-if>
+<button type="button" class="fe-tab" data-fe-tab="1" aria-label="Abrir a loja (também podes puxar a cortina para cima)" aria-hidden="{{v.tabHidden}}" tabIndex="{{v.tabIdx}}" onClick="{{tabClick}}" onKeyDown="{{tabKey}}" style="position: absolute; left: {{v.tabX}}px; top: 755px; width: 80px; height: {{v.tabH}}px; padding: 0; border: 0; border-radius: 0 0 22px 22px; background: #D4FF3F; color: #16121D; pointer-events: auto; cursor: grab; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 34px rgba(212, 255, 63, {{v.tabGlow}})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+</div>
+<sc-if value="{{v.cur.show}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position: absolute; left: {{v.cur.x}}px; top: {{v.cur.y}}px; width: 0; height: 0; z-index: 5; pointer-events: none">
+<sc-if value="{{v.cur.drop}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.7)"></span><span style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 14px rgba(232, 163, 61, 0.9)"></span></sc-if>
+<sc-if value="{{v.cur.spray}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 2px solid #D4FF3F; box-shadow: 0 0 22px rgba(212, 255, 63, 0.55)"></span><span style="position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #D4FF3F"></span></sc-if>
+<sc-if value="{{v.cur.arrow}}" hint-placeholder-val="{{false}}"><svg width="26" height="30" viewBox="0 0 26 30" style="position: absolute; left: -2px; top: -2px"><path d="M2 2l0 22 6-6 5 10 4-2-5-10 9 0z" fill="#FFFFFF" stroke="#16121D" stroke-width="1.6" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{v.cur.grab}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 2px solid #FFFFFF; background: rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></span></sc-if>
+<sc-if value="{{v.cur.finger}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.22)"></span></sc-if>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado": {"editor": "enum", "options": ["vivo", "parado", "toque", "meio", "fim", "loja"], "default": "vivo"}, "conceito": {"editor": "enum", "options": ["vitrine", "ondas", "borrifador", "lanterna"], "default": "vitrine"}, "reduzido": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+
+const W=390, H=844, MOBILE=true, REST=88, SAG=90, LIFT=60;
+const TRAVEL=H-REST+SAG+90;
+const A={"x": 215, "y": 560, "w": 220}, B={"x": 195, "y": 628, "w": 140}, LR=150, PUFF=[10, 66];
+const NOTES=['Bergamota','Âmbar','Baunilha','Pimenta rosa','Cedro','Sândalo'];
+const FILLS=['url(#fe-m1)','url(#fe-m2)','url(#fe-m1)','url(#fe-m3)'];
+const LNOTES=[{"x": 110, "y": 390, "label": "Bergamota", "r": -6}, {"x": 320, "y": 360, "label": "Âmbar", "r": 5}, {"x": 90, "y": 640, "label": "Baunilha", "r": 4}, {"x": 300, "y": 720, "label": "Cedro", "r": -4}, {"x": 330, "y": 230, "label": "Sândalo", "r": 3}];
+const RIP={"c": 180, "life": 2200, "lam": 42, "k": 0.12, "pleat": 48, "step": 28, "every": 50, "disp": 16};
+const GL=[60, 320, 420, -120, 560, 420, 150, 240, 700];
+const CHIPS=['Intenso','Fresco','Floral','Doce','Amadeirado'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const outCubic=t=>1-Math.pow(1-t,3);
+const outQuart=t=>1-Math.pow(1-t,4);
+const inOutCubic=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const outBack=t=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
+const linear=t=>t;
+const r1=v=>Math.round(v*10)/10;
+const nowMs=()=>(typeof performance!=='undefined'?performance.now():0);
+
+class Component extends DCLogic {
+  conf(){
+    const pr=this.props||{};
+    const est=pr.estado||'vivo';
+    const con=pr.conceito||'vitrine';
+    const red=pr.reduzido===true||pr.reduzido==='true';
+    return {est,con,red,key:est+'|'+con+'|'+red};
+  }
+  fresh(now){
+    return {now,t0:now,p:0,anim:null,mode:'rest',mx:W*0.62,my:H*0.5,hasPointer:false,lastMove:-1e9,vx:0,
+      bx:0,by:0,bvx:0,bvy:0,rot:0,rotV:0,liq:0,liqV:0,lx:A.x,ly:A.y-60,edgeX:W/2,puffs:[],notes:[],
+      travel:0,noteTravel:0,noteIdx:0,puffN:0,lastNote:-1e9,peeks:0,nextPeek:now+2500,nextSpray:now+2600,
+      interacted:false,down:null,dragging:false,hist:[],wheelEnd:0,land:-1e9,cursor:null,sysReduced:false,
+      tapAt:null,gamma:null,beta:null,static:false,ripples:[],dropN:0,yaw:0,yawV:0,pitch:0,pitchV:0,gx:A.x+60,gy:A.y-140};
+  }
+  isRed(){ return this.conf().red||(this.sim&&this.sim.sysReduced); }
+  curtainY(s){ return -(clamp(s.p,-0.05,1)*TRAVEL); }
+  geo(s,red){
+    const k=clamp(s.p,0,1), t=inOutCubic(k), fade=1-k;
+    const bx=red?0:s.bx*fade, by=red?0:s.by*fade;
+    const w=lerp(A.w,B.w,t), h=w*220/160;
+    const cx=lerp(A.x,B.x,t)+bx;
+    const cy=lerp(A.y,B.y,t)-(red?0:Math.sin(Math.PI*k)*LIFT)+by;
+    return {w,h,cx,cy,left:cx-w/2,top:cy-h/2};
+  }
+  nozzle(s){
+    const g=this.geo(s,this.isRed());
+    return {x:g.cx, y:g.top+g.h*0.19-this.curtainY(s)};
+  }
+  burst(s,x,y,dx,dy,n,born,step){
+    for(let i=0;i<n;i++){
+      s.puffs.push({x:x+dx*i+((i*37)%11-5), y:y+dy*i+((i*53)%9-4), born:born+i*step, f:FILLS[(s.puffN++)%4]});
+    }
+    while(s.puffs.length>48) s.puffs.shift();
+  }
+  spray(s,now){
+    const n=this.nozzle(s);
+    this.burst(s,n.x-8,n.y-6,MOBILE?-16:-26,MOBILE?-12:-14,7,now,45);
+    s.notes.push({x:n.x+(MOBILE?-96:-200), y:n.y+(MOBILE?-70:-104), label:NOTES[(s.noteIdx++)%NOTES.length], born:now+260});
+    while(s.notes.length>4) s.notes.shift();
+  }
+  ripDisp(s,x,y,now){
+    let h=0, dx=0;
+    for(const r of s.ripples){
+      const age=(now-r.born)/1000; if(age<0) continue;
+      const Rr=age*RIP.c, ddx=x-r.x, ddy=y-r.y, d=Math.hypot(ddx,ddy)||1, u=d-Rr;
+      if(u>3*RIP.lam||u<-3*RIP.lam) continue;
+      const env=Math.exp(-(u*u)/(RIP.lam*RIP.lam))*Math.exp(-age/0.9)*r.a*Math.min(1,Rr/80);
+      const w=Math.sin(u*RIP.k)*env; h+=w; dx+=w*ddx/d;
+    }
+    return {h,dx};
+  }
+  drop(s,x,y,a,born,note){
+    s.ripples.push({x,y,a,born});
+    while(s.ripples.length>12) s.ripples.shift();
+    if(note){ s.notes.push({x,y:y-(MOBILE?40:56),label:NOTES[(s.noteIdx++)%NOTES.length],born:born+180}); while(s.notes.length>4) s.notes.shift(); }
+  }
+  preset(c){
+    const s=this.fresh(100000);
+    s.static=true; s.nextPeek=1e12;
+    const now=s.now;
+    const P={"parado": {"spray": 700, "set": {}}, "parado-lanterna": {"set": {"lx": 210, "ly": 500}}, "toque": {"set": {"cursor": {"type": "finger", "x": 130, "y": 480}}, "tap": [130, 568, 46], "notes": [[150, 500, "Bergamota", 300]]}, "parado-ondas": {"set": {}, "rip": [[230, 430, 700, 1], [110, 250, 1500, 0.8]], "notes": [[230, 390, "Bergamota", 500]]}, "toque-ondas": {"set": {"cursor": {"type": "finger", "x": 140, "y": 480}}, "rip": [[140, 480, 520, 1.4], [140, 480, 140, 0.6]], "notes": [[140, 430, "Âmbar", 320]]}, "parado-vitrine": {"set": {"yaw": 0.3, "gx": 300, "gy": 420}}, "toque-vitrine": {"set": {"yaw": -0.75, "pitch": 0.2, "rot": 3, "liq": -6, "gx": 60, "gy": 520}}, "toque-lanterna": {"set": {"lx": 230, "ly": 520, "cursor": {"type": "finger", "x": 230, "y": 608}}}, "toque-frasco": {"set": {"rot": -9, "liq": 13, "bx": -8, "gamma": -18}}, "agarrar": {"set": {"p": 0.02, "dragging": true, "edgeX": 195, "cursor": {"type": "finger", "x": 195, "y": 760}}}, "meio": {"set": {"p": 0.5, "dragging": true, "edgeX": 230, "cursor": {"type": "finger", "x": 240, "y": 310}}}, "fim": {"set": {"p": 0.82, "edgeX": 210}}, "loja": {"set": {"p": 1}, "land": 2000}};
+    const q=P[c.est+'-'+c.con]||P[c.est]||{};
+    Object.assign(s,q.set||{});
+    if(q.spray){ const n=this.nozzle(s); this.burst(s,n.x-8,n.y-6,MOBILE?-16:-26,MOBILE?-12:-14,7,now-q.spray,90); s.notes.push({x:n.x+(MOBILE?-96:-200),y:n.y+(MOBILE?-70:-104),label:'Bergamota',born:now-700}); }
+    if(q.trail){ const t=q.trail; for(let i=0;i<t.n;i++){ const u=i/(t.n-1); const x=(1-u)*(1-u)*t.p0[0]+2*u*(1-u)*t.p1[0]+u*u*t.p2[0]; const y=(1-u)*(1-u)*t.p0[1]+2*u*(1-u)*t.p1[1]+u*u*t.p2[1]; s.puffs.push({x,y,born:now-(1700-u*1640),f:FILLS[i%4]}); } }
+    if(q.tap){ const t=q.tap; for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; s.puffs.push({x:t[0]+Math.cos(a)*t[2]*(0.4+(i%3)*0.3), y:t[1]+Math.sin(a)*t[2]*(0.4+(i%3)*0.3), born:now-(260+i*40), f:FILLS[i%4]}); } }
+    (q.notes||[]).forEach(n=>s.notes.push({x:n[0],y:n[1],label:n[2],born:now-n[3]}));
+    (q.rip||[]).forEach(r=>s.ripples.push({x:r[0],y:r[1],born:now-r[2],a:r[3]}));
+    if(q.land!==undefined) s.land=now-q.land;
+    return s;
+  }
+  componentDidMount(){
+    this.loop=(ts)=>{ this.tick(ts); this.raf=requestAnimationFrame(this.loop); };
+    this.raf=requestAnimationFrame(this.loop);
+    try{
+      this.mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.mqOn=()=>{ if(this.sim){ this.sim.sysReduced=this.mq.matches; this.forceUpdate(); } };
+      this.mqOn();
+      this.mq.addEventListener('change',this.mqOn);
+    }catch(_){}
+    this.onOri=(e)=>{ if(MOBILE&&this.sim&&typeof e.gamma==='number'){ this.sim.gamma=e.gamma; this.sim.beta=typeof e.beta==='number'?e.beta:45; } };
+    try{ window.addEventListener('deviceorientation',this.onOri); }catch(_){}
+  }
+  componentWillUnmount(){
+    cancelAnimationFrame(this.raf);
+    try{ this.mq.removeEventListener('change',this.mqOn); }catch(_){}
+    try{ window.removeEventListener('deviceorientation',this.onOri); }catch(_){}
+  }
+  animTo(s,to,dur,ease){ s.anim={kind:'to',from:s.p,to,t0:nowMs(),dur:Math.max(1,dur),ease}; s.mode='anim'; s.dragging=false; }
+  release(s,v,thr){
+    s.dragging=false; s.mode='rest';
+    const red=this.isRed();
+    if(s.p>thr||v>0.6) this.animTo(s,1,red?200:clamp((1-s.p)*900,280,650),red?linear:outQuart);
+    else this.animTo(s,0,red?200:520,red?linear:outBack);
+  }
+  openNow(focusDoc){
+    const s=this.sim; if(!s||s.static) return;
+    s.interacted=true;
+    if(!(s.anim&&s.anim.to===1)&&s.p<1){ const red=this.isRed(); this.animTo(s,1,red?200:650,red?linear:outQuart); }
+    if(focusDoc) setTimeout(()=>{ const el=focusDoc.getElementById('fe-loja'); if(el) el.focus(); },this.isRed()?220:680);
+  }
+  tick(now){
+    const s=this.sim, c=this.conf();
+    if(!s||s.static) return;
+    const dt=clamp((now-s.now)/1000,0,0.05); s.now=now;
+    const t=(now-s.t0)/1000, red=this.isRed();
+    if(s.anim){
+      const a=s.anim, u=clamp((now-a.t0)/a.dur,0,1);
+      if(a.kind==='peek'){ let v; if(u<0.35) v=outCubic(u/0.35); else { const w=(u-0.35)/0.65; v=Math.exp(-5*w)*Math.cos(w*Math.PI*2.5); } s.p=0.075*v; }
+      else s.p=lerp(a.from,a.to,a.ease(u));
+      if(u>=1){ s.p=a.kind==='peek'?0:a.to; s.anim=null; s.mode='rest'; if(a.kind!=='peek'&&a.to===1) s.land=now; }
+    }
+    if(s.mode==='wheel'&&now>s.wheelEnd) this.release(s,0,0.12);
+    if(!s.interacted&&!s.anim&&s.mode==='rest'&&s.p===0&&now>s.nextPeek&&s.peeks<3&&!red){ s.anim={kind:'peek',t0:now,dur:1300}; s.peeks++; s.nextPeek=now+1300+6500; }
+    const ex=s.dragging?clamp(s.mx,120,W-120):W/2;
+    s.edgeX+=(ex-s.edgeX)*(1-Math.exp(-dt*(s.dragging?10:4)));
+    s.vx*=Math.pow(0.03,dt);
+    const idle=now-s.lastMove>2500;
+    if(!red&&c.con==='vitrine'){
+      const g0=this.geo(s,false); let ty,tp;
+      if(s.gamma!==null){ ty=clamp(s.gamma/30,-1,1); tp=clamp(((s.beta===null?45:s.beta)-45)/30,-1,1); }
+      else if(s.hasPointer&&!idle){ ty=clamp((s.mx-g0.cx)/(W*0.4),-1,1); tp=clamp((s.my-g0.cy)/(H*0.55),-1,1); }
+      else { ty=Math.sin(t*0.45)*0.55; tp=Math.sin(t*0.3)*0.15; }
+      s.yawV+=(40*(ty-s.yaw)-10*s.yawV)*dt; s.yaw+=s.yawV*dt;
+      s.pitchV+=(40*(tp-s.pitch)-10*s.pitchV)*dt; s.pitch+=s.pitchV*dt;
+      const rt=clamp(-s.yawV*3,-5,5);
+      s.rotV+=(140*(rt-s.rot)-9*s.rotV)*dt; s.rot+=s.rotV*dt;
+      const lt=clamp(-s.rot*1.6+s.yawV*4,-20,20);
+      s.liqV+=(50*(lt-s.liq)-3.5*s.liqV)*dt; s.liq+=s.liqV*dt;
+      let lx,ly; if(s.gamma!==null){ lx=g0.cx+s.yaw*W*0.35; ly=g0.cy-H*0.2+s.pitch*H*0.15; } else if(s.hasPointer&&!idle){ lx=s.mx; ly=s.my; } else { lx=g0.cx+Math.sin(t*0.45)*W*0.18; ly=g0.cy-H*0.18; }
+      const k=1-Math.exp(-dt*3); s.gx+=(lx-s.gx)*k; s.gy+=(ly-s.gy)*k;
+      s.bx=s.by=0;
+    } else if(!red&&c.con!=='lanterna'){
+      let tx,ty,rt;
+      if(s.gamma!==null){ tx=clamp(s.gamma,-40,40)*0.5; ty=0; rt=clamp(s.gamma*0.35,-14,14); }
+      else if(s.hasPointer&&!idle){ tx=(s.mx-W/2)*0.035; ty=(s.my-H/2)*0.025; rt=clamp(s.vx*0.012,-14,14); }
+      else { tx=Math.sin(t*0.7)*6; ty=Math.sin(t*1.1)*5; rt=Math.sin(t*0.9)*1.5; }
+      s.bvx+=(60*(tx-s.bx)-11*s.bvx)*dt; s.bx+=s.bvx*dt;
+      s.bvy+=(60*(ty-s.by)-11*s.bvy)*dt; s.by+=s.bvy*dt;
+      s.rotV+=(140*(rt-s.rot)-9*s.rotV)*dt; s.rot+=s.rotV*dt;
+      const lt=clamp(-s.rot,-24,24);
+      s.liqV+=(50*(lt-s.liq)-3.5*s.liqV)*dt; s.liq+=s.liqV*dt;
+    } else { s.bx=s.by=s.rot=s.liq=0; }
+    if(c.con==='lanterna'){
+      const cyy=this.curtainY(s); let tx,ty;
+      if(s.hasPointer&&!idle){ tx=s.mx; ty=s.my-cyy; }
+      else if(s.tapAt&&now-s.tapAt.t<4000){ tx=s.tapAt.x; ty=s.tapAt.y; }
+      else { tx=A.x+Math.cos(t*0.35)*W*0.22; ty=A.y-40+Math.sin(t*0.53)*H*0.22; }
+      const k=1-Math.exp(-dt*7); s.lx+=(tx-s.lx)*k; s.ly+=(ty-s.ly)*k;
+    }
+    if(c.con==='borrifador'&&!red&&s.p<0.05&&!s.dragging&&now>s.nextSpray&&(idle||MOBILE)){ this.spray(s,now); s.nextSpray=now+3400; }
+    if(c.con==='ondas'&&!red&&s.p<0.05&&!s.dragging&&now>s.nextSpray&&(idle||MOBILE)){
+      const n=++s.dropN, fx=(Math.sin(n*12.9898)*43758.5453)%1, fy=(Math.sin(n*78.233)*12543.13)%1;
+      this.drop(s,W*(0.45+0.4*Math.abs(fx)),(H-REST)*(0.25+0.5*Math.abs(fy)),1,now,n%2===1); s.nextSpray=now+3400;
+    }
+    s.ripples=s.ripples.filter(r=>now-r.born<RIP.life);
+    s.puffs=s.puffs.filter(p=>now-p.born<1800);
+    s.notes=s.notes.filter(n=>now-n.born<2600);
+    this.setState({f:((this.state&&this.state.f)||0)+1});
+  }
+  pt(e){ const ct=e.currentTarget; const r=ct&&ct.getBoundingClientRect?ct.getBoundingClientRect():{left:0,top:0,width:W}; const k=W/(r.width||W); return {x:(e.clientX-r.left)*k, y:(e.clientY-r.top)*k}; }
+  onDown(e){
+    const s=this.sim; if(!s||s.static||(e.button&&e.button>0)) return;
+    const q=this.pt(e), now=nowMs();
+    s.down={x:q.x,y:q.y,t:now,p:s.p,tab:!!(e.target&&e.target.closest&&e.target.closest('[data-fe-tab]'))};
+    s.hist=[{t:now,y:q.y}]; s.mx=q.x; s.my=q.y;
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
+    if(MOBILE&&!this.askedGyro){ this.askedGyro=true; try{ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function') DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(_){} }
+  }
+  onMove(e){
+    const s=this.sim, c=this.conf(); if(!s||s.static) return;
+    const q=this.pt(e), now=nowMs();
+    const dx=q.x-s.mx, dy=q.y-s.my, dist=Math.hypot(dx,dy);
+    if(e.pointerType==='mouse'){ const dtm=Math.max(8,now-s.lastMove); if(dtm<200) s.vx=lerp(s.vx,dx/dtm*1000,0.35); s.hasPointer=true; s.lastMove=now; }
+    s.mx=q.x; s.my=q.y;
+    if(s.down){
+      if(!s.dragging&&Math.abs(s.down.y-q.y)>6&&s.p<1){ s.dragging=true; s.mode='drag'; s.anim=null; s.interacted=true; s.down.p=Math.max(0,s.p); s.down.y=q.y; }
+      if(s.dragging){ s.p=clamp(s.down.p+(s.down.y-q.y)/(H*0.7),0,1); s.hist.push({t:now,y:q.y}); while(s.hist.length>6) s.hist.shift(); }
+      return;
+    }
+    if(c.con==='ondas'&&e.pointerType==='mouse'&&!this.isRed()&&s.p<0.6&&dist>0){
+      const cyy=this.curtainY(s), sp=dist/Math.max(8,now-(s.lastRip||0))*1000;
+      s.travel+=dist; s.noteTravel+=dist;
+      if(s.travel>=RIP.every){ s.travel=0; s.lastRip=now; const note=s.noteTravel>280&&now-s.lastNote>600; if(note){ s.noteTravel=0; s.lastNote=now; } this.drop(s,q.x,q.y-cyy,clamp(sp/1400,0.45,1),now,note); }
+    }
+    if(c.con==='borrifador'&&e.pointerType==='mouse'&&!this.isRed()&&s.p<0.6&&dist>0){
+      const cyy=this.curtainY(s);
+      s.travel+=dist; s.noteTravel+=dist; let i=0;
+      while(s.travel>=22&&i<4){ s.travel-=22; const f=s.travel/dist; s.puffs.push({x:q.x-dx*f, y:q.y-dy*f-cyy, born:now, f:FILLS[(s.puffN++)%4]}); i++; }
+      if(s.travel>=22) s.travel=0;
+      while(s.puffs.length>48) s.puffs.shift();
+      if(s.noteTravel>280&&now-s.lastNote>600){ s.notes.push({x:q.x,y:q.y-cyy-36,label:NOTES[(s.noteIdx++)%NOTES.length],born:now}); s.noteTravel=0; s.lastNote=now; while(s.notes.length>4) s.notes.shift(); }
+    }
+  }
+  onUp(e){
+    const s=this.sim; if(!s||s.static||!s.down) return;
+    const q=this.pt(e), now=nowMs(), d=s.down; s.down=null;
+    if(s.dragging){ const h=s.hist, a=h[0], b=h[h.length-1]; const v=(a.y-b.y)/Math.max(1,b.t-a.t); this.release(s,v,0.33); return; }
+    if(d.tab){ this.openNow(e.currentTarget.ownerDocument); return; }
+    const c=this.conf(), cyy=this.curtainY(s);
+    if(s.p>0.5||this.isRed()) return;
+    if(c.con==='ondas'){ this.drop(s,q.x,q.y-cyy,1.4,now,true); }
+    else if(c.con==='borrifador'){ for(let i=0;i<9;i++){ const a=i/9*Math.PI*2, rr=(MOBILE?40:60)*(0.4+(i%3)*0.3); s.puffs.push({x:q.x+Math.cos(a)*rr,y:q.y-cyy+Math.sin(a)*rr,born:now+i*25,f:FILLS[(s.puffN++)%4]}); } s.notes.push({x:q.x,y:q.y-cyy-(MOBILE?56:80),label:NOTES[(s.noteIdx++)%NOTES.length],born:now+120}); while(s.puffs.length>48) s.puffs.shift(); while(s.notes.length>4) s.notes.shift(); }
+    else if(c.con==='lanterna'){ s.tapAt={x:q.x,y:q.y-cyy,t:now}; }
+    else { s.rotV+=(q.x<this.geo(s,false).cx?1:-1)*90; }
+  }
+  onLeave(){ if(this.sim) this.sim.hasPointer=false; }
+  onWheel(e){
+    const s=this.sim; if(!s||s.static) return;
+    const d=e.deltaY*(e.deltaMode===1?33:1);
+    if(s.p>=1&&!s.anim){ if(d<0){ s.interacted=true; s.nextPeek=1e12; this.animTo(s,0,700,inOutCubic); } return; }
+    if(s.anim&&s.anim.to===1) return;
+    s.anim=null; s.mode='wheel'; s.interacted=true;
+    s.p=clamp(s.p+d*(MOBILE?0.0015:0.0011),0,1);
+    s.wheelEnd=nowMs()+160;
+  }
+  onTabKey(e){
+    if(['ArrowUp','ArrowDown','PageDown','Enter',' '].indexOf(e.key)>=0){ e.preventDefault(); this.openNow(e.currentTarget.ownerDocument); }
+  }
+  renderVals(){
+    const c=this.conf();
+    if(!this.sim||this.simKey!==c.key){ this.simKey=c.key; this.sim=c.est==='vivo'?this.fresh(nowMs()):this.preset(c); }
+    const s=this.sim, red=c.red||s.sysReduced, now=s.now, con=c.con;
+    const p=clamp(s.p,-0.05,1), pp=clamp(p,0,1);
+    const cy=this.curtainY(s);
+    const sag=red?0:SAG*Math.sin(Math.PI*pp);
+    const ex=s.edgeX;
+    const c1=r1(W-(W-ex)*0.45), c2=r1(ex+(W-ex)*0.22), c3=r1(ex*0.78), c4=r1(ex*0.45), sg=r1(sag), e1=r1(ex);
+    const edge='M'+W+' '+sg+' C'+c1+' '+sg+' '+c2+' 0 '+e1+' 0 C'+c3+' 0 '+c4+' '+sg+' 0 '+sg;
+    const skirt='M0 -2 L'+W+' -2 L'+edge.slice(1)+' Z';
+    const g=this.geo(s,red);
+    let sx=1, sy=1;
+    const lu=(now-s.land)/320;
+    if(!red&&lu>=0&&lu<1){ const k=Math.sin(Math.PI*lu)*(1-lu); sy=1-0.07*k; sx=1+0.05*k; }
+    const mxn=clamp(s.mx/W,0,1)-0.5;
+    const vit=con==='vitrine'&&!red;
+    const ld=clamp((s.gx-g.cx)/(W*0.4),-1,1);
+    const yaw=vit?s.yaw:0, ay=Math.abs(yaw);
+    const bottle={w:r1(g.w),h:r1(g.h),x:r1(g.left),y:r1(g.top),rot:r1(red?0:s.rot),liq:r1(red?0:s.liq),
+      sx:sx.toFixed(3),sy:sy.toFixed(3),hx:r1(vit?lerp(34,116,(ld+1)/2):(red?36:clamp(36+mxn*40,31,62))),h2x:r1(vit?lerp(118,36,(ld+1)/2):(red?117:117+mxn*10)),
+      yaw:r1(yaw*24),pitch:r1(vit?-s.pitch*9:0),shx:r1(vit?80-ld*16:80),
+      sdw:r1(ay*22),sdx:r1(yaw>=0?28-ay*22+4:128),csw:r1(ay*10),csx:r1(yaw>=0?56-ay*10+2:102)};
+    const puffs=red||con!=='borrifador'?[]:s.puffs.filter(q=>now>=q.born).map(q=>{ const u=clamp((now-q.born)/1800,0,1); return {x:r1(q.x),y:r1(q.y-30*u),r:r1(PUFF[0]+PUFF[1]*outCubic(u)),o:(0.55*Math.pow(1-u,1.5)).toFixed(3),f:q.f}; });
+    const notes=red||(con!=='borrifador'&&con!=='ondas')?[]:s.notes.filter(n=>now>=n.born).map(n=>{ const u=clamp((now-n.born)/2600,0,1); return {x:r1(n.x),y:r1(n.y-40*u),o:(u<0.15?u/0.15:(u>0.7?(1-u)/0.3:1)).toFixed(3),label:n.label}; });
+    const ondas=con==='ondas'&&!red;
+    let rings=[], pleats=[], wob={h:0,dx:0}, gx=0;
+    if(ondas){
+      s.ripples.forEach(r=>{ const age=(now-r.born)/1000; if(age<0) return; const Rr=age*RIP.c, f=Math.exp(-age/0.9)*Math.min(1,r.a); if(Rr<4) return;
+        rings.push({x:r1(r.x),y:r1(r.y),r:r1(Rr+12),c:'#000000',w:10,o:(0.32*f).toFixed(3)});
+        rings.push({x:r1(r.x),y:r1(r.y),r:r1(Rr),c:'#FFFFFF',w:2,o:(0.34*f).toFixed(3)});
+        rings.push({x:r1(r.x),y:r1(r.y),r:r1(Math.max(1,Rr-24)),c:'#E8A33D',w:6,o:(0.3*f).toFixed(3)});
+        if(Rr>70) rings.push({x:r1(r.x),y:r1(r.y),r:r1(Rr-70),c:'#8F6BFF',w:3,o:(0.22*f).toFixed(3)}); });
+      const HC=H-REST;
+      for(let x0=RIP.pleat/2;x0<W;x0+=RIP.pleat){ let d=''; for(let y=-20;y<=HC+20;y+=RIP.step){ const w=s.ripples.length?this.ripDisp(s,x0,y,now).dx*RIP.disp:0; d+=(d?' L':'M')+r1(x0+w)+' '+y; } pleats.push({d}); }
+      const bcx=g.cx, bcy=g.cy-cy;
+      wob=this.ripDisp(s,bcx,bcy,now);
+      gx=(this.ripDisp(s,bcx+12,bcy,now).h-this.ripDisp(s,bcx-12,bcy,now).h)/24;
+      bottle.y=r1(g.top-wob.h*(MOBILE?8:12));
+      bottle.rot=r1((red?0:s.rot)+clamp(gx*110,-9,9));
+    }
+    bottle.disp=r1(clamp(wob.h*(MOBILE?14:18),-14,14));
+    const sv=red?1:outCubic(clamp((pp-0.25)/0.75,0,1));
+    const chips=CHIPS.map((label,i)=>{ const si=red?1:clamp((sv-i*0.07)/0.72,0,1); return {label,o:(0.25+0.75*si).toFixed(3),ty:r1((1-si)*14),bg:i===0?'#FFFFFF':'transparent',fg:i===0?'#5B2EFF':'#FFFFFF',pressed:i===0?'true':'false'}; });
+    const open=pp>=1&&!s.anim;
+    const peeking=!!(s.anim&&s.anim.kind==='peek');
+    const lantern=con==='lanterna';
+    const live=!s.static;
+    let cursor='default';
+    if(live&&s.dragging) cursor='grabbing'; else if(live&&!red&&pp<0.6&&(con==='borrifador'||con==='ondas'||lantern)) cursor='none';
+    let cur=s.cursor;
+    if(live){ cur=null; if(con==='borrifador'&&!red&&s.hasPointer&&pp<0.6&&!s.dragging) cur={type:'spray',x:s.mx,y:s.my}; if(con==='ondas'&&!red&&s.hasPointer&&pp<0.6&&!s.dragging) cur={type:'drop',x:s.mx,y:s.my}; }
+    const cv=cur?{show:true,drop:cur.type==='drop',spray:cur.type==='spray',arrow:cur.type==='arrow',grab:cur.type==='grab',finger:cur.type==='finger',x:r1(cur.x),y:r1(cur.y)}:{show:false,drop:false,spray:false,arrow:false,grab:false,finger:false,x:0,y:0};
+    return {
+      v:{cy:r1(cy),skirt,edge,bottle,rings,pleats,ondas,cssPleats:!ondas,
+        glowA:vit?{x:r1(s.gx-GL[2]/2),y:r1(s.gy-GL[2]/2)}:{x:GL[0],y:GL[1]},
+        glowB:vit?{x:r1(W-s.gx*0.7-GL[5]/2+W*0.2),y:r1(GL[4]+(s.gy-A.y)*-0.3)}:{x:GL[3],y:GL[4]},
+        beamRot:vit?r1(clamp(-(s.gx-(GL[6]+GL[7]/2))/W*40,-18,18)):0,puffs,notes,chips,cursor,cur:cv,
+        lantern:lantern&&!red,lanternNotes:lantern,
+        maskO:(lantern&&!red?clamp(1-pp*2.2,0,1):0).toFixed(3),
+        maskBg:'radial-gradient(circle '+LR+'px at '+r1(s.lx)+'px '+r1(s.ly)+'px, rgba(14,11,20,0) 0%, rgba(14,11,20,0.3) 45%, rgba(14,11,20,0.95) 100%)',
+        lnotes:LNOTES,
+        shopT:'translateY('+r1((1-sv)*50)+'px) scale('+(0.965+0.035*sv).toFixed(4)+')',
+        shopO:(0.4+0.6*sv).toFixed(3),
+        shopTab:open?0:-1, shopHidden:open?'false':'true',
+        tabIdx:open?-1:0, tabHidden:open?'true':'false',
+        tabX:r1(clamp(ex,60,W-60)-40), tabH:s.dragging?52:44, tabGlow:peeking||s.dragging?'0.65':'0.28',
+        red, notRed:!red, nudge:red?'':'fe-nudge'}
+      ,down:(e)=>this.onDown(e), move:(e)=>this.onMove(e), up:(e)=>this.onUp(e), leave:()=>this.onLeave(), wheel:(e)=>this.onWheel(e),
+      tabKey:(e)=>this.onTabKey(e),
+      tabClick:(e)=>{ if(e.detail===0) this.openNow(e.currentTarget.ownerDocument); },
+      skip:(e)=>{ e.preventDefault(); this.openNow(e.currentTarget.ownerDocument); }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatEur } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/catalog";
-import { bottleFor, familyStyle, shortNotes } from "@/lib/design";
-import { Bottle } from "@/components/ui/Bottle";
+import { familyStyle, shortNotes } from "@/lib/design";
+import Bottle from "@/components/Bottle";
 import { StockBadge } from "@/components/ui/Pill";
 import { QuickAdd } from "./QuickAdd";
 
@@ -13,7 +13,6 @@ import { QuickAdd } from "./QuickAdd";
 export function ProductCard({ product, badge }: { product: CatalogProduct; badge?: ReactNode }) {
   const { info } = product;
   const style = familyStyle(info?.family);
-  const bottle = bottleFor(product.sapProduct, info?.family);
   const href = `/produto/${encodeURIComponent(product.sapProduct)}`;
   const out = product.stockStatus === "out";
 
@@ -24,7 +23,7 @@ export function ProductCard({ product, badge }: { product: CatalogProduct; badge
         <span className="absolute top-1.5 left-1.5">
           {badge ?? <StockBadge status={product.stockStatus} />}
         </span>
-        <Bottle {...bottle} className={`mb-1.5 ${out ? "opacity-55" : ""}`} />
+        <Bottle code={product.sapProduct} width={160} className={`mb-1.5 ${out ? "opacity-55" : ""}`} />
       </Link>
       <div className="flex flex-col gap-1 rounded-[20px] bg-white p-4">
         {info && <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">{info.family}</span>}

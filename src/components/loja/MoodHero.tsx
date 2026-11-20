@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FAMILY_STYLES, MOODS, type BottleShape, type MoodKey } from "@/lib/design";
-import { Bottle } from "@/components/ui/Bottle";
+import { FAMILY_STYLES, MOODS, type MoodKey } from "@/lib/design";
+import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
@@ -15,7 +15,6 @@ export type HeroPick = {
   family: string;
   notes: string;
   price: string;
-  bottle: { liquid: string; shape: BottleShape; cap: string };
 };
 
 // Hero da página inicial: "Hoje apetece-me algo…" muda a cor do fundo e o perfume
@@ -26,7 +25,7 @@ export function MoodHero({ picks }: { picks: Partial<Record<MoodKey, HeroPick | 
   const pick = picks[moodKey] ?? null;
 
   return (
-    <section className="px-[clamp(16px,3vw,40px)] pt-2">
+    <section id="loja" tabIndex={-1} className="scroll-mt-4 px-[clamp(16px,3vw,40px)] pt-10 outline-none">
       <div
         className="relative flex flex-wrap items-center gap-10 overflow-hidden rounded-section p-[clamp(28px,5vw,64px)] transition-colors duration-500"
         style={{ background: mood.bg, color: mood.fg }}
@@ -35,9 +34,9 @@ export function MoodHero({ picks }: { picks: Partial<Record<MoodKey, HeroPick | 
           <span className="inline-flex items-center gap-2 self-start rounded-full bg-lima px-3.5 py-2 text-[13px] font-bold text-ink">
             <SparkleIcon /> Perfumaria online · stock em tempo real
           </span>
-          <h1 className="title text-[clamp(52px,7vw,104px)] tracking-[-0.045em] text-balance">
+          <h2 className="title text-[clamp(52px,7vw,104px)] tracking-[-0.045em] text-balance">
             Um perfume para cada <Accent>versão de ti.</Accent>
-          </h1>
+          </h2>
           <p className="max-w-[460px] text-lg leading-relaxed">
             Diz-nos o que te apetece hoje e mostramos o perfume certo, escolhido entre os que temos em stock.
           </p>
@@ -67,7 +66,8 @@ export function MoodHero({ picks }: { picks: Partial<Record<MoodKey, HeroPick | 
           </div>
         </div>
 
-        <div className="relative flex min-h-[580px] flex-[1_1_440px] items-center justify-center">
+        {/* data-hero-palco / data-hero-frasco: onde aterra o frasco da cortina (EntryCurtain) */}
+        <div data-hero-palco className="relative flex min-h-[580px] flex-[1_1_440px] items-center justify-center">
           <div aria-hidden className="absolute aspect-square w-[min(470px,90%)] rounded-full bg-white/22" />
           {/* Anel de texto a girar */}
           <svg aria-hidden viewBox="0 0 560 560" className="absolute h-auto w-[min(560px,100%)] animate-spin-slow">
@@ -78,10 +78,11 @@ export function MoodHero({ picks }: { picks: Partial<Record<MoodKey, HeroPick | 
               <textPath href="#anel-hero">FRAGRANGSI ✦ PERFUMARIA ONLINE ✦ STOCK EM TEMPO REAL ✦ FATURA NA HORA ✦</textPath>
             </text>
           </svg>
-          <div className="relative animate-float">
+          <div data-hero-frasco className="relative animate-float">
             <Bottle
               // Sem perfume (catálogo a carregar ou sem stock): frasco na cor da família do mood
-              {...(pick?.bottle ?? { liquid: FAMILY_STYLES[mood.families[0]].strong, shape: "square" as const })}
+              code={pick?.sapProduct}
+              style={pick ? undefined : { liquid: FAMILY_STYLES[mood.families[0]].strong, shape: "square" }}
               width={290}
               label={pick ? `Frasco de ${pick.name}` : undefined}
               className="h-auto max-w-[60vw]"

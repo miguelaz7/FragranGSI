@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getStoreCatalog, stockLabel, type CatalogProduct } from "@/lib/catalog";
 import { formatEur } from "@/lib/format";
-import { PAGE, bottleFor, familyStyle, isDark, productProfile } from "@/lib/design";
+import { PAGE, familyStyle, isDark, productProfile } from "@/lib/design";
 import { ProductCard } from "@/components/loja/ProductCard";
 import { ProductGallery } from "@/components/loja/ProductGallery";
 import { CatalogError } from "@/components/loja/CatalogError";
@@ -96,7 +96,7 @@ async function Product({ params }: { params: PageProps<"/produto/[id]">["params"
         <ProductGallery
           name={product.name}
           tint={style.tint}
-          bottle={bottleFor(product.sapProduct, info?.family)}
+          code={product.sapProduct}
           photo={info?.imageUrl}
           notes={floatingNotes}
         />

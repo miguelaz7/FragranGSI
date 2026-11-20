@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCartCount, getCartView } from "@/lib/cart";
 import { formatEur } from "@/lib/format";
-import { PAGE, bottleFor, familyStyle } from "@/lib/design";
+import { PAGE, familyStyle } from "@/lib/design";
 import { CatalogError } from "@/components/loja/CatalogError";
 import { PaymentPicker } from "@/components/loja/PaymentPicker";
-import { Bottle } from "@/components/ui/Bottle";
+import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon } from "@/components/ui/icons";
@@ -124,7 +124,7 @@ async function Checkout() {
           return (
             <div key={line.sapProduct} className="flex items-center gap-3.5">
               <span className={`flex h-19 w-16 shrink-0 items-end justify-center rounded-2xl ${familyStyle(p?.info?.family).tintClass}`}>
-                <Bottle {...bottleFor(line.sapProduct, p?.info?.family)} width={44} simple className="mb-1" />
+                <Bottle code={line.sapProduct} width={44} className="mb-1" />
               </span>
               <span className="flex flex-auto flex-col gap-0.5">
                 <span className="text-base font-extrabold">{p?.name ?? line.sapProduct}</span>

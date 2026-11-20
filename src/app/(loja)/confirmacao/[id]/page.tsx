@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatEur, formatLongDate } from "@/lib/format";
-import { PAGE, bottleFor, familyStyle } from "@/lib/design";
-import { Bottle } from "@/components/ui/Bottle";
+import { PAGE, familyStyle } from "@/lib/design";
+import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 
@@ -139,7 +139,7 @@ async function Confirmation({ params }: { params: Params }) {
               return (
                 <div key={item.id} className="flex items-center gap-4">
                   <span className={`flex h-21.5 w-18 shrink-0 items-end justify-center rounded-[18px] ${familyStyle(info?.family).tintClass}`}>
-                    <Bottle {...bottleFor(item.sapProduct, info?.family)} width={50} simple className="mb-1" />
+                    <Bottle code={item.sapProduct} width={50} className="mb-1" />
                   </span>
                   <span className="flex flex-auto flex-col gap-0.5">
                     <span className="text-[17px] font-extrabold">{item.name}</span>

@@ -5,6 +5,7 @@
 @theme {
   /* Base */
   --color-ink: #16121d; /* texto e fundos escuros */
+  --color-noite: #0e0b14; /* hero e cabeçalho da página inicial */
   --color-ink-2: #221c2c; /* inputs e cartões sobre fundo escuro */
   --color-ink-3: #2a2336; /* hover e pills sobre fundo escuro */
   --color-ink-line: #3a3347; /* linhas sobre fundo escuro */
@@ -56,6 +57,7 @@
   --animate-spin-slow: spin 32s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-live: live 1.6s ease-out infinite;
+  --animate-puxa: puxa 1.6s ease-in-out infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -65,12 +67,20 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-12px); }
   }
+  @keyframes puxa {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(-10px); opacity: 0.6; }
+  }
   @keyframes live {
     0% { box-shadow: 0 0 0 0 rgb(31 157 85 / 0.5); }
     100% { box-shadow: 0 0 0 10px rgb(31 157 85 / 0); }
   }
 
 }
+
+/* Página inicial: enquanto o hero escuro está na página, o cabeçalho também fica escuro.
+   Ex.: <header className="bg-white inicio:bg-noite"> (sem JavaScript, só :has()) */
+@custom-variant inicio (&:where(body:has([data-hero-escuro]) *));
 
 /* As fontes são carregadas em layout.tsx (next/font) e expostas como variáveis */
 @theme inline {
@@ -106,6 +116,9 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background: var(--color-white);
     color: var(--color-ink);
@@ -114,6 +127,137 @@
     outline: 3px solid var(--color-violeta);
     outline-offset: 3px;
   }
+}
+
+/* Hero da página inicial como uma "folha" escura que se puxa para cima:
+   - ao abrir, espreita duas vezes (sobe um pouco e volta), para se perceber que se levanta;
+   - ao fazer scroll, encolhe a partir de cima e arredonda o fundo, e o conteúdo sobe mais
+     depressa e desvanece (scroll-driven, sem JavaScript; ignorado onde não há suporte). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-folha {
+    animation: hero-espreita 1.3s ease-in-out 1.4s 2;
+  }
+  @supports (animation-timeline: scroll()) {
+    .hero-folha {
+      transform-origin: 50% 0;
+      animation: hero-espreita 1.3s ease-in-out 1.4s 2, hero-levanta linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 640px;
+    }
+    .hero-conteudo {
+      animation: hero-conteudo linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 560px;
+    }
+  }
+}
+@keyframes hero-espreita {
+  0%, 100% { translate: 0 0; }
+  45% { translate: 0 -36px; }
+  70% { translate: 0 -24px; }
+}
+@keyframes hero-levanta {
+  to { scale: 0.92; border-radius: 0 0 96px 96px; }
+}
+@keyframes hero-conteudo {
+  to { translate: 0 -120px; opacity: 0.15; }
+}
+
+/* Hero interativo (HeroStage.tsx escreve --mx/--my em px e --px/--py de -1 a 1).
+   Sem rato ou com menos movimento as variáveis ficam no valor por omissão: cena parada. */
+.hero-foco::before {
+  /* Foco de luz quente que segue o rato (por omissão, por cima do frasco) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(520px circle at var(--mx, 72%) var(--my, 30%), rgb(255 191 133 / 0.13), transparent 65%);
+}
+.hero-camada-1,
+.hero-camada-2,
+.hero-camada-3,
+.hero-frasco,
+.hero-feixe {
+  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Paralaxe: as camadas mais perto mexem-se mais e no sentido do rato */
+.hero-camada-1 { translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px); }
+.hero-camada-2 { translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 8px); }
+.hero-camada-3 { translate: calc(var(--px, 0) * 28px) calc(var(--py, 0) * 18px); }
+/* Frasco inclina-se em 3D para o rato; o feixe acompanha um pouco */
+.hero-frasco {
+  transform: perspective(900px) rotateY(calc(var(--px, 0) * 16deg)) rotateX(calc(var(--py, 0) * -10deg));
+}
+.hero-feixe { transform: translateX(-50%) rotate(calc(var(--px, 0) * -4deg)); transform-origin: 50% 0; }
+/* Sem rato (telemóvel, tablet): o frasco balança sozinho, devagar */
+[data-hero-escuro]:not([data-interativo]) .hero-frasco {
+  animation: hero-balanco 9s ease-in-out infinite;
+}
+@keyframes hero-balanco {
+  0%, 100% { transform: perspective(900px) rotateY(-8deg); }
+  50% { transform: perspective(900px) rotateY(8deg); }
+}
+/* Partículas de aroma: sobem do frasco e desvanecem */
+.hero-particula {
+  opacity: 0;
+  animation: hero-aroma 7s ease-out infinite;
+  box-shadow: 0 0 10px 2px rgb(255 191 133 / 0.6);
+}
+@keyframes hero-aroma {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(24px, -320px) scale(1.4); }
+}
+/* Grão de filme (ruído SVG) */
+.hero-grao {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Secções a seguir ao hero: entram ao aparecer no ecrã (scroll-driven, sem JavaScript).
+   Browsers sem animation-timeline mostram-nas logo; com menos movimento, não animam. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    main > [data-hero-escuro] ~ * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(48px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cortina de entrada (EntryCurtain.tsx). Escondida por omissão: só aparece quando o
+   script de app/layout.tsx põe data-cortina no <html> (sem JavaScript, a loja fica à vista).
+   Enquanto está fechada, a página não faz scroll; até o frasco aterrar, o do hero fica
+   escondido (é o da cortina que voa para lá). */
+.cortina-entrada { display: none; }
+html[data-cortina] .cortina-entrada { display: block; }
+html[data-cortina]:has(.cortina-entrada:not([data-aberta])) { overflow: hidden; }
+html[data-cortina]:has(.cortina-entrada:not([data-pousado])) [data-hero-frasco] { opacity: 0; }
+.cortina-entrada[data-aberta] { pointer-events: none; }
+.cortina-entrada[data-arrastar],
+.cortina-entrada[data-arrastar] [data-cortina-pega] { cursor: grabbing; }
+/* Chips do mood a entrar em cascata enquanto a cortina sobe (--sv de 0 a 1, escrito pela
+   cortina no <div> da loja; sem cortina fica 1). Usa translate para não lutar com o hover. */
+.cortina-loja [role="group"] > button {
+  --si: clamp(0, calc((var(--sv, 1) - var(--i, 0) * 0.07) / 0.72), 1);
+  opacity: calc(0.25 + 0.75 * var(--si));
+  translate: 0 calc((1 - var(--si)) * 14px);
+}
+.cortina-loja [role="group"] > button:nth-child(2) { --i: 1; }
+.cortina-loja [role="group"] > button:nth-child(3) { --i: 2; }
+.cortina-loja [role="group"] > button:nth-child(4) { --i: 3; }
+.cortina-loja [role="group"] > button:nth-child(5) { --i: 4; }
+.cortina-loja [role="group"] > button:nth-child(n + 6) { --i: 5; }
+.cortina-puxa { animation: cortina-puxa 2.6s ease-in-out infinite; }
+@keyframes cortina-puxa {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(-6px); }
+  90% { transform: translateY(0); }
 }
 
 /* Quem pede menos movimento não vê animações nem transições */
