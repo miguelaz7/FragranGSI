@@ -21,7 +21,7 @@ export default function ProdutosPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-[28px] font-bold">Produtos</h1>
           <span className="text-sm text-admin-muted">
-            A loja lê do Moloni. O preço altera-se na ficha de cada produto e sincronizar passa para o Moloni os produtos e as entradas de stock do SAP.
+            A loja lê do SAP. O preço e as entradas de stock alteram-se na ficha de cada produto; sincronizar volta a ler o SAP (útil depois de mexer no Fiori).
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -67,7 +67,7 @@ async function ProductTable() {
       <table className="w-full min-w-[1060px] text-left text-sm">
         <thead className="text-xs text-admin-muted">
           <tr className="border-b border-admin-line">
-            {["Código SAP", "Nome (SAP)", "Preço", "Stock (Moloni)", "Entradas (SAP)", "Ficha da loja", "Destaque", "Na loja", ""].map((h) => (
+            {["Código SAP", "Nome (SAP)", "Preço", "Stock (SAP)", "Ficha da loja", "Destaque", "Na loja", ""].map((h) => (
               <th key={h} className="px-4 py-2.5 font-medium">{h}</th>
             ))}
           </tr>
@@ -83,7 +83,6 @@ async function ProductTable() {
               <td className="px-4 py-3 tabular-nums">
                 {!sap ? "—" : sap.stock <= 0 ? <span className="font-semibold text-erro">Esgotado</span> : sap.stockStatus === "low" ? <span className="font-semibold text-[#9A5B00]">{sap.stock} un.</span> : `${sap.stock} un.`}
               </td>
-              <td className="px-4 py-3 tabular-nums text-admin-muted">{sap ? `${sap.sapStock} un.` : "—"}</td>
               <td className="px-4 py-3">
                 {isInfoComplete(info) ? (
                   <span className={`${badge} bg-[#DDF0E4] text-[#14532D]`}>Completa</span>

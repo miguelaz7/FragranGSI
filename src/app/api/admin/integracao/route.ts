@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { db } from "@/lib/db";
 
-// GET /api/admin/integracao — log das chamadas ao SAP, Moloni e IA.
-// Filtros: ?system=SAP|Moloni|IA  ?status=OK|Erro|Resolvido  ?limit=50
+// GET /api/admin/integracao — log das chamadas ao SAP e à IA.
+// Filtros: ?system=SAP|IA  ?status=OK|Erro|Resolvido  ?limit=50
 // TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET(req: Request) {
   await connection();

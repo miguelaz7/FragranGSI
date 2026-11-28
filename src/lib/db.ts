@@ -3,7 +3,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 // BD partilhada pelo grupo: PostgreSQL no Supabase (DATABASE_URL no .env).
 // Antes era um SQLite local, mas cada PC tinha a sua BD (fichas, contas e
-// encomendas diferentes) enquanto o SAP e o Moloni são um só.
+// encomendas diferentes) enquanto o SAP é um só.
 
 // Em desenvolvimento o Next recarrega os módulos a cada alteração;
 // guardamos o cliente no globalThis para não abrir ligações novas sempre.

@@ -30,7 +30,7 @@ async function Checkout() {
   }
 
   // A partir daqui é obrigatório ter sessão: o cliente tem de existir no SAP
-  // (Business Partner) e no Moloni para a fatura ser emitida em nome dele.
+  // (Business Partner) para a venda ficar em nome dele.
   if (!user) {
     return (
       <div className="flex max-w-[560px] flex-col items-start gap-5 border border-loja-line bg-loja-surface p-8">
@@ -46,6 +46,7 @@ async function Checkout() {
     );
   }
 
-  // TODO: com sessão — dados de faturação, validar stock no Moloni, fatura-recibo no Moloni
+  // TODO: com sessão — validar o stock no SAP e registar a venda (fluxo de vendas por decidir,
+  // ver CLAUDE.md: o SAP não deixa o nosso utilizador dar saída de stock)
   return <p className="text-loja-muted">Checkout em construção.</p>;
 }

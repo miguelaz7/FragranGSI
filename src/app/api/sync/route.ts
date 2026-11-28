@@ -2,10 +2,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { runFullSync, syncInProgress } from "@/lib/sync";
 
-// POST /api/sync — sincronização automática SAP ↔ Moloni, chamada pelo n8n de X em X
-// minutos (workflow em n8n/sincronizacao-sap-moloni.json). Faz o mesmo que o botão
-// «Sincronizar com o SAP»: artigos, preços e entradas de stock do SAP para o Moloni,
-// preços alterados no Moloni para o SAP e clientes ativados no Fiori.
+// POST /api/sync — sincronização automática com o SAP, chamada pelo n8n de X em X
+// minutos (workflow em n8n/sincronizacao-sap-moloni.json, nome antigo). Faz o mesmo que
+// o botão «Sincronizar com o SAP»: vê os clientes ativados no Fiori e volta a ler o
+// catálogo, para que o que se mudou diretamente no SAP chegue à loja.
 // Protegida por um token no cabeçalho: Authorization: Bearer <SYNC_TOKEN do .env>.
 
 /** Compara em tempo constante, para o tempo de resposta não revelar o token. */

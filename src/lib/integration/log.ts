@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 
-export type System = "SAP" | "Moloni" | "IA";
+export type System = "SAP" | "IA"; // registos antigos podem ter "Moloni" (já não se usa)
 
 // Erro com uma mensagem pensada para mostrar ao utilizador/admin.
 export class IntegrationError extends Error {

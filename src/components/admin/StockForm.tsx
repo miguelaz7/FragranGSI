@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { addStock, type StockFormState } from "@/app/admin/produtos/actions";
 
-// Entrada de stock: lança no SAP (como "Initial Entry of Stock" do Manage Stock)
-// e copia a diferença para o Moloni, de onde a loja vende.
+// Entrada de stock: lança no SAP (como "Initial Entry of Stock" do Manage Stock),
+// de onde a loja lê o stock.
 export function StockForm({ sapProduct }: { sapProduct: string }) {
   const [state, action, pending] = useActionState<StockFormState, FormData>(addStock, null);
 
@@ -31,7 +31,7 @@ export function StockForm({ sapProduct }: { sapProduct: string }) {
           disabled={pending}
           className="flex h-10 items-center border border-admin-text bg-admin-text px-4 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-60"
         >
-          {pending ? "A lançar no SAP e no Moloni…" : "Lançar entrada"}
+          {pending ? "A lançar no SAP…" : "Lançar entrada"}
         </button>
       </div>
       <span className="text-xs text-admin-muted">Movimento 561 no SAP (centro HD00, depósito TG00). Não se anula a partir daqui.</span>

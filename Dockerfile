@@ -13,7 +13,7 @@ COPY . .
 
 # A imagem não leva segredos (o .env fica de fora, ver .dockerignore). O Prisma e o
 # build só precisam de um DATABASE_URL com formato válido: nenhuma página vai à BD,
-# ao SAP ou ao Moloni durante o build (os dados por pedido ficam depois de connection()).
+# ou ao SAP durante o build (os dados por pedido ficam depois de connection()).
 RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" npx prisma generate \
  && DATABASE_URL="postgresql://build:build@localhost:5432/build" npm run build
 

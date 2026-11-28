@@ -1,6 +1,6 @@
 // Base de dados local da loja.
 // O SAP é o System of Record de produtos, preços, stock e clientes;
-// aqui guardamos apenas o que o SAP/Moloni não têm (contas, carrinho,
+// aqui guardamos apenas o que o SAP não tem (contas, carrinho,
 // fotos e notas olfativas, mapeamento de IDs e o log de integração).
 
 generator client {
@@ -23,7 +23,8 @@ model User {
   city         String?
   role         String   @default("customer") // "customer" | "admin"
 
-  // Mapeamento cliente SAP <-> Moloni
+  // Parceiro no SAP. moloniCustomerId é de quando havia Moloni (já não se usa; a coluna
+  // fica até o grupo decidir apagá-la, porque a BD é partilhada)
   sapBusinessPartner String? @unique
   moloniCustomerId   Int?    @unique
   // Rascunho do cliente no SAP. A ativação dá erro neste sistema (ver CLAUDE.md),
@@ -66,10 +67,8 @@ model ProductInfo {
   visible     Boolean @default(true) // false = escondido da loja ("remover"); no SAP não se apaga
 }
 
-// Ligação do material SAP ao artigo do Moloni. O stock de venda vive no Moloni:
-// as vendas descontam lá e as entradas de stock são feitas no SAP. O stock do SAP já
-// passado para o Moloni conta-se nos movimentos do Moloni (ver moloni-products.ts),
-// não aqui: cada PC tem a sua BD e o Moloni é partilhado.
+// JÁ NÃO SE USA (a app deixou o Moloni a 28/11). A tabela fica até o grupo decidir
+// apagá-la, porque a BD é partilhada. Antes: ligação do material SAP ao artigo do Moloni.
 model MoloniProduct {
   sapProduct      String @id
   moloniProductId Int    @unique
@@ -104,7 +103,7 @@ model Order {
   user   User   @relation(fields: [userId], references: [id])
   // Estado logístico, alterado no backoffice
   status        String @default("Pendente") // "Pendente" | "Enviada" | "Entregue"
-  // Estado da fatura-recibo no Moloni
+  // Estado da fatura (colunas moloni* são de quando a fatura ia para o Moloni)
   invoiceStatus String @default("pendente") // "pendente" | "emitida" | "erro"
   total         Float
 
@@ -128,11 +127,11 @@ model OrderItem {
   unitPrice  Float
 }
 
-// Uma linha por cada chamada feita ao SAP ou ao Moloni
+// Uma linha por cada chamada feita ao SAP ou à IA (há registos antigos do Moloni)
 model IntegrationLog {
   id         String   @id @default(cuid())
   createdAt  DateTime @default(now())
-  system     String // "SAP" | "Moloni"
+  system     String // "SAP" | "IA" (antigos: "Moloni")
   operation  String // ex.: "POST invoices/insert"
   reference  String? // ex.: "#1048", "Sync stock"
   status     String // "OK" | "Erro" | "Resolvido"

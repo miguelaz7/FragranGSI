@@ -33,11 +33,10 @@ export async function createCustomer(_prev: CustomerFormState, fd: FormData): Pr
   if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
 
   const result = await registerCustomer(data);
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: "O Moloni não aceitou este NIF." } };
-  redirect(`/admin/clientes?criado=1&moloni=${result.moloniOk ? 1 : 0}&sap=${result.sapOk ? 1 : 0}`);
+  redirect(`/admin/clientes?criado=1&sap=${result.sapOk ? 1 : 0}`);
 }
 
-/** Edita um cliente existente: grava na BD e envia para o Moloni e para o SAP. */
+/** Edita um cliente existente: grava na BD e envia para o SAP. */
 export async function saveCustomer(_prev: CustomerFormState, fd: FormData): Promise<CustomerFormState> {
   const id = text(fd, "id");
   const data = readCustomer(fd);
@@ -48,12 +47,10 @@ export async function saveCustomer(_prev: CustomerFormState, fd: FormData): Prom
   if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
 
   const result = await updateCustomer(id, data);
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: "O Moloni não aceitou este NIF." } };
 
   refresh();
-  if (result.moloniOk && result.sapOk) return { ok: true, message: "Cliente atualizado no Moloni e no SAP." };
-  const failed = [!result.moloniOk && "Moloni", !result.sapOk && "SAP"].filter(Boolean).join(" e ");
-  return { ok: false, message: `Guardado na loja, mas falhou: ${failed}. Pode repetir no monitor de integração.` };
+  if (result.sapOk) return { ok: true, message: "Cliente atualizado na loja e no SAP." };
+  return { ok: false, message: "Guardado na loja, mas falhou o SAP. Pode repetir no monitor de integração." };
 }
 
 export async function removeCustomer(_prev: string | null, fd: FormData): Promise<string | null> {

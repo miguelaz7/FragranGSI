@@ -1,13 +1,11 @@
 import "server-only";
 import { updateTag } from "next/cache";
-import { getCatalog } from "@/lib/catalog";
 import { updateSapPrice } from "@/lib/integration/sap-prices";
 import { createSapMaterial, sapMaterialExists } from "@/lib/integration/sap-products";
-import { syncMoloniProducts } from "@/lib/moloni-products";
 import { addInitialStock } from "@/lib/stock";
 
-// Novo produto: cria no SAP o material, o primeiro preço (PR00) e a entrada de stock
-// inicial, e depois o artigo no Moloni com esse preço e stock.
+// Novo produto (por OData): cria no SAP o material, o primeiro preço (PR00) e a
+// entrada de stock inicial. A loja lê do SAP, por isso não há mais nada a copiar.
 
 type NewMaterial = { sapProduct: string; name: string; price?: number | null; stock?: number };
 
@@ -27,10 +25,6 @@ export async function createProductInSap(sapProduct: string, name: string, price
   }
   if (stock > 0) await addInitialStock(sapProduct, stock).catch(() => {});
 
-  updateTag("catalogo");
-  const product = (await getCatalog()).find((p) => p.sapProduct === sapProduct);
-  // Se o Moloni falhar, o erro fica no monitor e sincronizar resolve
-  if (product) await syncMoloniProducts([product]).catch(() => {});
   updateTag("catalogo");
 }
 

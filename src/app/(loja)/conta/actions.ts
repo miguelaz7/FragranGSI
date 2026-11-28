@@ -20,8 +20,6 @@ import { db } from "@/lib/db";
 
 export type AccountFormState = { ok?: boolean; message: string; errors?: Record<string, string> } | null;
 
-const NIF_REJECTED = "Este NIF não foi aceite. Confirme o número.";
-
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
 // Espaços numa password contam: só o resto dos campos leva trim
 const secret = (fd: FormData, name: string) => String(fd.get(name) ?? "");
@@ -81,9 +79,8 @@ export async function register(_prev: AccountFormState, fd: FormData): Promise<A
   }
   if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
 
-  // Se o Moloni ou o SAP falharem, a conta fica criada e o erro fica no monitor de integração
+  // Se o SAP falhar, a conta fica criada e o erro fica no monitor de integração
   const result = await registerCustomer({ ...data, passwordHash: await hashPassword(password) });
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: NIF_REJECTED } };
 
   await createSession(result.user.id);
   await attachCartToUser(result.user.id);
@@ -109,10 +106,9 @@ export async function updateProfile(_prev: AccountFormState, fd: FormData): Prom
   if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
 
   const result = await updateCustomer(user.id, changes);
-  if (result.nifRejected) return { message: "Corrija os campos assinalados.", errors: { nif: NIF_REJECTED } };
 
   refresh();
-  if (result.moloniOk && result.sapOk) return { ok: true, message: "Dados atualizados." };
+  if (result.sapOk) return { ok: true, message: "Dados atualizados." };
   return { ok: true, message: "Dados guardados. A atualização nos nossos sistemas será concluída em breve." };
 }
 

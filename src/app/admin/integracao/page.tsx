@@ -3,10 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
-import { tokenStatus } from "@/lib/integration/moloni";
 import { formatDuration, formatLogTime, timeAgo } from "@/lib/format";
 import type { IntegrationLog } from "@/generated/prisma/client";
-import { canRetry, markResolved, retryLog, syncCatalogNow, testMoloni, testSap } from "./actions";
+import { canRetry, markResolved, retryLog, syncCatalogNow, testSap } from "./actions";
 
 export const metadata: Metadata = { title: "Integração" };
 
@@ -21,7 +20,6 @@ const FILTERS = [
   { value: "todos", label: "Todos" },
   { value: "erros", label: "Erros" },
   { value: "sap", label: "SAP" },
-  { value: "moloni", label: "Moloni" },
 ];
 
 const card = "flex flex-col gap-3 border border-admin-line bg-admin-card p-[22px]";
@@ -32,7 +30,7 @@ export default function IntegracaoPage({ searchParams }: PageProps<"/admin/integ
     <>
       <div className="flex flex-col gap-1">
         <h1 className="text-[28px] font-bold">Monitor de integração</h1>
-        <span className="text-sm text-admin-muted">Cada chamada da loja ao SAP e ao Moloni fica registada aqui.</span>
+        <span className="text-sm text-admin-muted">Cada chamada da loja ao SAP (e à IA) fica registada aqui.</span>
       </div>
       <Suspense fallback={<p className="text-sm text-admin-muted">A carregar registos…</p>}>
         <Monitor searchParams={searchParams} />
@@ -48,17 +46,15 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
   const selectedId = typeof sp.id === "string" ? sp.id : null;
 
   const where =
-    filter === "erros" ? { status: "Erro" } : filter === "sap" ? { system: "SAP" } : filter === "moloni" ? { system: "Moloni" } : {};
+    filter === "erros" ? { status: "Erro" } : filter === "sap" ? { system: "SAP" } : {};
 
-  const [logs, errorCount, lastSap, lastMoloni] = await Promise.all([
+  const [logs, errorCount, lastSap] = await Promise.all([
     db.integrationLog.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
     db.integrationLog.count({ where: { status: "Erro" } }),
     db.integrationLog.findFirst({ where: { system: "SAP" }, orderBy: { createdAt: "desc" } }),
-    db.integrationLog.findFirst({ where: { system: "Moloni" }, orderBy: { createdAt: "desc" } }),
   ]);
   const selected = (selectedId && (await db.integrationLog.findUnique({ where: { id: selectedId } }))) || logs[0] || null;
   const now = new Date();
-  const token = tokenStatus();
   const index = selected ? logs.findIndex((l) => l.id === selected.id) : -1;
   const neighbour = (step: number) => {
     const l = index >= 0 ? logs[index + step] : undefined;
@@ -79,7 +75,7 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         <div className={card}>
           <SystemHeader name="SAP S/4HANA" log={lastSap} />
-          <span className="text-[13px] text-admin-muted">OData v2 · produtos, stock e preços</span>
+          <span className="text-[13px] text-admin-muted">OData v2 + RPA no Fiori · produtos, stock, preços e clientes</span>
           <span className="text-[13px] text-admin-muted">
             {lastSap ? `Última chamada ${timeAgo(lastSap.createdAt, now)}` : "Ainda sem chamadas registadas"}
           </span>
@@ -87,16 +83,6 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
             <form action={syncCatalogNow}><button type="submit" className={smallButton}>Sincronizar catálogo</button></form>
             <form action={testSap}><button type="submit" className={smallButton}>Testar ligação</button></form>
           </div>
-        </div>
-        <div className={card}>
-          <SystemHeader name="Moloni" log={lastMoloni} />
-          <span className="text-[13px] text-admin-muted">API REST · OAuth2</span>
-          <span className="text-[13px] text-admin-muted">
-            {token && token.expiresInMs > 0
-              ? `Token válido · renova-se automaticamente daqui a ${Math.round(token.expiresInMs / 60000)} min`
-              : "Sem token ativo (é pedido na próxima chamada)"}
-          </span>
-          <div><form action={testMoloni}><button type="submit" className={smallButton}>Testar ligação</button></form></div>
         </div>
       </div>
 

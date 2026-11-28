@@ -88,7 +88,7 @@ export async function buildSnapshot(now = new Date()) {
   const buyers30 = new Map<string, number>();
   for (const o of last30) buyers30.set(o.userId, (buyers30.get(o.userId) ?? 0) + 1);
 
-  const integracao = ["SAP", "Moloni", "IA"].map((sistema) => {
+  const integracao = ["SAP", "IA"].map((sistema) => {
     const l = logs.filter((x) => x.system === sistema);
     return {
       sistema,

@@ -11,7 +11,7 @@ export default function NovoClientePage() {
         <Link href="/admin/clientes" className="text-sm text-admin-muted hover:text-admin-text">← Clientes</Link>
         <h1 className="text-[28px] font-bold">Novo cliente</h1>
         <span className="max-w-[640px] text-sm text-admin-muted">
-          O cliente é criado no Moloni e ativado no SAP. Depois de ativo, não se apaga do SAP.
+          O cliente é criado e ativado no SAP. Depois de ativo, não se apaga do SAP.
         </span>
       </div>
       <section className="border border-admin-line bg-admin-card p-[22px]">

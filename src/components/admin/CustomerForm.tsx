@@ -58,7 +58,7 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
           disabled={pending}
           className="flex h-10 items-center border border-admin-text bg-admin-text px-4 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-60"
         >
-          {pending ? "A gravar no Moloni e no SAP…" : customer ? "Guardar alterações" : "Criar cliente"}
+          {pending ? "A gravar na loja e no SAP…" : customer ? "Guardar alterações" : "Criar cliente"}
         </button>
       </div>
     </form>

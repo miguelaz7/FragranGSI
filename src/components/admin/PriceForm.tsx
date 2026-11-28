@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { changePrice, type PriceFormState } from "@/app/admin/produtos/actions";
 
-// Grava o preço no SAP e no Moloni de uma vez. Sem preço, cria o primeiro PR00.
+// Grava o preço (PR00) no SAP, de onde a loja lê. Sem preço, cria o primeiro PR00.
 // Também resolve um conflito, quando o preço mudou nos dois sistemas.
 export function PriceForm({ sapProduct, price }: { sapProduct: string; price: number | null }) {
   const [state, action, pending] = useActionState<PriceFormState, FormData>(changePrice, null);
@@ -27,7 +27,7 @@ export function PriceForm({ sapProduct, price }: { sapProduct: string; price: nu
           disabled={pending}
           className="flex h-10 items-center border border-admin-text bg-admin-text px-4 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-60"
         >
-          {pending ? "A gravar no SAP e no Moloni…" : price != null ? "Alterar preço" : "Criar preço"}
+          {pending ? "A gravar no SAP…" : price != null ? "Alterar preço" : "Criar preço"}
         </button>
       </div>
       {state && <p role={state.ok ? "status" : "alert"} className={`text-sm ${state.ok ? "text-sucesso" : "text-erro"}`}>{state.message}</p>}

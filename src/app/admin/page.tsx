@@ -38,13 +38,12 @@ async function Dashboard() {
 
   // Encomendas dos últimos 8 dias (7 para o gráfico + ontem para comparar)
   const since = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
-  const [recentOrders, toShip, integrationErrors, latestOrders, lastSap, lastMoloni] = await Promise.all([
+  const [recentOrders, toShip, integrationErrors, latestOrders, lastSap] = await Promise.all([
     db.order.findMany({ where: { createdAt: { gte: since } }, select: { total: true, createdAt: true, invoiceStatus: true } }),
     db.order.count({ where: { status: "Pendente" } }),
     db.integrationLog.count({ where: { status: "Erro" } }),
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { user: { select: { name: true } } } }),
     db.integrationLog.findFirst({ where: { system: "SAP" }, orderBy: { createdAt: "desc" } }),
-    db.integrationLog.findFirst({ where: { system: "Moloni" }, orderBy: { createdAt: "desc" } }),
   ]);
 
   // Soma das vendas por dia (hora de Lisboa)
@@ -72,7 +71,6 @@ async function Dashboard() {
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-admin-muted">
           <SystemStatus name="SAP" log={lastSap} now={now} />
-          <SystemStatus name="Moloni" log={lastMoloni} now={now} />
         </div>
       </div>
 
@@ -97,7 +95,6 @@ async function Dashboard() {
         <div className={card}>
           <span className={cardLabel}>Faturas emitidas hoje</span>
           <span className={cardValue}>{invoicesToday}</span>
-          <span className={cardLabel}>via Moloni</span>
         </div>
         <div className={`${card} ${integrationErrors > 0 ? "border-t-[3px] border-t-erro" : ""}`}>
           <span className={cardLabel}>Erros de integração</span>

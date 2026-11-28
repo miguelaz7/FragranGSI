@@ -1,5 +1,5 @@
 # A app (loja + backoffice) e o n8n, que a chama de 10 em 10 minutos para sincronizar
-# o SAP com o Moloni (POST /api/sync).
+# com o SAP (POST /api/sync: clientes ativados no Fiori e nova leitura do catálogo).
 #
 # Arrancar tudo:       docker compose up -d --build   → app em http://localhost:3000
 #                                                        n8n em http://localhost:5678
@@ -13,7 +13,7 @@ services:
     build: .
     container_name: fragrangsi-app
     restart: unless-stopped
-    # As credenciais (SAP, Moloni, Supabase, Gemini) só entram aqui, ao arrancar
+    # As credenciais (SAP, Supabase, Gemini) só entram aqui, ao arrancar
     env_file: .env
     ports:
       - "3000:3000"

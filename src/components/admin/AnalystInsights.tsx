@@ -10,7 +10,7 @@ const TOPICS = [
   { title: "Vendas", questions: ["Como está a correr esta semana face à anterior?", "Qual é o melhor dia da semana para vender?"] },
   { title: "Perfumes", questions: ["Qual foi o perfume mais vendido nos últimos 7 dias?", "Que perfumes estão a perder vendas?"] },
   { title: "Stock e carrinhos", questions: ["Que perfumes devo repor ou destacar?", "Há carrinhos abandonados com valor relevante?"] },
-  { title: "Integração", questions: ["Houve problemas com o SAP, o Moloni ou a IA esta semana?"] },
+  { title: "Integração", questions: ["Houve problemas com o SAP ou a IA esta semana?"] },
 ];
 
 function Fact({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "up" | "down" }) {

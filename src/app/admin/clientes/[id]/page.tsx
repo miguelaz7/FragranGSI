@@ -31,13 +31,13 @@ async function Customer({ params }: Pick<PageProps<"/admin/clientes/[id]">, "par
         <Link href="/admin/clientes" className="text-sm text-admin-muted hover:text-admin-text">← Clientes</Link>
         <h1 className="text-[28px] font-bold">{customer.name}</h1>
         <span className="text-sm text-admin-muted">
-          Moloni {customer.moloniCustomerId ?? "—"} · SAP {customer.sapBusinessPartner ?? (customer.sapDraftUuid ? "em rascunho" : "—")}
+          SAP {customer.sapBusinessPartner ?? (customer.sapDraftUuid ? "em rascunho" : "—")}
         </span>
       </div>
       <section className={card}>
         <div>
           <h2 className="text-base font-bold">Dados do cliente</h2>
-          <p className="text-sm text-admin-muted">Ao guardar, as alterações seguem para o Moloni e para o SAP. O SAP não recebe o email nem o NIF.</p>
+          <p className="text-sm text-admin-muted">Ao guardar, as alterações seguem para o SAP, que não recebe o email nem o NIF.</p>
         </div>
         <CustomerForm
           customer={{ id: customer.id, name: customer.name, email: customer.email, nif: customer.nif, address: customer.address, postalCode: customer.postalCode, city: customer.city }}

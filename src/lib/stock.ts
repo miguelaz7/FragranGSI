@@ -1,11 +1,9 @@
 import "server-only";
 import { updateTag } from "next/cache";
-import { getCatalog } from "@/lib/catalog";
 import { getSapStock, postSapStockEntry } from "@/lib/integration/sap-stock";
-import { syncMoloniProducts } from "@/lib/moloni-products";
 
-// Entrada de stock a partir do backoffice: o SAP é a origem das entradas, por isso
-// lança lá primeiro e depois passa a diferença para o Moloni, de onde a loja vende.
+// Entrada de stock a partir do backoffice: lançada no SAP (movimento 561), que é de
+// onde a loja lê o stock.
 
 type StockEntry = { sapProduct: string; quantity: number; expected: number };
 
@@ -15,7 +13,7 @@ export async function addStockEntry(sapProduct: string, quantity: number) {
   // "expected" deixa o "Tentar novamente" saber se o lançamento já tinha entrado
   const retry = { action: "stock-sap", payload: { sapProduct, quantity, expected: before + quantity } satisfies StockEntry };
   await postSapStockEntry(sapProduct, quantity, reference, retry);
-  await copyStockToMoloni(sapProduct, before + quantity);
+  updateTag("catalogo");
 }
 
 /**
@@ -31,15 +29,6 @@ export async function addInitialStock(sapProduct: string, quantity: number) {
   });
 }
 
-/** Passa para o Moloni a nova entrada (a sincronização envia só a diferença). */
-async function copyStockToMoloni(sapProduct: string, sapStock: number) {
-  updateTag("catalogo");
-  const product = (await getCatalog()).find((p) => p.sapProduct === sapProduct);
-  // A entrada já está no SAP: se o Moloni falhar, o erro fica no monitor e sincronizar resolve
-  if (product) await syncMoloniProducts([{ ...product, sapStock }]).catch(() => {});
-  updateTag("catalogo");
-}
-
 // "Tentar novamente" no monitor de integração. Um lançamento que deu timeout pode ter
 // entrado na mesma: se o SAP já tiver o stock esperado, não volta a lançar.
 export async function retryStockEntry(payload: unknown) {
@@ -49,5 +38,5 @@ export async function retryStockEntry(payload: unknown) {
   if (current < expected) {
     await postSapStockEntry(sapProduct, quantity, reference, { action: "stock-sap", payload });
   }
-  await copyStockToMoloni(sapProduct, Math.max(current, expected));
+  updateTag("catalogo");
 }

@@ -1,8 +1,7 @@
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 
-// GET /api/admin/produtos — catálogo do backoffice: SAP (material, PR00, stock de entradas)
-// + Moloni (preço e stock vendável) + ficha local.
+// GET /api/admin/produtos — catálogo do backoffice: SAP (material, PR00, stock) + ficha local.
 // TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET() {
   await connection();

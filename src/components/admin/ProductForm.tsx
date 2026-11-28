@@ -62,7 +62,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
           <label className={label}>
             Stock inicial (unidades)
             <input {...field("stock")} type="number" min={0} max={10000} defaultValue={0} className={input} />
-            <span className="text-xs font-normal text-admin-muted">Entrada de stock no SAP (movimento 561), copiada para o Moloni.</span>
+            <span className="text-xs font-normal text-admin-muted">Entrada de stock no SAP (movimento 561).</span>
             {error("stock")}
           </label>
         </div>
@@ -154,7 +154,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className="h-10 bg-admin-text px-6 text-sm font-semibold text-white hover:bg-black disabled:opacity-60">
-          {pending ? (mode === "novo" ? "A criar no SAP e no Moloni…" : "A guardar…") : mode === "novo" ? "Criar produto" : "Guardar ficha"}
+          {pending ? (mode === "novo" ? "A criar no SAP…" : "A guardar…") : mode === "novo" ? "Criar produto" : "Guardar ficha"}
         </button>
         {state && (
           <span role="status" className={`text-sm ${state.ok ? "text-sucesso" : "text-erro"}`}>{state.message}</span>

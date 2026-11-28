@@ -7,8 +7,8 @@ import { getStoreCatalog } from "@/lib/catalog";
 import { CART_COOKIE, CART_COOKIE_OPTIONS, getCartId } from "@/lib/cart";
 
 // Server Actions do carrinho: correm no servidor, chamadas pelos formulários.
-// O stock usado aqui é o do catálogo (cache de ~1 min); o checkout volta a
-// confirmar o stock diretamente no Moloni antes de faturar.
+// O stock usado aqui é o do catálogo (cache de ~1 min); o checkout tem de voltar
+// a confirmar o stock no SAP.
 
 export type AddToCartState = { ok: boolean; message: string } | null;
 

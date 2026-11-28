@@ -107,7 +107,7 @@ export async function CartsPanel({ now }: { now: Date }) {
   );
 }
 
-/** Chamadas, erros e tempos de resposta do SAP e do Moloni nos últimos 7 dias. */
+/** Chamadas, erros e tempos de resposta do SAP e da IA nos últimos 7 dias. */
 export async function IntegrationHealth({ now }: { now: Date }) {
   const since = new Date(now.getTime() - 7 * DAY);
   const where = { createdAt: { gte: since } };

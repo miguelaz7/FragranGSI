@@ -3,14 +3,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { parseODataDate, sapConfig, sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
-import { fetchMoloniArticles } from "@/lib/moloni-products";
 import type { ProductInfo } from "@/generated/prisma/client";
 
-// Dois catálogos:
-// - Loja (getStoreCatalog): lê só o Moloni e a ficha local; não depende do SAP.
-// - Backoffice (getCatalog): junta SAP e Moloni, para sincronizar e comparar.
-// O SAP é a origem dos produtos, dos preços e das entradas de stock. O Moloni guarda
-// uma cópia, e o stock vendável vive lá porque as vendas não conseguem descontar no SAP.
+// O SAP é a única fonte dos produtos, dos preços (PR00) e do stock (desde 28/11 a app
+// já não usa o Moloni). Dois catálogos, os dois lidos do SAP + ficha local:
+// - Backoffice (getCatalog): todos os materiais do grupo.
+// - Loja (getStoreCatalog): só os perfumes com ficha, visíveis e com preço.
+// Pendente: as vendas ainda não descontam stock no SAP (não há saídas de mercadoria
+// para o nosso utilizador), por isso o stock mostrado é o do SAP sem as vendas.
 
 export type StockStatus = "ok" | "low" | "out";
 
@@ -19,17 +19,14 @@ export type CatalogProduct = {
   name: string;
   price: number | null; // com IVA; null se não houver preço válido
   currency: string;
-  stock: number; // stock vendável (Moloni); desce com as faturas
+  stock: number; // stock de utilização livre no SAP (ainda sem descontar as vendas)
   stockStatus: StockStatus;
   visible: boolean; // false = escondido da loja pelo backoffice
   info: Omit<ProductInfo, "sapProduct"> | null;
 };
 
-/** No backoffice também se vê o stock de utilização livre no SAP (só sobe com entradas). */
-export type AdminProduct = CatalogProduct & {
-  sapStock: number;
-  moloniPrice: number | null; // com IVA; "price" é o PR00 do SAP
-};
+/** Produto do backoffice. `sapStock` = `stock` (os dois vêm do SAP). */
+export type AdminProduct = CatalogProduct & { sapStock: number };
 
 const LOW_STOCK = 5; // a partir daqui mostra "Últimas unidades"
 
@@ -92,8 +89,8 @@ async function fetchSapPrices() {
 /**
  * Lê o catálogo do backoffice. Guardado em cache durante cerca de 1 minuto
  * ("minutes"), para não repetir os pedidos em cada visita; o stock tem de voltar
- * a ser validado no Moloni no checkout. A tag "catalogo" permite ao backoffice
- * forçar uma nova leitura ("Sincronizar agora").
+ * a ser lido ao vivo no checkout. A tag "catalogo" permite ao backoffice forçar
+ * uma nova leitura.
  */
 export async function getCatalog(): Promise<AdminProduct[]> {
   "use cache";
@@ -101,11 +98,10 @@ export async function getCatalog(): Promise<AdminProduct[]> {
   cacheTag("catalogo");
 
   // Os pedidos são independentes: correm em paralelo
-  const [products, stock, prices, articles, infos] = await Promise.all([
+  const [products, stock, prices, infos] = await Promise.all([
     fetchSapProducts(),
     fetchSapStock(),
     fetchSapPrices(),
-    fetchMoloniArticles(),
     db.productInfo.findMany(),
   ]);
 
@@ -129,8 +125,7 @@ export async function getCatalog(): Promise<AdminProduct[]> {
 
   return products.results
     .map((p) => {
-      // Um material ainda sem artigo no Moloni não se pode vender: conta como esgotado
-      const qty = articles.get(p.Product)?.stock ?? 0;
+      const qty = stockBy.get(p.Product) ?? 0;
       const price = priceBy.get(p.Product);
       return {
         sapProduct: p.Product,
@@ -138,8 +133,7 @@ export async function getCatalog(): Promise<AdminProduct[]> {
         price: price?.value ?? null,
         currency: price?.currency ?? "EUR",
         stock: qty,
-        sapStock: stockBy.get(p.Product) ?? 0,
-        moloniPrice: articles.get(p.Product)?.price ?? null,
+        sapStock: qty,
         stockStatus: stockStatus(qty),
         visible: infoBy.get(p.Product)?.visible ?? true,
         info: infoBy.get(p.Product) ?? null,
@@ -149,33 +143,12 @@ export async function getCatalog(): Promise<AdminProduct[]> {
 }
 
 /**
- * Catálogo que o cliente vê: lê só o Moloni e a ficha local, por isso a loja continua
- * a funcionar se o SAP falhar. Mostra os perfumes visíveis, com ficha e com preço;
- * os esgotados continuam, porque já estão configurados.
+ * Catálogo que o cliente vê: o do backoffice (SAP + ficha local, com a mesma cache),
+ * só com os perfumes visíveis, com ficha e com preço; os esgotados continuam, porque
+ * já estão configurados. Se o SAP falhar, a loja fica sem catálogo até voltar.
  */
 export async function getStoreCatalog(): Promise<CatalogProduct[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("catalogo");
-
-  const [articles, infos] = await Promise.all([fetchMoloniArticles(), db.productInfo.findMany()]);
-
-  return infos
-    .flatMap(({ sapProduct, ...info }) => {
-      const article = articles.get(sapProduct);
-      if (!article || !info.visible || article.price <= 0) return [];
-      return [{
-        sapProduct,
-        name: article.name,
-        price: article.price,
-        currency: "EUR",
-        stock: article.stock,
-        stockStatus: stockStatus(article.stock),
-        visible: true,
-        info,
-      } satisfies CatalogProduct];
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, "pt"));
+  return (await getCatalog()).filter((p) => p.info && p.visible && p.price != null && p.price > 0);
 }
 
 /** A ficha da loja tem todos os campos preenchidos? */

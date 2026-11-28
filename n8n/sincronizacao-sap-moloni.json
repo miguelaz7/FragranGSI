@@ -1,5 +1,5 @@
 {
-  "name": "fragranGSI — Sincronização SAP ↔ Moloni",
+  "name": "fragranGSI — Sincronização com o SAP",
   "nodes": [
     {
       "parameters": {
@@ -24,7 +24,7 @@
         "options": { "timeout": 300000 }
       },
       "id": "8c3e2a91-6f4b-4d2e-a8b7-1e5c9d0f2a02",
-      "name": "Sincronizar SAP ↔ Moloni",
+      "name": "Sincronizar com o SAP",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [260, 0],
@@ -33,7 +33,7 @@
   ],
   "connections": {
     "De 10 em 10 minutos": {
-      "main": [[{ "node": "Sincronizar SAP ↔ Moloni", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Sincronizar com o SAP", "type": "main", "index": 0 }]]
     }
   },
   "settings": { "executionOrder": "v1", "timezone": "Europe/Lisbon" },

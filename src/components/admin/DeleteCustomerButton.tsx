@@ -8,8 +8,8 @@ type Props = { id: string; name: string; sapBusinessPartner: string | null };
 export function DeleteCustomerButton({ id, name, sapBusinessPartner }: Props) {
   const [error, action, pending] = useActionState<string | null, FormData>(removeCustomer, null);
   const warning = sapBusinessPartner
-    ? `Apagar "${name}" da loja e do Moloni? O parceiro ${sapBusinessPartner} continua no SAP.`
-    : `Apagar "${name}" da loja, do Moloni e o rascunho do SAP?`;
+    ? `Apagar "${name}" da loja? O parceiro ${sapBusinessPartner} continua no SAP.`
+    : `Apagar "${name}" da loja e o rascunho do SAP?`;
 
   return (
     <form action={action} onSubmit={(e) => { if (!confirm(warning)) e.preventDefault(); }}>
