@@ -1,14 +1,12 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
 import { retryCustomerSap, retryCustomerSapUpdate } from "@/lib/customers";
-import { retryPrice } from "@/lib/prices";
-import { retryMaterial } from "@/lib/products";
-import { retryProductRpa } from "@/lib/rpa-products";
-import { retryStockEntry } from "@/lib/stock";
+import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
 import { runFullSync, syncCatalog } from "@/lib/sync";
 
 // Ações do monitor de integração. Os erros não são relançados: cada chamada
@@ -21,10 +19,11 @@ const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
   "sync-catalogo": async () => void (await syncCatalog(updateTag)),
   "cliente-sap": retryCustomerSap,
   "cliente-sap-dados": retryCustomerSapUpdate,
-  "preco-sap": retryPrice,
-  "material-sap": retryMaterial,
+  // Produtos: pelo Fiori (RPA). Os erros antigos preco-sap, material-sap e stock-sap
+  // (de quando se escrevia por OData) já não têm "Tentar novamente"
   "produto-sap-rpa": retryProductRpa,
-  "stock-sap": retryStockEntry,
+  "preco-sap-rpa": retryPriceRpa,
+  "stock-sap-rpa": retryStockRpa,
 };
 
 export async function canRetry(action: string | null) {
@@ -53,13 +52,19 @@ export async function retryLog(formData: FormData) {
   const handler = log?.retryAction ? RETRY_HANDLERS[log.retryAction] : undefined;
   if (!log || log.status !== "Erro" || !handler) return;
 
-  try {
-    await handler(log.retryPayload ? JSON.parse(log.retryPayload) : null);
-    // Funcionou: o erro original fica marcado como resolvido
-    await db.integrationLog.update({ where: { id: log.id }, data: { status: "Resolvido" } });
-  } catch {
-    // Voltou a falhar: a nova tentativa já ficou registada como um novo erro
-  }
+  const attempt = async () => {
+    try {
+      await handler(log.retryPayload ? JSON.parse(log.retryPayload) : null);
+      // Funcionou: o erro original fica marcado como resolvido
+      await db.integrationLog.update({ where: { id: log.id }, data: { status: "Resolvido" } });
+    } catch {
+      // Voltou a falhar: a nova tentativa já ficou registada como um novo erro
+    }
+  };
+  // O robô (RPA) demora minutos no Fiori: corre depois de responder e o monitor vai
+  // mostrando os passos; as outras repetições são rápidas e esperam pelo resultado
+  if (log.retryAction?.endsWith("-rpa")) after(attempt);
+  else await attempt();
   refresh();
 }
 

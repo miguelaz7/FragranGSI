@@ -4,7 +4,7 @@
 //   node --env-file=.env scripts/rpa/criar-produto.mjs stock    PERF006-093 50               [--ensaio] [--visivel]
 //   node --env-file=.env scripts/rpa/criar-produto.mjs tudo     PERF006-093 "Limão do Algarve" 89 50 [--visivel]
 // --ensaio: faz tudo menos o último clique (Create/Save/Post) e não deixa rascunhos.
-// O backoffice usa as mesmas funções (src/lib/rpa-products.ts) quando SAP_ESCRITA=rpa.
+// O backoffice usa as mesmas funções (src/lib/rpa-products.ts) para todas as escritas de produtos.
 import { criarMaterial } from "../../src/lib/rpa/material.mjs";
 import { criarPreco } from "../../src/lib/rpa/preco.mjs";
 import { entradaStock } from "../../src/lib/rpa/stock.mjs";

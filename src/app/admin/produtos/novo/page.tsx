@@ -5,7 +5,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 export const metadata: Metadata = { title: "Novo produto" };
 
 // Novo produto: guarda a ficha da loja e cria no SAP o material, o preço e o stock
-// inicial (por OData, ou pelo Fiori com SAP_ESCRITA=rpa).
+// inicial, pelo Fiori (RPA, em segundo plano).
 export default function NovoProdutoPage() {
   return (
     <>

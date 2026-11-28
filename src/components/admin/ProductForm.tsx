@@ -154,7 +154,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
 
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className="btn-lift h-11 cursor-pointer rounded-full bg-violeta px-6 text-sm font-bold text-white disabled:opacity-60">
-          {pending ? (mode === "novo" ? "A criar no SAP…" : "A guardar…") : mode === "novo" ? "Criar produto" : "Guardar ficha"}
+          {pending ? (mode === "novo" ? "A guardar a ficha…" : "A guardar…") : mode === "novo" ? "Criar produto" : "Guardar ficha"}
         </button>
         {state && (
           <span role="status" className={`text-sm ${state.ok ? "text-em-stock" : "text-erro"}`}>{state.message}</span>

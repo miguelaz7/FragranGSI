@@ -1,80 +1,126 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { withLog } from "@/lib/integration/log";
-import { sapConfig, sapGet } from "@/lib/integration/sap";
+import { getSapPriceRecord } from "@/lib/integration/sap-prices";
 import { sapMaterialExists } from "@/lib/integration/sap-products";
 import { getSapStock } from "@/lib/integration/sap-stock";
+import { alterarPreco } from "@/lib/rpa/alterar-preco.mjs";
 import { criarMaterial } from "@/lib/rpa/material.mjs";
 import { criarPreco } from "@/lib/rpa/preco.mjs";
 import { entradaStock } from "@/lib/rpa/stock.mjs";
 
-// Novo produto por RPA (SAP_ESCRITA=rpa no .env): em vez das escritas OData, um browser
-// (Playwright) faz no Fiori os mesmos cliques que faríamos à mão, com o nosso utilizador.
-// Corre em segundo plano depois de gravar a ficha (after() em saveProduct) e demora minutos;
-// cada passo fica no monitor de integração. As leituras continuam por OData (são permitidas).
+// Escritas de produtos no SAP, todas pelo Fiori (RPA): um browser (Playwright) faz os
+// mesmos cliques que faríamos à mão, com o nosso utilizador. Nesta versão a app não
+// escreve no SAP por API; as leituras (existe? que preço? que stock?) continuam por OData.
+// Cada operação corre em segundo plano (after() nas Server Actions) e demora de 20 s a
+// alguns minutos; cada passo fica no monitor de integração com "Tentar novamente".
 
-export function rpaEnabled() {
-  return process.env.SAP_ESCRITA === "rpa";
-}
-
-type NewProduct = { sapProduct: string; name: string; price?: number | null; stock?: number };
-
-// Um browser de cada vez: dois produtos criados seguidos esperam um pelo outro
+// Um browser de cada vez (o novo produto abre dois em paralelo para o preço e o stock)
 let queue: Promise<unknown> = Promise.resolve();
 
-export function createProductViaRpa(product: NewProduct) {
-  const run = queue.then(() => runRpa(product));
+function enqueue<T>(job: () => Promise<T>) {
+  const run = queue.then(job);
   queue = run.catch(() => {});
   return run;
 }
 
-async function runRpa({ sapProduct, name, price, stock = 0 }: NewProduct) {
+// Fora de uma Server Action (corre no after()): invalida a cache com revalidateTag
+const refreshCatalog = () => revalidateTag("catalogo", { expire: 0 });
+
+const rpaStep = <T>(reference: string, retry: { action: string; payload: unknown }, operation: string, call: () => Promise<T>) =>
+  withLog({ system: "SAP", operation: `RPA Fiori: ${operation}`, reference, retry }, call);
+
+// --- Novo produto: material, preço e stock inicial ---
+
+type NewProduct = { sapProduct: string; name: string; price?: number | null; stock?: number };
+
+export function createProductViaRpa(product: NewProduct) {
+  return enqueue(() => runNewProduct(product));
+}
+
+async function runNewProduct({ sapProduct, name, price, stock = 0 }: NewProduct) {
   const reference = `Produto ${sapProduct}`;
   // "Tentar novamente" repete o fluxo todo; cada passo vê primeiro se já está feito no SAP
   const retry = { action: "produto-sap-rpa", payload: { sapProduct, name, price, stock } satisfies NewProduct };
-  const step = <T>(operation: string, call: () => Promise<T>) =>
-    withLog({ system: "SAP", operation: `RPA Fiori: ${operation}`, reference, retry }, call);
+  const step = <T>(operation: string, call: () => Promise<T>) => rpaStep(reference, retry, operation, call);
 
   if (!(await sapMaterialExists(sapProduct, reference))) {
     await step("criar material (Manage Product Master)", () => criarMaterial({ codigo: sapProduct, nome: name }));
   }
 
-  // O preço e o stock não dependem um do outro: dois browsers em paralelo
-  await Promise.allSettled([
-    price && !(await hasSapPrice(sapProduct, reference))
-      ? step("criar preço PR00 (Manage Prices - Sales)", () => criarPreco({ codigo: sapProduct, preco: price }))
-      : null,
-    // Só a entrada inicial: se o SAP já tem stock, não lança outra vez (evita duplicar)
-    stock > 0 && (await getSapStock(sapProduct, reference)) === 0
-      ? step("entrada de stock 561 (Manage Stock)", () => entradaStock({ codigo: sapProduct, qtd: stock }))
-      : null,
+  // O preço e o stock não dependem um do outro: dois browsers em paralelo. Esperam os
+  // dois mesmo que um falhe; depois, se algum falhou, o erro segue (fica no monitor)
+  const results = await Promise.allSettled([
+    (async () => {
+      if (price && !(await getSapPriceRecord(sapProduct, reference))) {
+        await step("criar preço PR00 (Manage Prices - Sales)", () => criarPreco({ codigo: sapProduct, preco: price }));
+      }
+    })(),
+    (async () => {
+      // Só a entrada inicial: se o SAP já tem stock, não lança outra vez (evita duplicar)
+      if (stock > 0 && (await getSapStock(sapProduct, reference)) === 0) {
+        await step("entrada de stock 561 (Manage Stock)", () => entradaStock({ codigo: sapProduct, qtd: stock }));
+      }
+    })(),
   ]);
-
-  // Corre fora de uma Server Action (after): invalida a cache com revalidateTag.
-  // A loja lê do SAP, por isso o perfume aparece logo que tenha ficha e preço.
-  revalidateTag("catalogo", { expire: 0 });
+  refreshCatalog(); // a loja lê do SAP: o perfume aparece logo que tenha ficha e preço
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
-/** Já existe um PR00 ativo para o material? (leitura OData, ~1,5 s) */
-async function hasSapPrice(sapProduct: string, reference: string) {
-  const { salesOrg, channel } = sapConfig();
-  return withLog({ system: "SAP", operation: "GET C_SlsPricingConditionRecordTP (PR00)", reference }, async () => {
-    const { results } = await sapGet<{ results: { IsActiveEntity: boolean }[] }>(
-      "SD_PRICING_CONDITIONRECORD_SRV",
-      "C_SlsPricingConditionRecordTP",
-      {
-        $filter:
-          `ConditionTable eq '304' and ConditionType eq 'PR00' and SalesOrganization eq '${salesOrg}'` +
-          ` and DistributionChannel eq '${channel}' and Material eq '${sapProduct}'`,
-        $top: "10",
-      },
+// --- Preço (ficha do produto): cria o primeiro PR00 ou altera o que existe ---
+
+type PriceChange = { sapProduct: string; price: number };
+
+export function changePriceViaRpa(change: PriceChange) {
+  return enqueue(() => runPriceChange(change));
+}
+
+async function runPriceChange({ sapProduct, price }: PriceChange) {
+  const reference = `Preço ${sapProduct}`;
+  const retry = { action: "preco-sap-rpa", payload: { sapProduct, price } satisfies PriceChange };
+  const current = await getSapPriceRecord(sapProduct, reference);
+  if (current?.valor === price) return; // já está (ex.: "Tentar novamente" depois de um timeout)
+
+  if (current) {
+    await rpaStep(reference, retry, "alterar preço PR00 (Manage Prices - Sales)", () =>
+      alterarPreco({ codigo: sapProduct, registo: current.registo, atual: current.valor, preco: price }),
     );
-    // Não filtrar IsActiveEntity no pedido (dá timeout): filtra-se aqui
-    return results.some((r) => r.IsActiveEntity === true);
-  });
+  } else {
+    await rpaStep(reference, retry, "criar preço PR00 (Manage Prices - Sales)", () => criarPreco({ codigo: sapProduct, preco: price }));
+  }
+  refreshCatalog();
 }
 
-// "Tentar novamente" no monitor de integração
+// --- Entrada de stock (ficha do produto) ---
+
+type StockEntry = { sapProduct: string; quantity: number; expected: number };
+
+/** `expected` = stock do SAP antes + quantidade: o "Tentar novamente" vê se já entrou. */
+export async function addStockViaRpa(sapProduct: string, quantity: number) {
+  const before = await getSapStock(sapProduct, `Stock ${sapProduct}`);
+  return enqueue(() => runStockEntry({ sapProduct, quantity, expected: before + quantity }));
+}
+
+async function runStockEntry({ sapProduct, quantity, expected }: StockEntry) {
+  const reference = `Stock ${sapProduct}`;
+  const retry = { action: "stock-sap-rpa", payload: { sapProduct, quantity, expected } satisfies StockEntry };
+  // Um lançamento que deu erro depois do Post pode ter entrado na mesma: não duplica
+  if ((await getSapStock(sapProduct, reference)) >= expected) return;
+  await rpaStep(reference, retry, "entrada de stock 561 (Manage Stock)", () => entradaStock({ codigo: sapProduct, qtd: quantity }));
+  refreshCatalog();
+}
+
+// --- "Tentar novamente" no monitor de integração ---
+
 export async function retryProductRpa(payload: unknown) {
   await createProductViaRpa(payload as NewProduct);
+}
+
+export async function retryPriceRpa(payload: unknown) {
+  await changePriceViaRpa(payload as PriceChange);
+}
+
+export async function retryStockRpa(payload: unknown) {
+  await enqueue(() => runStockEntry(payload as StockEntry));
 }

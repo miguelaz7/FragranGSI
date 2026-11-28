@@ -27,9 +27,8 @@ export default function ProdutoAdminPage({ params, searchParams }: PageProps<"/a
 async function Product({ params, searchParams }: Pick<PageProps<"/admin/produtos/[codigo]">, "params" | "searchParams">) {
   await connection();
   const sapProduct = decodeURIComponent((await params).codigo);
-  const { criado, sap: sapResult, rpa } = await searchParams;
-  const created = criado === "1";
-  const viaRpa = rpa === "1"; // criado pelo RPA no Fiori, em segundo plano
+  const { criado } = await searchParams;
+  const created = criado === "1"; // o robô (RPA) está a criar no SAP, em segundo plano
 
   // Dados SAP: se o SAP falhar, ainda se consegue editar a ficha local
   let sap = null;
@@ -50,22 +49,11 @@ async function Product({ params, searchParams }: Pick<PageProps<"/admin/produtos
         <span className="text-sm text-muted">Material SAP {sapProduct}</span>
       </div>
 
-      {created && viaRpa && (
+      {created && (
         <p role="status" className="rounded-[20px] bg-entregue-bg p-4 text-sm font-semibold text-entregue">
           Ficha guardada. O robô (RPA) está a criar no SAP Fiori o material, o preço e o stock; demora alguns
           minutos. Acompanha no{" "}
           <Link href="/admin/integracao" className="underline">monitor de integração</Link> e volta a abrir esta página no fim.
-        </p>
-      )}
-      {created && !viaRpa && sapResult !== "0" && (
-        <p role="status" className="rounded-[20px] bg-entregue-bg p-4 text-sm font-semibold text-entregue">
-          Produto criado no SAP. Aparece na loja quando tiver preço; confirma abaixo o preço e o stock.
-        </p>
-      )}
-      {created && !viaRpa && sapResult === "0" && (
-        <p role="alert" className="rounded-[20px] bg-erro-bg p-4 text-sm font-semibold text-erro">
-          A ficha foi guardada, mas falhou a criação do material no SAP. Podes repetir no{" "}
-          <Link href="/admin/integracao?filtro=erros" className="underline">monitor de integração</Link>.
         </p>
       )}
 

@@ -5,15 +5,14 @@ import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { findPhotoFor, savePhoto } from "@/lib/photos";
-import { changeProductPrice } from "@/lib/prices";
-import { createProductInSap } from "@/lib/products";
-import { createProductViaRpa, rpaEnabled } from "@/lib/rpa-products";
-import { addStockEntry } from "@/lib/stock";
+import { addStockViaRpa, changePriceViaRpa, createProductViaRpa } from "@/lib/rpa-products";
 import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 
 // Ações da aba Produtos. A ficha da loja fica na BD. O preço e as entradas de stock
-// são gravados no SAP, de onde a loja lê (changePrice, addStock). Um produto
-// novo cria também no SAP o material, o primeiro preço e o stock inicial (saveProduct, modo "novo").
+// são gravados no SAP, de onde a loja lê (changePrice, addStock). Um produto novo cria
+// também no SAP o material, o primeiro preço e o stock inicial (saveProduct, modo "novo").
+// Todas as escritas no SAP são feitas pelo Fiori (RPA, src/lib/rpa-products.ts): demoram,
+// por isso correm depois de responder (after) e o progresso fica no monitor de integração.
 // TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
 export type ProductFormState = { ok: boolean; message: string; errors?: Record<string, string> } | null;
@@ -88,16 +87,10 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
   });
   updateTag("catalogo"); // a loja passa a mostrar a ficha nova já no próximo pedido
 
-  if (mode === "novo" && rpaEnabled()) {
-    // RPA: o browser demora minutos no Fiori, por isso corre depois de responder (after)
-    // e o progresso fica no monitor de integração
-    after(() => createProductViaRpa({ sapProduct, name, price, stock }).catch(() => {}));
-    redirect(`/admin/produtos/${encodeURIComponent(sapProduct)}?criado=1&rpa=1`);
-  }
   if (mode === "novo") {
     // A ficha fica guardada mesmo que o SAP falhe: o erro fica no monitor com "Tentar novamente"
-    const sapOk = await createProductInSap(sapProduct, name, price, stock).then(() => true, () => false);
-    redirect(`/admin/produtos/${encodeURIComponent(sapProduct)}?criado=1&sap=${sapOk ? 1 : 0}`);
+    after(() => createProductViaRpa({ sapProduct, name, price, stock }).catch(() => {}));
+    redirect(`/admin/produtos/${encodeURIComponent(sapProduct)}?criado=1`);
   }
   refresh();
   return { ok: true, message: "Ficha guardada." };
@@ -125,19 +118,15 @@ const MAX_STOCK_ENTRY = 10000;
 
 export type StockFormState = { ok: boolean; message: string } | null;
 
-/** Entrada de stock: lançada no SAP (movimento 561). */
+/** Entrada de stock: o robô lança-a no Manage Stock (movimento 561), em segundo plano. */
 export async function addStock(_prev: StockFormState, fd: FormData): Promise<StockFormState> {
   const quantity = Number(text(fd, "quantity"));
   if (!(Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_STOCK_ENTRY)) {
     return { ok: false, message: `Indica uma quantidade inteira entre 1 e ${MAX_STOCK_ENTRY}.` };
   }
-  try {
-    await addStockEntry(text(fd, "sapProduct"), quantity);
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "Não foi possível lançar o stock no SAP." };
-  }
-  refresh();
-  return { ok: true, message: `Entrada de ${quantity} un. lançada no SAP.` };
+  const sapProduct = text(fd, "sapProduct");
+  after(() => addStockViaRpa(sapProduct, quantity).catch(() => {}));
+  return { ok: true, message: `O robô está a lançar ${quantity} un. no SAP (cerca de 1 min). Acompanha no monitor de integração.` };
 }
 
 export type PriceFormState = { ok: boolean; message: string } | null;
@@ -147,11 +136,9 @@ export async function changePrice(_prev: PriceFormState, fd: FormData): Promise<
   const price = Number(text(fd, "price").replace(",", "."));
   if (!(price > 0 && price <= 9999.99)) return { ok: false, message: "Indica um preço entre 0,01 € e 9 999,99 €." };
 
-  try {
-    await changeProductPrice(text(fd, "sapProduct"), Number(price.toFixed(2)));
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "Não foi possível alterar o preço." };
-  }
-  refresh();
-  return { ok: true, message: "Preço gravado no SAP." };
+  const sapProduct = text(fd, "sapProduct");
+  const value = Number(price.toFixed(2));
+  // O robô cria o primeiro PR00 ou altera o que existe no Manage Prices, em segundo plano
+  after(() => changePriceViaRpa({ sapProduct, price: value }).catch(() => {}));
+  return { ok: true, message: "O robô está a gravar o preço no SAP (cerca de 1 min). Acompanha no monitor de integração." };
 }

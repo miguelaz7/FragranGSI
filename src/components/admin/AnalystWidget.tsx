@@ -2,15 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { useAnalyst } from "./AnalystProvider";
 import { AnalystChat, ConversationBar } from "./AnalystChat";
+
+const noSubscribe = () => () => {};
 
 // Separador flutuante do Analista IA, presente em todas as páginas do backoffice.
 // Minimizado = só o separador; aberto = painel com a conversa. Na página
 // /admin/analista não aparece (lá a conversa já ocupa o ecrã).
 export function AnalystWidget() {
   const pathname = usePathname();
-  const { open, setOpen, active, loading } = useAnalyst();
+  const analyst = useAnalyst();
+  const { setOpen } = analyst;
+  // O widget está num <Suspense> e pode hidratar depois de o AnalystProvider já ter lido
+  // as conversas do localStorage. Enquanto hidrata, desenha o mesmo que o servidor
+  // (separador fechado, sem título); logo a seguir mostra o estado guardado.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const open = hydrated && analyst.open;
+  const active = hydrated ? analyst.active : null;
+  const loading = hydrated && analyst.loading;
   if (pathname.startsWith("/admin/analista")) return null;
 
   if (!open) {
