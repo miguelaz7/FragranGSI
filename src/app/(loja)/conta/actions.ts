@@ -80,7 +80,7 @@ export async function register(_prev: AccountFormState, fd: FormData): Promise<A
   }
   if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
-  // Se o SAP falhar, a conta fica criada e o erro fica no monitor de integração
+  // A conta fica logo criada; o robô cria o parceiro no SAP em segundo plano
   const result = await registerCustomer({ ...data, passwordHash: await hashPassword(password) });
 
   await createSession(result.user.id);
@@ -106,11 +106,10 @@ export async function updateProfile(_prev: AccountFormState, fd: FormData): Prom
   }
   if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
-  const result = await updateCustomer(user.id, changes);
+  await updateCustomer(user.id, changes);
 
   refresh();
-  if (result.sapOk) return { ok: true, message: "Dados atualizados." };
-  return { ok: true, message: "Dados guardados. A atualização nos nossos sistemas será concluída em breve." };
+  return { ok: true, message: "Dados atualizados." };
 }
 
 export async function changePassword(_prev: AccountFormState, fd: FormData): Promise<AccountFormState> {

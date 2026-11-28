@@ -32,11 +32,11 @@ export async function createCustomer(_prev: CustomerFormState, fd: FormData): Pr
   }
   if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
-  const result = await registerCustomer(data);
-  redirect(`/admin/clientes?criado=1&sap=${result.sapOk ? 1 : 0}`);
+  await registerCustomer(data); // o robô cria o parceiro no SAP em segundo plano
+  redirect("/admin/clientes?criado=1");
 }
 
-/** Edita um cliente existente: grava na BD e envia para o SAP. */
+/** Edita um cliente existente: grava na BD e o robô atualiza o SAP em segundo plano. */
 export async function saveCustomer(_prev: CustomerFormState, fd: FormData): Promise<CustomerFormState> {
   const id = text(fd, "id");
   const data = readCustomer(fd);
@@ -46,11 +46,11 @@ export async function saveCustomer(_prev: CustomerFormState, fd: FormData): Prom
   if (!errors.email && sameEmail && sameEmail.id !== id) errors.email = "Já existe um cliente com este email.";
   if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
-  const result = await updateCustomer(id, data);
+  const { sapChanged } = await updateCustomer(id, data);
 
   refresh();
-  if (result.sapOk) return { ok: true, message: "Cliente atualizado na loja e no SAP." };
-  return { ok: false, message: "Guardado na loja, mas falhou o SAP. Podes repetir no monitor de integração." };
+  if (!sapChanged) return { ok: true, message: "Cliente atualizado na loja." };
+  return { ok: true, message: "Guardado na loja. O robô está a atualizar o SAP (cerca de 1 min); acompanha no monitor de integração." };
 }
 
 export async function removeCustomer(_prev: string | null, fd: FormData): Promise<string | null> {

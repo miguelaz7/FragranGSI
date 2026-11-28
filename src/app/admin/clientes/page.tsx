@@ -14,7 +14,7 @@ const ok = `${badge} bg-entregue-bg text-entregue`;
 const waiting = `${badge} bg-pendente-bg text-pendente`;
 const failed = `${badge} bg-erro-bg text-erro`;
 
-type Search = Promise<{ criado?: string; sap?: string; apagado?: string; parceiro?: string }>;
+type Search = Promise<{ criado?: string; apagado?: string; parceiro?: string }>;
 
 export default function ClientesPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -39,7 +39,7 @@ export default function ClientesPage({ searchParams }: { searchParams: Search })
 }
 
 async function Result({ searchParams }: { searchParams: Search }) {
-  const { criado, sap, apagado, parceiro } = await searchParams;
+  const { criado, apagado, parceiro } = await searchParams;
   if (apagado) {
     return (
       <p role="status" className="rounded-[20px] bg-entregue-bg p-4 text-sm font-semibold text-entregue">
@@ -49,17 +49,10 @@ async function Result({ searchParams }: { searchParams: Search }) {
     );
   }
   if (!criado) return null;
-  const allOk = sap === "1";
   return (
-    <p role="status" className={`rounded-[20px] p-4 text-sm font-semibold ${allOk ? "bg-entregue-bg text-entregue" : "bg-erro-bg text-erro"}`}>
-      {allOk ? (
-        "Cliente criado na loja e no SAP."
-      ) : (
-        <>
-          Cliente guardado, mas falhou o SAP.{" "}
-          Podes repetir no <Link href="/admin/integracao?filtro=erros" className="underline">monitor de integração</Link>.
-        </>
-      )}
+    <p role="status" className="rounded-[20px] bg-entregue-bg p-4 text-sm font-semibold text-entregue">
+      Cliente guardado. O robô está a criá-lo no SAP (cerca de 1 min); o nº de parceiro aparece na lista quando acabar.
+      Acompanha no <Link href="/admin/integracao" className="underline">monitor de integração</Link>.
     </p>
   );
 }
@@ -95,7 +88,7 @@ async function CustomerTable() {
                 ) : c.sapDraftUuid ? (
                   <span className={waiting}>Rascunho</span>
                 ) : (
-                  <span className={failed}>Sem registo</span>
+                  <span className={failed}>Por criar (ver monitor)</span>
                 )}
               </td>
               <td className="px-4 py-3">

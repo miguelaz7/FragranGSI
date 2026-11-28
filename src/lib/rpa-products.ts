@@ -8,21 +8,13 @@ import { alterarPreco } from "@/lib/rpa/alterar-preco.mjs";
 import { criarMaterial } from "@/lib/rpa/material.mjs";
 import { criarPreco } from "@/lib/rpa/preco.mjs";
 import { entradaStock } from "@/lib/rpa/stock.mjs";
+import { enqueueRpa as enqueue } from "@/lib/rpa-queue";
 
 // Escritas de produtos no SAP, todas pelo Fiori (RPA): um browser (Playwright) faz os
 // mesmos cliques que faríamos à mão, com o nosso utilizador. Nesta versão a app não
 // escreve no SAP por API; as leituras (existe? que preço? que stock?) continuam por OData.
 // Cada operação corre em segundo plano (after() nas Server Actions) e demora de 20 s a
 // alguns minutos; cada passo fica no monitor de integração com "Tentar novamente".
-
-// Um browser de cada vez (o novo produto abre dois em paralelo para o preço e o stock)
-let queue: Promise<unknown> = Promise.resolve();
-
-function enqueue<T>(job: () => Promise<T>) {
-  const run = queue.then(job);
-  queue = run.catch(() => {});
-  return run;
-}
 
 // Fora de uma Server Action (corre no after()): invalida a cache com revalidateTag
 const refreshCatalog = () => revalidateTag("catalogo", { expire: 0 });

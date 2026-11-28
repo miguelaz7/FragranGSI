@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { db } from "@/lib/db";
 import { sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
-import { retryCustomerSap, retryCustomerSapUpdate } from "@/lib/customers";
+import { retryCustomerSapRpa, retryCustomerSapUpdateRpa } from "@/lib/customers";
 import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
 import { runFullSync, syncCatalog } from "@/lib/sync";
 
@@ -17,10 +17,11 @@ import { runFullSync, syncCatalog } from "@/lib/sync";
 // identificada pelo retryAction guardado no registo do erro.
 const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
   "sync-catalogo": async () => void (await syncCatalog(updateTag)),
-  "cliente-sap": retryCustomerSap,
-  "cliente-sap-dados": retryCustomerSapUpdate,
-  // Produtos: pelo Fiori (RPA). Os erros antigos preco-sap, material-sap e stock-sap
-  // (de quando se escrevia por OData) já não têm "Tentar novamente"
+  // Clientes e produtos: pelo Fiori (RPA). Os erros antigos de quando se escrevia por
+  // OData (cliente-sap, cliente-sap-dados, preco-sap, material-sap, stock-sap) já não
+  // têm "Tentar novamente"
+  "cliente-sap-rpa": retryCustomerSapRpa,
+  "cliente-sap-dados-rpa": retryCustomerSapUpdateRpa,
   "produto-sap-rpa": retryProductRpa,
   "preco-sap-rpa": retryPriceRpa,
   "stock-sap-rpa": retryStockRpa,
