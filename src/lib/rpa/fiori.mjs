@@ -15,13 +15,35 @@ function fioriUrl(hash) {
 }
 
 /**
+ * Modo demonstração: com ele ligado, todos os robôs abrem o Chromium com janela (no WSL
+ * aparece no Windows, pelo WSLg) e mais devagar, para se ver ao vivo o que fazem no Fiori.
+ * Liga-se no monitor de integração; fica em memória no servidor (globalThis, como a fila
+ * dos robôs) e volta a desligado quando o servidor reinicia. `RPA_VISIVEL=1` no ambiente
+ * deixa-o sempre ligado (scripts de terminal).
+ */
+export function modoDemo() {
+  return globalThis.__rpaModoDemo === true || process.env.RPA_VISIVEL === "1";
+}
+
+export function setModoDemo(ligado) {
+  globalThis.__rpaModoDemo = ligado === true;
+}
+
+/**
  * Abre o browser e entra no Fiori. `visivel` mostra a janela (para demonstrações).
  * `pdf`: usa o Chromium completo (com visualizador de PDF); sem ele, o WebGUI entrega as
  * impressões em bruto (SAPWIN) em vez de PDF.
  */
 export async function openFiori(hash, { visivel = false, pdf = false } = {}) {
   const url = fioriUrl(hash); // falha já se faltarem credenciais, antes de abrir o browser
-  const browser = await chromium.launch({ headless: !visivel, slowMo: visivel ? 150 : 0, ...(pdf && { channel: "chromium" }) });
+  const mostrar = visivel || modoDemo();
+  const browser = await chromium.launch({
+    headless: !mostrar,
+    // Com janela: uma pausa entre ações, para se acompanhar cada clique
+    slowMo: mostrar ? 250 : 0,
+    ...(mostrar && { args: ["--window-size=1460,1100"] }),
+    ...(pdf && { channel: "chromium" }),
+  });
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
     locale: "en-US",

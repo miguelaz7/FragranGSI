@@ -7,7 +7,8 @@ import { formatDuration, formatLogTime, timeAgo } from "@/lib/format";
 import type { IntegrationLog } from "@/generated/prisma/client";
 import { AdminHeader, StatusPill, tableHead } from "@/components/admin/ui";
 import { SparkleIcon } from "@/components/ui/icons";
-import { canRetry, markResolved, retryLog, syncCatalogNow, testSap } from "./actions";
+import { canRetry, markResolved, retryLog, syncCatalogNow, testSap, toggleRobotDemo } from "./actions";
+import { modoDemo } from "@/lib/rpa/fiori.mjs";
 
 export const metadata: Metadata = { title: "Integração" };
 
@@ -55,6 +56,7 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
   ]);
   const selected = (selectedId && (await db.integrationLog.findUnique({ where: { id: selectedId } }))) || logs[0] || null;
   const now = new Date();
+  const demo = modoDemo();
   const index = selected ? logs.findIndex((l) => l.id === selected.id) : -1;
   const neighbour = (step: number) => {
     const l = index >= 0 ? logs[index + step] : undefined;
@@ -82,7 +84,21 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
           <div className="flex flex-wrap gap-2">
             <form action={syncCatalogNow}><button type="submit" className={smallButton}>Sincronizar catálogo</button></form>
             <form action={testSap}><button type="submit" className={smallButton}>Testar ligação</button></form>
+            <form action={toggleRobotDemo}>
+              <button
+                type="submit"
+                aria-pressed={demo}
+                className={`btn-lift h-11 cursor-pointer rounded-full px-4 text-[13px] font-bold ${demo ? "bg-lima text-ink" : "bg-violeta text-white"}`}
+              >
+                {demo ? "Modo demonstração: ligado" : "Ver o robô a trabalhar"}
+              </button>
+            </form>
           </div>
+          {demo && (
+            <span className="text-sm text-muted">
+              Os robôs abrem o browser com janela neste computador e vão mais devagar. Desliga-se aqui ou ao reiniciar o servidor.
+            </span>
+          )}
         </div>
         <div className="flex flex-col gap-2.5 rounded-3xl bg-violeta p-5.5 text-white">
           <div className="flex items-center justify-between gap-2">

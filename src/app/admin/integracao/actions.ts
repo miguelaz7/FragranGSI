@@ -9,6 +9,7 @@ import { retryCustomerSapRpa, retryCustomerSapUpdateRpa } from "@/lib/customers"
 import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
 import { retrySaleRpa } from "@/lib/sales";
 import { getCatalog } from "@/lib/catalog";
+import { modoDemo, setModoDemo } from "@/lib/rpa/fiori.mjs";
 
 // Ações do monitor de integração. Os erros não são relançados: cada chamada
 // já fica registada no IntegrationLog por withLog() e aparece na tabela.
@@ -47,6 +48,12 @@ export async function syncCatalogNow() {
   try {
     await readCatalogAgain();
   } catch {}
+  refresh();
+}
+
+/** Liga/desliga o modo demonstração dos robôs (browser com janela, ver `modoDemo` em fiori.mjs). */
+export async function toggleRobotDemo() {
+  setModoDemo(!modoDemo());
   refresh();
 }
 

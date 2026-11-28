@@ -19,7 +19,7 @@ const CORTINA_SCRIPT = `try{var k="fg-curtain";if(location.pathname==="/"){if(se
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt" className={`${bricolage.variable} ${dmSans.variable} ${instrument.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="pt" data-scroll-behavior="smooth" className={`${bricolage.variable} ${dmSans.variable} ${instrument.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: CORTINA_SCRIPT }} />
       </head>
