@@ -7,6 +7,7 @@ import { sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
 import { retryCustomerSapRpa, retryCustomerSapUpdateRpa } from "@/lib/customers";
 import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
+import { retrySaleRpa } from "@/lib/sales";
 import { getCatalog } from "@/lib/catalog";
 
 // Ações do monitor de integração. Os erros não são relançados: cada chamada
@@ -25,6 +26,7 @@ const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
   "produto-sap-rpa": retryProductRpa,
   "preco-sap-rpa": retryPriceRpa,
   "stock-sap-rpa": retryStockRpa,
+  "venda-sap-rpa": retrySaleRpa,
 };
 
 export async function canRetry(action: string | null) {

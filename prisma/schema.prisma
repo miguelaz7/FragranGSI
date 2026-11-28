@@ -89,10 +89,15 @@ model Order {
   user   User   @relation(fields: [userId], references: [id])
   // Estado logístico, alterado no backoffice
   status        String @default("Pendente") // "Pendente" | "Enviada" | "Entregue"
-  // Estado da fatura (o fluxo de vendas ainda está por decidir: só há dados de demonstração)
+  // Venda no SAP (SD), feita pelo robô depois do checkout: encomenda de venda → entrega com
+  // saída de mercadoria → fatura (+ PDF). Cada nº fica guardado logo que existe, para o
+  // "Tentar novamente" continuar do passo que falhou.
+  sapSalesOrder String? // ex.: "304"
+  sapDelivery   String? // ex.: "80000270" (a saída de mercadoria já foi lançada)
   invoiceStatus String  @default("pendente") // "pendente" | "emitida" | "erro"
-  invoiceNo     String? // nº do documento, ex.: "FR 2026/215"
-  total         Float
+  invoiceNo     String? // nº da fatura do SAP, ex.: "90000242"
+  invoicePdf    String? // nome do ficheiro em uploads/faturas/ (PDF oficial do SAP)
+  total         Float // com IVA
 
   items     OrderItem[]
   isDemo    Boolean     @default(false) // encomenda fictícia (dados de demonstração)

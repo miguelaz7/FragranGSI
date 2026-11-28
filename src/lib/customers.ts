@@ -32,8 +32,11 @@ async function linkedPartners() {
   return rows.map((r) => r.sapBusinessPartner!);
 }
 
-/** O robô cria o parceiro no Manage Customer Master Data e guarda o nº na conta. */
-async function createSapCustomer(userId: string) {
+/**
+ * O robô cria o parceiro no Manage Customer Master Data e guarda o nº na conta.
+ * Exportado para a venda: se o cliente ainda não tem parceiro, cria-o antes da encomenda.
+ */
+export async function createSapCustomer(userId: string) {
   // Lê a conta só agora: se o cliente mudou os dados enquanto esperava na fila, vão os novos
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user || user.sapBusinessPartner) return; // apagado entretanto, ou já criado

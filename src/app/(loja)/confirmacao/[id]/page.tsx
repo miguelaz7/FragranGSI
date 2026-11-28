@@ -7,12 +7,15 @@ import { formatEur, formatLongDate } from "@/lib/format";
 import { PAGE, familyStyle } from "@/lib/design";
 import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { saleProgress } from "@/lib/sales";
 import { Accent } from "@/components/ui/Title";
 
 export const metadata: Metadata = { title: "Encomenda confirmada" };
 
-// Página de confirmação de uma encomenda do cliente com sessão (lê só a BD).
-// TODO: o checkout ainda não cria encomendas; quando criar, deve redirecionar para aqui.
+// Página de confirmação de uma encomenda do cliente com sessão (lê só a BD). O checkout
+// redireciona para aqui; os passos acompanham a venda que o robô faz no SAP e a página
+// atualiza-se sozinha até a fatura estar emitida.
 
 // Papelinhos do fundo (decorativos, posições fixas)
 const CONFETTI = [
@@ -50,23 +53,25 @@ async function Confirmation({ params }: { params: Params }) {
   const infos = await db.productInfo.findMany({ where: { sapProduct: { in: order.items.map((i) => i.sapProduct) } } });
   const familyOf = new Map(infos.map((i) => [i.sapProduct, i]));
 
-  // Passos a partir dos estados reais (logístico + fatura)
-  const invoiced = order.invoiceStatus === "emitida";
-  const shipped = order.status === "Enviada" || order.status === "Entregue";
+  // Passos a partir dos estados reais da venda no SAP (lib/sales.ts) e da entrega
+  const progresso = saleProgress(order);
+  const invoiced = !!order.invoiceNo;
   const delivered = order.status === "Entregue";
-  const done = [true, invoiced, invoiced, shipped, delivered];
+  const done = [true, !!order.sapSalesOrder, !!order.sapDelivery, invoiced, delivered];
   const current = done.indexOf(false);
+  const aTratar = progresso === "erro" ? "Atraso no registo: estamos a tratar" : null;
   const steps = [
     { label: "Confirmada", sub: formatLongDate(order.createdAt) },
-    { label: "Fatura emitida", sub: invoiced ? "Enviada por email" : order.invoiceStatus === "erro" ? "A tratar" : "A emitir" },
-    { label: "Em preparação", sub: shipped ? "Pronta" : "A seguir" },
-    { label: "Enviada", sub: "[PRAZO DE ENVIO]" }, // TODO: prazo de envio
-    { label: "Entregue", sub: "Na tua morada" },
+    { label: "Registada", sub: order.sapSalesOrder ? `Encomenda SAP ${order.sapSalesOrder}` : (aTratar ?? "A registar no SAP") },
+    { label: "Enviada", sub: order.sapDelivery ? `Saiu do armazém · ${order.sapDelivery}` : !order.sapSalesOrder ? "A seguir" : (aTratar ?? "A preparar") },
+    { label: "Faturada", sub: invoiced ? `Fatura ${order.invoiceNo}` : !order.sapDelivery ? "A seguir" : (aTratar ?? "A emitir") },
+    { label: "Entregue", sub: delivered ? "Na tua morada" : "2 a 4 dias úteis" },
   ];
   const firstName = user.name.split(/\s+/)[0];
 
   return (
     <>
+      {!invoiced && progresso !== "erro" && <AutoRefresh seconds={20} />}
       <section className="px-[clamp(16px,3vw,40px)] pt-2">
         <div className="relative mx-auto flex max-w-[1320px] flex-col items-start gap-6 overflow-hidden rounded-section bg-violeta p-[clamp(32px,6vw,80px)] text-white">
           {CONFETTI.map(([l, t, bg, rot, size], i) => (
@@ -75,13 +80,17 @@ async function Confirmation({ params }: { params: Params }) {
           <span aria-hidden className="relative flex size-22 items-center justify-center rounded-full bg-lima text-ink"><CheckIcon size={40} /></span>
           <h1 className="title relative text-[clamp(56px,8vw,120px)] leading-[0.88] tracking-[-0.05em]">Está feito, <Accent>{firstName}!</Accent></h1>
           <p className="relative max-w-[580px] text-[19px] leading-normal text-violeta-claro">
-            A tua encomenda foi confirmada{invoiced ? ` e a fatura-recibo já seguiu para ${user.email}` : ""}.
+            A tua encomenda foi confirmada.{" "}
+            {invoiced ? "A fatura já está disponível." : "Estamos a registá-la no SAP: os passos abaixo vão aparecendo (demora uns minutos)."}
           </p>
           <div className="relative flex flex-wrap gap-3">
-            {/* TODO: download do PDF da fatura ainda não existe (fluxo de vendas por decidir) */}
-            <button type="button" disabled className="h-14 rounded-full bg-lima px-6.5 text-base font-bold text-ink disabled:opacity-60">
-              Descarregar fatura (PDF)
-            </button>
+            {invoiced ? (
+              <ButtonLink href={`/conta/encomendas/${order.id}/fatura`} size="lg">Ver fatura</ButtonLink>
+            ) : (
+              <button type="button" disabled className="h-14 rounded-full bg-lima px-6.5 text-base font-bold text-ink disabled:opacity-60">
+                Fatura a ser emitida…
+              </button>
+            )}
             <ButtonLink href="/conta" variant="outline" size="lg">Ver as minhas encomendas</ButtonLink>
           </div>
         </div>
@@ -94,7 +103,7 @@ async function Confirmation({ params }: { params: Params }) {
             <span className="font-display text-[28px] font-extrabold">#{order.id}</span>
           </div>
           <div className="flex flex-col gap-1.5 rounded-card bg-nevoa p-6">
-            <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Fatura-recibo</span>
+            <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Fatura</span>
             <span className="font-display text-[28px] font-extrabold">{order.invoiceNo ?? "Por emitir"}</span>
           </div>
           <div className="flex flex-col gap-1.5 rounded-card bg-lima p-6">
@@ -160,10 +169,9 @@ async function Confirmation({ params }: { params: Params }) {
                 {(user.postalCode || user.city) && <><br />{[user.postalCode, user.city].filter(Boolean).join(" ")}</>}
               </span>
             </div>
-            {/* TODO: o método de pagamento não fica guardado na encomenda */}
             <div className="flex flex-col gap-1">
               <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Fatura</span>
-              <span className="text-base">{invoiced ? `Emitida · ${order.invoiceNo ?? ""}` : "Por emitir"}</span>
+              <span className="text-base">{invoiced ? `Emitida no SAP · ${order.invoiceNo}` : "Por emitir"}</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Envio</span>

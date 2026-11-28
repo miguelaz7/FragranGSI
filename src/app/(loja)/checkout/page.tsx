@@ -11,6 +11,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon } from "@/components/ui/icons";
 import { VAT_RATE, vatIncluded } from "@/lib/vat";
+import { PayButton } from "@/components/loja/PayButton";
+import { pay } from "./actions";
 
 export const metadata: Metadata = { title: "Finalizar compra" };
 
@@ -28,18 +30,20 @@ function Step({ n, id, children, current = false }: { n: number; id: string; chi
   );
 }
 
-export default function CheckoutPage() {
+type Search = Promise<{ erro?: string }>;
+
+export default function CheckoutPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className={`${PAGE} pt-8`}>
       <Suspense fallback={<p className="text-muted">A carregar…</p>}>
-        <Checkout />
+        <Checkout searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Checkout() {
-  const [user, count] = await Promise.all([getCurrentUser(), getCartCount()]);
+async function Checkout({ searchParams }: { searchParams: Search }) {
+  const [user, count, { erro }] = await Promise.all([getCurrentUser(), getCartCount(), searchParams]);
 
   if (count === 0) {
     return (
@@ -73,13 +77,13 @@ async function Checkout() {
   }
   const [firstName, ...rest] = user.name.split(/\s+/);
 
-  // TODO: com sessão — gravar os dados, validar o stock no SAP, registar a venda (fluxo de
-  // vendas por decidir, ver CLAUDE.md) e redirecionar para /confirmacao/[id]. Até lá, o
-  // formulário mostra os dados da conta e o botão de pagar fica desativado.
+  // Pagar (actions.ts): valida o stock no SAP, grava a encomenda e redireciona para
+  // /confirmacao/[id]; a venda no SAP (encomenda, saída de stock, fatura) segue pelo robô.
   return (
-    <div className="flex flex-wrap items-start gap-8">
-      <form className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+    <form action={pay} className="flex flex-wrap items-start gap-8">
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
         <h1 className="title mb-1 text-[clamp(44px,5vw,68px)] tracking-[-0.05em]">Quase <Accent>lá.</Accent></h1>
+        {erro && <p role="alert" className="rounded-[20px] bg-erro-bg p-4 text-sm font-semibold text-erro">{erro}</p>}
 
         <section aria-labelledby="s1" className={box}>
           <Step n={1} id="s1">Os teus dados</Step>
@@ -101,13 +105,12 @@ async function Checkout() {
             <label className={label}>Código postal<input name="postalCode" autoComplete="postal-code" defaultValue={user.postalCode ?? ""} className={input} /></label>
             <label className={label}>Localidade<input name="city" autoComplete="address-level2" defaultValue={user.city ?? ""} className={input} /></label>
           </div>
-          {/* TODO: prazo e portes ainda não definidos */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-nevoa px-4.5 py-4">
             <span className="flex flex-col gap-0.5">
               <span className="text-[15px] font-extrabold">Envio standard</span>
-              <span className="text-[13px] text-muted">[PRAZO DE ENVIO]</span>
+              <span className="text-[13px] text-muted">2 a 4 dias úteis</span>
             </span>
-            <span className="text-[15px] font-extrabold">[PORTES]</span>
+            <span className="text-[15px] font-extrabold">Grátis</span>
           </div>
         </section>
 
@@ -115,7 +118,7 @@ async function Checkout() {
           <Step n={3} id="s3" current>Pagamento</Step>
           <PaymentPicker />
         </section>
-      </form>
+      </div>
 
       <aside aria-labelledby="order-title" className="flex min-w-0 flex-[1_1_380px] flex-col gap-4.5 rounded-section bg-ink p-8 text-white">
         <h2 id="order-title" className="font-display text-3xl font-extrabold tracking-[-0.02em]">A tua encomenda</h2>
@@ -137,7 +140,7 @@ async function Checkout() {
         })}
         <div className="flex flex-col gap-2.5 border-t border-ink-line pt-4 text-[15px]">
           <div className="flex justify-between"><span className="text-muted-claro">Subtotal</span><span>{formatEur(cart.total)}</span></div>
-          <div className="flex justify-between"><span className="text-muted-claro">Portes</span><span>[PORTES]</span></div>
+          <div className="flex justify-between"><span className="text-muted-claro">Portes</span><span>Grátis</span></div>
           <div className="flex justify-between"><span className="text-muted-claro">IVA ({VAT_RATE * 100}%) incluído</span><span>{formatEur(vatIncluded(cart.total))}</span></div>
         </div>
         <div className="flex items-baseline justify-between border-t border-ink-line pt-4">
@@ -145,18 +148,16 @@ async function Checkout() {
           <span className="font-display text-[44px] font-extrabold tracking-[-0.03em]">{formatEur(cart.total)}</span>
         </div>
         <label className="flex items-start gap-2.5 text-sm leading-normal text-muted-claro">
-          <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-lima" />
+          <input type="checkbox" name="terms" required className="mt-0.5 size-5 shrink-0 accent-lima" />
           Li e aceito os termos e condições e a política de devoluções.
         </label>
-        <button type="button" disabled className="flex h-15.5 items-center justify-center gap-2.5 rounded-full bg-lima text-lg font-extrabold text-ink disabled:opacity-60">
-          Pagar {formatEur(cart.total)}
-        </button>
+        <PayButton total={cart.total} disabled={!cart.canCheckout} />
         <span className="text-[13px] leading-normal text-muted-escuro">
           {cart.canCheckout
-            ? "O pagamento ainda está em construção."
+            ? "Pagamento simulado (projeto académico). A encomenda e a fatura ficam registadas no SAP."
             : "Há artigos que não se podem comprar: volta ao carrinho para os corrigir."}
         </span>
       </aside>
-    </div>
+    </form>
   );
 }

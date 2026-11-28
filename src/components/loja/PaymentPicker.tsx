@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-// TODO: escolha do método de pagamento do mockup. O pagamento é simulado no projeto e
-// ainda não está ligado ao checkout (o fluxo de vendas está por decidir, ver CLAUDE.md).
+// Escolha do método de pagamento (do mockup). O pagamento é simulado no projeto: a escolha
+// não fica guardada (a encomenda é confirmada sem cobrança) e a venda segue para o SAP.
 const OPTIONS = [
   { key: "mbway", label: "MB WAY", hint: "Aprovas na app em segundos" },
   { key: "mb", label: "Referência Multibanco", hint: "No homebanking ou numa caixa" },

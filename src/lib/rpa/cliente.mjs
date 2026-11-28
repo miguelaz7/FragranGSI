@@ -1,12 +1,18 @@
-// RPA: cria um cliente (parceiro de negócios, pessoa) no SAP pela app Fiori
-// "Manage Customer Master Data", sem OData. Passos manuais: Create → Person → diálogo
-// "Create Person" (agrupamento 0001, função FLCU01, nome, apelido, morada, país, idioma)
-// → OK (abre o rascunho "New Customer") → Create no rodapé (ativa). O nº do parceiro
-// lê-se do endereço da página depois de ativar.
+// RPA: clientes (parceiros de negócios, pessoa) no SAP pela app Fiori "Manage Customer
+// Master Data", sem OData.
+// Criar = copiar o cliente modelo (MODELO_CLIENTE), que já está pronto para vender: funções
+// FLCU01 (vendas) e FLCU00 (contabilidade), empresa DE00 com conta de reconciliação, áreas
+// de vendas DS00/WH/BI e DS00/WH/AS com IVA, pagamento e Incoterms (ver CLAUDE.md → Vendas).
+// Passos: abrir o modelo → Copy → diálogo "Select Organizational Data to Copy" (empresa e
+// áreas de vendas marcadas) → OK abre o rascunho → trocar nome e morada → Create. O nº do
+// parceiro lê-se do endereço da página depois de ativar.
 import { openFiori, screenshots, settle, passo } from "./fiori.mjs";
 
-const GROUPING = "0001"; // numeração interna, igual aos clientes dos outros grupos
-const ROLE = "FLCU01"; // cliente (vendas)
+// Cliente "Cliente Teste RPA", configurado à mão no Fiori a 28/11 para o teste de vendas
+const MODELO_CLIENTE = process.env.SAP_CUSTOMER_TEMPLATE ?? "1003916";
+
+const fichaDoCliente = (bp) =>
+  `Customer-manage&/C_BusinessPartnerCustomer(BusinessPartner='${bp}',DraftUUID=guid'00000000-0000-0000-0000-000000000000',IsActiveEntity=true)`;
 
 /** O SAP exige apelido: a última palavra do nome é o apelido, o resto o nome próprio. */
 export function splitName(name) {
@@ -21,58 +27,80 @@ function validar({ nome, morada, codigoPostal, cidade }) {
   if (!morada?.trim() || !cidade?.trim()) throw new Error("Morada e cidade são obrigatórias");
 }
 
+/** Num rascunho aberto (cópia ou edição): escreve o nome e a morada padrão. */
+async function preencherNomeMorada(page, { nome, morada, codigoPostal, cidade }) {
+  const { firstName, lastName } = splitName(nome);
+  // IDs estáveis da ficha (Fiori elements): grupo Basic2 (nome) e stdaddress1 (morada padrão)
+  const escrever = async (sufixo, valor) => {
+    const campo = page.locator(`[id$='${sufixo}::Field-input-inner']`).first();
+    await campo.fill(valor);
+    await campo.press("Tab");
+    await settle(page, 600);
+  };
+  await escrever("Basic2::FirstName", firstName);
+  await escrever("Basic2::LastName", lastName);
+  // A secção da morada só é carregada quando se vai até ela (botão "Address" da barra)
+  await page.getByRole("button", { name: /^Address/ }).first().click();
+  await settle(page, 2000);
+  const submenu = page.getByRole("menuitem").first();
+  if (await submenu.isVisible().catch(() => false)) await submenu.click();
+  await page.locator("[id$='stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierStreetName::Field-input-inner']").first().waitFor({ timeout: 60_000 });
+  // A morada da loja é uma linha só: vai toda para a rua (o nº da porta fica vazio)
+  await escrever("stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierStreetName", morada.trim());
+  await escrever("stdaddress1::to_BusinessPartnerAddrFilter::PostalCode", codigoPostal);
+  await escrever("stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierCityName", cidade.trim());
+  await settle(page, 1500);
+}
+
+/** Descarta o rascunho aberto (Discard Draft → Discard). */
+async function descartar(page) {
+  passo("Descartar o rascunho");
+  await page.getByRole("button", { name: "Discard Draft" }).click().catch(() => {});
+  await settle(page, 1500);
+  const confirmar = page.getByRole("button", { name: /^Discard$/ });
+  if (await confirmar.isVisible().catch(() => false)) await confirmar.click();
+  await settle(page, 3000);
+}
+
 /**
- * Cria e ativa o cliente. Devolve { businessPartner }.
- * `ensaio`: preenche tudo e abre o rascunho, mas descarta-o em vez de ativar.
+ * Cria e ativa o cliente, copiado do modelo. Devolve { businessPartner }.
+ * `ensaio`: preenche tudo no rascunho, mas descarta-o em vez de ativar.
  */
 export async function criarCliente({ nome, morada, codigoPostal, cidade, ensaio = false, visivel = false }) {
   validar({ nome, morada, codigoPostal, cidade });
-  const { firstName, lastName } = splitName(nome);
 
-  const { browser, page } = await openFiori("Customer-manage", { visivel });
+  const { browser, page } = await openFiori(fichaDoCliente(MODELO_CLIENTE), { visivel });
   // O ecrã mostra dados pessoais: sem screenshots, salvo com RPA_SCREENSHOTS=1
   const shot = screenshots(page, `cliente-${Date.now()}`, { pessoal: true });
   let rascunhoAberto = false;
 
   try {
-    passo("Abrir Manage Customer Master Data → Create → Person");
-    const criar = page.getByRole("button", { name: "Create", exact: true }).first();
-    await criar.waitFor({ timeout: 120_000 });
-    await settle(page, 2000);
-    await criar.click();
-    await page.getByRole("button", { name: "Person", exact: true }).click();
+    passo(`Abrir o cliente modelo ${MODELO_CLIENTE} e carregar em Copy`);
+    const copiar = page.getByRole("button", { name: "Copy", exact: true }).first();
+    await copiar.waitFor({ timeout: 120_000 });
+    await settle(page, 2500);
+    await copiar.click();
 
-    passo("Preencher o diálogo Create Person");
-    const dialogo = page.getByRole("dialog").filter({ hasText: "Create Person" });
+    passo("Copiar a empresa e as áreas de vendas do modelo");
+    const dialogo = page.getByRole("dialog").filter({ hasText: "Select Organizational Data to Copy" });
     await dialogo.waitFor({ timeout: 60_000 });
     await settle(page, 1500);
-    const escrever = async (id, valor) => {
-      const campo = dialogo.locator(`[id$='${id}-input-inner']`);
-      await campo.fill(valor);
-      await campo.press("Tab");
-      await settle(page, 600);
-    };
-    await escrever("header::BusinessPartnerGrouping", GROUPING);
-    await escrever("header::BusinessPartnerRoleForEdit", ROLE);
-    await escrever("header::FirstName", firstName);
-    await escrever("header::LastName", lastName);
-    // A morada da loja é uma linha só: vai toda para a rua (o nº da porta fica vazio).
-    // Os campos CustomerSupplier... são os que o SAP guarda ao ativar
-    await escrever("CustomerSupplierStreetName", morada.trim());
-    await escrever("header::PostalCode", codigoPostal);
-    await escrever("CustomerSupplierCityName", cidade.trim());
-    await escrever("header::Country", "PT");
-    await escrever("CorrespondenceLanguage", "PT");
-    await settle(page, 1500);
-    await shot("dialogo");
+    const texto = (await dialogo.innerText()).replace(/\s+/g, " ");
+    // O modelo tem 1 empresa (DE00) e 2 áreas de vendas (BI e AS), todas marcadas por defeito
+    if (!/Company Code 1 item selected/.test(texto) || !/Sales Organization 2 items selected/.test(texto)) {
+      throw new Error("O diálogo de cópia não propõe a empresa e as duas áreas de vendas: " + texto.slice(0, 200));
+    }
     await dialogo.getByRole("button", { name: "OK", exact: true }).click();
 
-    // O OK cria o rascunho e abre a ficha "New Customer" em edição
+    // O OK cria o rascunho (cópia do modelo) em edição
     await page.getByRole("button", { name: "Discard Draft" }).waitFor({ timeout: 120_000 });
     rascunhoAberto = true;
     await settle(page, 3000);
     const erro = page.getByRole("alertdialog");
     if (await erro.isVisible().catch(() => false)) throw new Error("SAP: " + (await erro.innerText()).replace(/\s+/g, " "));
+
+    passo("Trocar o nome e a morada");
+    await preencherNomeMorada(page, { nome, morada, codigoPostal, cidade });
     await shot("rascunho");
 
     if (ensaio) {
@@ -83,14 +111,15 @@ export async function criarCliente({ nome, morada, codigoPostal, cidade, ensaio 
     passo("Carregar em Create (ativa o parceiro no SAP)");
     // Botão "Create" do rodapé (id ...--activate), não confundir com os "Create" das tabelas
     await page.locator("[id$='C_BusinessPartnerCustomer--activate']").click();
-    // Depois de ativar, o endereço passa a ter o nº do parceiro
+    // Depois de ativar, o endereço passa a ter o nº do parceiro novo
     await page.waitForURL(/BusinessPartner='\d+'.*IsActiveEntity=true/, { timeout: 180_000 }).catch(async () => {
       const msg = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-      const texto = (await msg.first().innerText().catch(() => "")).replace(/\s+/g, " ");
-      throw new Error("O SAP não ativou o cliente" + (texto ? `: ${texto.slice(0, 300)}` : ""));
+      const t = (await msg.first().innerText().catch(() => "")).replace(/\s+/g, " ");
+      throw new Error("O SAP não ativou o cliente" + (t ? `: ${t.slice(0, 300)}` : ""));
     });
     rascunhoAberto = false;
     const businessPartner = page.url().match(/BusinessPartner='(\d+)'/)[1];
+    if (businessPartner === MODELO_CLIENTE) throw new Error("O endereço ainda aponta para o modelo: a cópia não foi criada");
     await settle(page, 2000);
     await shot("ativo");
     console.log(`\n✔ Cliente ativo no SAP: parceiro ${businessPartner}.`);
@@ -100,32 +129,22 @@ export async function criarCliente({ nome, morada, codigoPostal, cidade, ensaio 
     throw e;
   } finally {
     // No ensaio, ou se algo falhou, descartar o rascunho para não deixar lixo no SAP
-    if (rascunhoAberto) {
-      passo("Descartar o rascunho");
-      await page.getByRole("button", { name: "Discard Draft" }).click().catch(() => {});
-      await settle(page, 1500);
-      const confirmar = page.getByRole("button", { name: /^Discard$/ });
-      if (await confirmar.isVisible().catch(() => false)) await confirmar.click();
-      await settle(page, 3000);
-    }
+    if (rascunhoAberto) await descartar(page);
     await browser.close();
   }
 }
 
 /**
  * Altera o nome e a morada de um parceiro ativo: abre-o → Edit → campos → Save.
- * O email e o NIF não vão para o SAP (como antes). Se falhar, descarta a edição e o
- * parceiro fica como estava. `ensaio`: preenche mas descarta em vez de gravar.
+ * O email e o NIF não vão para o SAP. Se falhar, descarta a edição e o parceiro fica
+ * como estava. `ensaio`: preenche mas descarta em vez de gravar.
  */
 export async function alterarCliente({ businessPartner, nome, morada, codigoPostal, cidade, ensaio = false, visivel = false }) {
   if (!/^\d{1,10}$/.test(businessPartner ?? "")) throw new Error("Nº de parceiro inválido");
+  if (businessPartner === MODELO_CLIENTE) throw new Error("O cliente modelo não se altera pela loja");
   validar({ nome, morada, codigoPostal, cidade });
-  const { firstName, lastName } = splitName(nome);
 
-  const { browser, page } = await openFiori(
-    `Customer-manage&/C_BusinessPartnerCustomer(BusinessPartner='${businessPartner}',DraftUUID=guid'00000000-0000-0000-0000-000000000000',IsActiveEntity=true)`,
-    { visivel },
-  );
+  const { browser, page } = await openFiori(fichaDoCliente(businessPartner), { visivel });
   const shot = screenshots(page, `cliente-${businessPartner}`, { pessoal: true });
   let emEdicao = false;
 
@@ -140,25 +159,7 @@ export async function alterarCliente({ businessPartner, nome, morada, codigoPost
     await settle(page, 3000);
 
     passo("Mudar o nome e a morada");
-    // IDs estáveis da ficha (Fiori elements): grupo Basic2 (nome) e stdaddress1 (morada padrão)
-    const escrever = async (sufixo, valor) => {
-      const campo = page.locator(`[id$='${sufixo}::Field-input-inner']`).first();
-      await campo.fill(valor);
-      await campo.press("Tab");
-      await settle(page, 600);
-    };
-    await escrever("Basic2::FirstName", firstName);
-    await escrever("Basic2::LastName", lastName);
-    // A secção da morada só é carregada quando se vai até ela (botão "Address" da barra)
-    await page.getByRole("button", { name: /^Address/ }).first().click();
-    await settle(page, 2000);
-    const submenu = page.getByRole("menuitem").first();
-    if (await submenu.isVisible().catch(() => false)) await submenu.click();
-    await page.locator("[id$='stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierStreetName::Field-input-inner']").first().waitFor({ timeout: 60_000 });
-    await escrever("stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierStreetName", morada.trim());
-    await escrever("stdaddress1::to_BusinessPartnerAddrFilter::PostalCode", codigoPostal);
-    await escrever("stdaddress1::to_BusinessPartnerAddrFilter::CustomerSupplierCityName", cidade.trim());
-    await settle(page, 1500);
+    await preencherNomeMorada(page, { nome, morada, codigoPostal, cidade });
     await shot("editado");
 
     if (ensaio) {
@@ -171,8 +172,8 @@ export async function alterarCliente({ businessPartner, nome, morada, codigoPost
     // Gravado = o rascunho desaparece e volta o botão Edit
     await page.getByRole("button", { name: "Edit", exact: true }).first().waitFor({ timeout: 180_000 }).catch(async () => {
       const msg = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-      const texto = (await msg.first().innerText().catch(() => "")).replace(/\s+/g, " ");
-      throw new Error("O SAP não gravou a alteração" + (texto ? `: ${texto.slice(0, 300)}` : ""));
+      const t = (await msg.first().innerText().catch(() => "")).replace(/\s+/g, " ");
+      throw new Error("O SAP não gravou a alteração" + (t ? `: ${t.slice(0, 300)}` : ""));
     });
     emEdicao = false;
     await settle(page, 2000);
@@ -183,14 +184,7 @@ export async function alterarCliente({ businessPartner, nome, morada, codigoPost
     await shot("erro");
     throw e;
   } finally {
-    if (emEdicao) {
-      passo("Descartar a edição");
-      await page.getByRole("button", { name: "Discard Draft" }).click().catch(() => {});
-      await settle(page, 1500);
-      const confirmar = page.getByRole("button", { name: /^Discard$/ });
-      if (await confirmar.isVisible().catch(() => false)) await confirmar.click();
-      await settle(page, 3000);
-    }
+    if (emEdicao) await descartar(page);
     await browser.close();
   }
 }

@@ -14,11 +14,21 @@ function fioriUrl(hash) {
   return `${new URL(SAP_BASE_URL).origin}/sap/bc/ui2/flp?sap-language=EN#${hash}`;
 }
 
-/** Abre o browser e entra no Fiori. `visivel` mostra a janela (para demonstrações). */
-export async function openFiori(hash, { visivel = false } = {}) {
+/**
+ * Abre o browser e entra no Fiori. `visivel` mostra a janela (para demonstrações).
+ * `pdf`: usa o Chromium completo (com visualizador de PDF); sem ele, o WebGUI entrega as
+ * impressões em bruto (SAPWIN) em vez de PDF.
+ */
+export async function openFiori(hash, { visivel = false, pdf = false } = {}) {
   const url = fioriUrl(hash); // falha já se faltarem credenciais, antes de abrir o browser
-  const browser = await chromium.launch({ headless: !visivel, slowMo: visivel ? 150 : 0 });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: "en-US" });
+  const browser = await chromium.launch({ headless: !visivel, slowMo: visivel ? 150 : 0, ...(pdf && { channel: "chromium" }) });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+    locale: "en-US",
+    // O serviço de impressão do SAP (frontend_print) só converte para PDF quando o browser se
+    // apresenta como um Chrome normal; ao "HeadlessChrome" entrega SAPWIN (formato de impressora)
+    ...(pdf && { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }),
+  });
   await page.goto(url, { timeout: 90_000 });
   await page.locator("#USERNAME_FIELD-inner").fill(SAP_USER);
   await page.locator("#PASSWORD_FIELD-inner").fill(SAP_PASSWORD);

@@ -8,6 +8,7 @@ import { formatDayMonth, formatEur } from "@/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
 import { AdminHeader, Avatar, InvoicePill, StatusPill, tableHead } from "@/components/admin/ui";
 import { SearchIcon } from "@/components/ui/icons";
+import { retrySale, setOrderStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Encomendas" };
 
@@ -159,21 +160,29 @@ type OrderWithUser = Prisma.OrderGetPayload<{
 
 function OrderDetail({ order }: { order: OrderWithUser }) {
   const u = order.user;
-  // Percurso da integração, a partir do que está guardado na BD
+  // Percurso da venda no SAP (feita pelo robô depois do checkout, lib/sales.ts)
   const ok = "bg-em-stock text-white";
   const bad = "bg-floral text-ink";
   const wait = "bg-nevoa text-muted";
-  const steps = [
-    u.sapBusinessPartner
-      ? { tone: ok, icon: "✓", text: `Cliente ${u.sapBusinessPartner} no SAP` }
-      : { tone: bad, icon: "!", text: "Cliente sem parceiro no SAP (ver monitor)" },
-    order.invoiceStatus === "emitida"
-      ? { tone: ok, icon: "✓", text: `Fatura ${order.invoiceNo ?? ""} emitida` }
-      : order.invoiceStatus === "erro"
-        ? { tone: bad, icon: "!", text: "A fatura falhou" }
-        : { tone: wait, icon: "…", text: "Fatura por emitir (fluxo de vendas por decidir)" },
-  ];
-  const failed = steps.some((s) => s.tone === bad);
+  const erro = order.invoiceStatus === "erro";
+  // O primeiro passo que falta é o que falhou (se houve erro) ou o que está em curso
+  const passo = (feito: boolean, textoFeito: string, textoEspera: string, primeiroEmFalta: boolean) =>
+    feito
+      ? { tone: ok, icon: "✓", text: textoFeito }
+      : primeiroEmFalta && erro
+        ? { tone: bad, icon: "!", text: `${textoEspera}: falhou (ver monitor)` }
+        : { tone: wait, icon: "…", text: textoEspera };
+  const feitos = [!!u.sapBusinessPartner, !!order.sapSalesOrder, !!order.sapDelivery, !!order.invoiceNo];
+  const emFalta = feitos.indexOf(false);
+  const steps = order.isDemo
+    ? [{ tone: wait, icon: "i", text: "Encomenda de demonstração: não vai ao SAP" }]
+    : [
+        passo(feitos[0], `Cliente ${u.sapBusinessPartner} no SAP`, "Cliente por criar no SAP", emFalta === 0),
+        passo(feitos[1], `Encomenda de venda ${order.sapSalesOrder}`, "Encomenda de venda por criar", emFalta === 1),
+        passo(feitos[2], `Entrega ${order.sapDelivery} com saída de stock`, "Entrega e saída de stock", emFalta === 2),
+        passo(feitos[3], `Fatura ${order.invoiceNo} (lançada na contabilidade)`, "Fatura por emitir", emFalta === 3),
+      ];
+  const failed = !order.isDemo && erro;
 
   return (
     <aside aria-label="Detalhe da encomenda" className="sticky top-4 flex min-w-0 flex-[1_1_320px] flex-col gap-4.5 rounded-3xl bg-white p-6">
@@ -207,25 +216,34 @@ function OrderDetail({ order }: { order: OrderWithUser }) {
           </div>
         ))}
       </div>
-      {/* TODO: mudar o estado (Pendente → Enviada → Entregue) ainda não tem Server Action */}
-      <label className="flex flex-col gap-2 text-[13px] font-bold text-muted">
-        Estado da encomenda
-        <select disabled defaultValue={order.status} className="h-11.5 rounded-[14px] border-2 border-linha bg-white px-3.5 text-sm font-semibold text-ink disabled:opacity-70">
-          {["Pendente", "Enviada", "Entregue"].map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <span className="font-normal">Alterar o estado ainda não está disponível.</span>
-      </label>
-      {failed ? (
-        <Link href="/admin/integracao?filtro=erros" className="btn-lift flex h-12.5 items-center justify-center rounded-full bg-floral text-[15px] font-extrabold text-ink">
-          Ver erro e tentar novamente
+      {!order.isDemo && (
+        <form action={setOrderStatus} className="flex flex-col gap-2 text-[13px] font-bold text-muted">
+          <input type="hidden" name="id" value={order.id} />
+          <label htmlFor={`estado-${order.id}`}>Estado da encomenda</label>
+          <div className="flex gap-2">
+            <select id={`estado-${order.id}`} name="status" defaultValue={order.status} className="h-11.5 flex-auto rounded-[14px] border-2 border-linha bg-white px-3.5 text-sm font-semibold text-ink">
+              {["Pendente", "Enviada", "Entregue"].map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <button type="submit" className="btn-lift h-11.5 cursor-pointer rounded-[14px] bg-ink px-4 text-sm font-bold text-white">Guardar</button>
+          </div>
+          <span className="font-normal">A saída de mercadoria no SAP põe-na em «Enviada»; «Entregue» marca-se aqui.</span>
+        </form>
+      )}
+      {failed && (
+        <div className="flex flex-col gap-2">
+          <form action={retrySale}>
+            <input type="hidden" name="id" value={order.id} />
+            <button type="submit" className="btn-lift flex h-12.5 w-full cursor-pointer items-center justify-center rounded-full bg-floral text-[15px] font-extrabold text-ink">
+              Tentar novamente no SAP
+            </button>
+          </form>
+          <Link href="/admin/integracao?filtro=erros" className="text-center text-sm font-bold text-link hover:underline">Ver o erro no monitor</Link>
+        </div>
+      )}
+      {!order.isDemo && order.invoiceNo && (
+        <Link href={`/admin/encomendas/${order.id}/fatura`} className="btn-lift flex h-12.5 items-center justify-center rounded-full bg-ink text-[15px] font-bold text-white">
+          Abrir fatura {order.invoiceNo}
         </Link>
-      ) : (
-        order.invoiceStatus === "emitida" && (
-          // TODO: o PDF da fatura ainda não existe (fluxo de vendas por decidir)
-          <button type="button" disabled className="flex h-12.5 items-center justify-center rounded-full bg-ink text-[15px] font-bold text-white opacity-60">
-            Abrir fatura (PDF)
-          </button>
-        )
       )}
     </aside>
   );
