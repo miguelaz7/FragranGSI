@@ -65,7 +65,7 @@ function SignIn({ creating, voltar }: { creating: boolean; voltar: string }) {
   return (
     <div className="flex flex-wrap gap-4 py-2">
       {/* Painel decorativo; no telemóvel fica depois do formulário */}
-      <div className="relative order-2 flex min-h-[620px] flex-[1_1_520px] flex-col justify-end gap-8 overflow-hidden rounded-section bg-violeta p-[clamp(28px,4vw,56px)] text-white lg:order-1">
+      <div className="relative order-2 flex min-h-[620px] flex-[1_1_520px] flex-col justify-center gap-8 overflow-hidden rounded-section bg-violeta p-[clamp(28px,4vw,56px)] text-white lg:order-1">
         <div aria-hidden className="relative flex h-[330px] items-end justify-center">
           <div className="absolute bottom-0 left-1/2 -ml-[150px] size-[300px] rounded-full bg-lima" />
           <Bottle code="PERF002-093" width={140} className="relative -mr-6.5 -rotate-12" />
