@@ -1,8 +1,8 @@
 // Perguntas do assistente (iguais ao mockup). Partilhadas pela página e pela API.
 export const QUESTIONS = [
-  { key: "ocasiao", title: "1. Para que ocasião?", options: ["Dia a dia", "Trabalho", "Noite", "Ocasião especial"] },
-  { key: "notas", title: "2. Que notas prefere?", options: ["Frescas", "Florais", "Doces", "Amadeiradas"] },
-  { key: "intensidade", title: "3. Que intensidade?", options: ["Suave", "Moderada", "Intensa"] },
+  { key: "ocasiao", title: "Para que ocasião?", options: ["Dia a dia", "Trabalho", "Noite", "Ocasião especial"] },
+  { key: "notas", title: "Que notas te atraem?", options: ["Frescas", "Florais", "Doces", "Amadeiradas"] },
+  { key: "intensidade", title: "Que intensidade?", options: ["Suave", "Moderada", "Intensa"] },
 ] as const;
 
 export type QuestionKey = (typeof QUESTIONS)[number]["key"];

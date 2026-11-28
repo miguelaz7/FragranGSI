@@ -5,16 +5,15 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { formatDuration, formatLogTime, timeAgo } from "@/lib/format";
 import type { IntegrationLog } from "@/generated/prisma/client";
+import { AdminHeader, StatusPill, tableHead } from "@/components/admin/ui";
+import { SparkleIcon } from "@/components/ui/icons";
 import { canRetry, markResolved, retryLog, syncCatalogNow, testSap } from "./actions";
 
 export const metadata: Metadata = { title: "Integração" };
 
-// Cores dos estados (iguais ao mockup AdminIntegracao)
-const STATUS_STYLE: Record<string, string> = {
-  OK: "bg-[#DDF0E4] text-[#14532D]",
-  Erro: "bg-[#F9DEDC] text-[#8C1D18]",
-  Resolvido: "bg-[#DCE8F7] text-[#163E6C]",
-};
+// Cor da etiqueta de cada sistema (como no mockup)
+// "Moloni" fica para os registos antigos (a app já não o usa)
+const SYSTEM_STYLE: Record<string, string> = { SAP: "bg-aquatico-tint", Moloni: "bg-citrico-tint", IA: "bg-gourmand-tint" };
 
 const FILTERS = [
   { value: "todos", label: "Todos" },
@@ -22,17 +21,15 @@ const FILTERS = [
   { value: "sap", label: "SAP" },
 ];
 
-const card = "flex flex-col gap-3 border border-admin-line bg-admin-card p-[22px]";
-const smallButton = "h-9 border border-[#D4D0C8] bg-admin-card px-4 text-[13px] font-semibold hover:border-admin-text";
+const card = "flex flex-col gap-2.5 rounded-3xl bg-white p-5.5";
+const smallButton = "btn-lift h-11 cursor-pointer rounded-full bg-ink px-4 text-[13px] font-bold text-white";
+const COLS = "grid grid-cols-[0.8fr_0.8fr_2.4fr_1fr_1fr_0.7fr] items-center gap-2";
 
 export default function IntegracaoPage({ searchParams }: PageProps<"/admin/integracao">) {
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Monitor de integração</h1>
-        <span className="text-sm text-admin-muted">Cada chamada da loja ao SAP (e à IA) fica registada aqui.</span>
-      </div>
-      <Suspense fallback={<p className="text-sm text-admin-muted">A carregar registos…</p>}>
+      <AdminHeader kicker="Cada chamada da loja ao SAP e à IA fica registada aqui." title="Monitor de integração" />
+      <Suspense fallback={<p className="text-sm text-muted">A carregar registos…</p>}>
         <Monitor searchParams={searchParams} />
       </Suspense>
     </>
@@ -48,10 +45,13 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
   const where =
     filter === "erros" ? { status: "Erro" } : filter === "sap" ? { system: "SAP" } : {};
 
-  const [logs, errorCount, lastSap] = await Promise.all([
+  const startOfDay = new Date(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" }) + "T00:00:00");
+  const [logs, errorCount, lastSap, aiToday] = await Promise.all([
     db.integrationLog.findMany({ where, orderBy: { createdAt: "desc" }, take: 100 }),
     db.integrationLog.count({ where: { status: "Erro" } }),
     db.integrationLog.findFirst({ where: { system: "SAP" }, orderBy: { createdAt: "desc" } }),
+    // Pedidos ao Gemini (assistente da loja e analista) registados hoje
+    db.integrationLog.count({ where: { system: "IA", createdAt: { gte: startOfDay } } }),
   ]);
   const selected = (selectedId && (await db.integrationLog.findUnique({ where: { id: selectedId } }))) || logs[0] || null;
   const now = new Date();
@@ -72,17 +72,25 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
 
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
         <div className={card}>
           <SystemHeader name="SAP S/4HANA" log={lastSap} />
-          <span className="text-[13px] text-admin-muted">OData v2 + RPA no Fiori · produtos, stock, preços e clientes</span>
-          <span className="text-[13px] text-admin-muted">
+          <span className="text-sm text-muted">OData v2 + RPA no Fiori · produtos, stock, preços e clientes</span>
+          <span className="text-sm text-muted">
             {lastSap ? `Última chamada ${timeAgo(lastSap.createdAt, now)}` : "Ainda sem chamadas registadas"}
           </span>
           <div className="flex flex-wrap gap-2">
             <form action={syncCatalogNow}><button type="submit" className={smallButton}>Sincronizar catálogo</button></form>
             <form action={testSap}><button type="submit" className={smallButton}>Testar ligação</button></form>
           </div>
+        </div>
+        <div className="flex flex-col gap-2.5 rounded-3xl bg-violeta p-5.5 text-white">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-display text-xl font-extrabold">Assistente IA</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-lima px-2.5 py-1 text-xs font-extrabold text-ink"><SparkleIcon size={12} />Gemini</span>
+          </div>
+          <span className="text-sm text-violeta-claro">API Routes /api/recomendar e /api/admin/analista</span>
+          <span className="text-sm text-violeta-claro">{aiToday} {aiToday === 1 ? "pedido registado" : "pedidos registados"} hoje</span>
         </div>
       </div>
 
@@ -94,56 +102,45 @@ async function Monitor({ searchParams }: { searchParams: PageProps<"/admin/integ
               key={f.value}
               href={href({ filtro: f.value })}
               aria-current={on ? "page" : undefined}
-              className={`flex h-9 items-center border px-4 text-[13px] font-semibold ${on ? "border-admin-text bg-admin-text text-white" : "border-[#D4D0C8] bg-admin-card"}`}
+              className={`btn-lift flex h-11 items-center rounded-full px-4.5 text-sm font-bold ${on ? "bg-ink text-white" : "bg-white"}`}
             >
-              {f.value === "erros" ? `Erros (${errorCount})` : f.label}
+              {f.value === "erros" ? `Erros · ${errorCount}` : f.label}
             </Link>
           );
         })}
       </nav>
 
       <div className="flex flex-wrap items-start gap-4">
-        <section aria-label="Registo de chamadas" className="min-w-0 flex-[999_1_560px] overflow-x-auto border border-admin-line bg-admin-card">
+        <section aria-label="Registo de chamadas" className="min-w-0 flex-[999_1_560px] overflow-x-auto rounded-3xl bg-white p-3">
           {logs.length === 0 ? (
-            <p className="p-6 text-sm text-admin-muted">Sem registos para este filtro.</p>
+            <p className="p-6 text-sm text-muted">Sem registos para este filtro.</p>
           ) : (
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs text-admin-muted">
-                <tr className="border-b border-admin-line">
-                  {["Hora", "Sistema", "Operação", "Referência", "Estado", "Tempo"].map((h) => (
-                    <th key={h} className="px-4 py-2.5 font-medium">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((l) => {
-                  const on = l.id === selected?.id;
-                  return (
-                    // "relative" + o link da 1.ª célula esticado (after:inset-0) = a linha toda é clicável
-                    <tr key={l.id} className={`relative cursor-pointer border-b border-admin-line last:border-0 ${on ? "bg-[#F3EEE3]" : "hover:bg-admin-bg"}`}>
-                      <td className="px-4 py-2.5 tabular-nums">
-                        <Link
-                          href={href({ id: l.id })}
-                          scroll={false}
-                          aria-current={on ? "true" : undefined}
-                          aria-label={`${formatLogTime(l.createdAt, now)}, ${l.system}, ${l.operation}, ${l.status}`}
-                          className="block text-admin-text after:absolute after:inset-0 after:content-['']"
-                        >
-                          {formatLogTime(l.createdAt, now)}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-2.5 font-semibold">{l.system}</td>
-                      <td className="max-w-[280px] truncate px-4 py-2.5" title={l.operation}>{l.operation}</td>
-                      <td className="px-4 py-2.5">{l.reference ?? "—"}</td>
-                      <td className="px-4 py-2.5">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[l.status] ?? ""}`}>{l.status}</span>
-                      </td>
-                      <td className="px-4 py-2.5 tabular-nums text-admin-muted">{formatDuration(l.durationMs)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="flex min-w-[720px] flex-col gap-0.5">
+              <div className={`${COLS} px-3 py-2.5 ${tableHead}`}>
+                <span>Hora</span><span>Sistema</span><span>Operação</span><span>Referência</span><span>Estado</span><span>Tempo</span>
+              </div>
+              {logs.map((l) => {
+                const on = l.id === selected?.id;
+                return (
+                  // A linha toda é um link: abre o detalhe ao lado
+                  <Link
+                    key={l.id}
+                    href={href({ id: l.id })}
+                    scroll={false}
+                    aria-current={on ? "true" : undefined}
+                    aria-label={`${formatLogTime(l.createdAt, now)}, ${l.system}, ${l.operation}, ${l.status}`}
+                    className={`${COLS} rounded-[14px] px-3 py-2.5 text-sm transition-colors ${on ? "bg-[#F1ECFF] ring-2 ring-violeta ring-inset" : "hover:bg-[#F7F4FF]"}`}
+                  >
+                    <span className="font-mono text-[13px] tabular-nums">{formatLogTime(l.createdAt, now)}</span>
+                    <span><span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${SYSTEM_STYLE[l.system] ?? "bg-nevoa"}`}>{l.system}</span></span>
+                    <span className="truncate font-mono text-[13px]" title={l.operation}>{l.operation}</span>
+                    <span className="truncate font-bold">{l.reference ?? "—"}</span>
+                    <span><StatusPill status={l.status} kind="log" /></span>
+                    <span className="text-muted tabular-nums">{formatDuration(l.durationMs)}</span>
+                  </Link>
+                );
+              })}
+            </div>
           )}
         </section>
 
@@ -164,27 +161,32 @@ async function LogDetail({ log, newer, older }: { log: IntegrationLog; newer: st
   const retryable = log.status === "Erro" && (await canRetry(log.retryAction));
   return (
     // sticky: o detalhe fica visível enquanto se percorre a lista
-    <aside aria-label="Detalhe do registo" className={`${card} sticky top-4 max-h-[calc(100vh-2rem)] min-w-0 flex-[1_1_320px] overflow-y-auto`}>
-      <nav aria-label="Navegar nos registos" className="flex justify-between gap-2 text-[13px] font-semibold">
-        {newer ? <Link href={newer} scroll={false} className="hover:underline">← Mais recente</Link> : <span className="text-admin-muted">← Mais recente</span>}
-        {older ? <Link href={older} scroll={false} className="hover:underline">Mais antigo →</Link> : <span className="text-admin-muted">Mais antigo →</span>}
+    <aside aria-label="Detalhe do registo" className="sticky top-4 flex max-h-[calc(100vh-2rem)] min-w-0 flex-[1_1_340px] flex-col gap-3.5 overflow-y-auto rounded-3xl bg-white p-6">
+      <nav aria-label="Navegar nos registos" className="flex justify-between gap-2 text-[13px] font-bold">
+        {newer ? <Link href={newer} scroll={false} className="text-link hover:underline">← Mais recente</Link> : <span className="text-muted">← Mais recente</span>}
+        {older ? <Link href={older} scroll={false} className="text-link hover:underline">Mais antigo →</Link> : <span className="text-muted">Mais antigo →</span>}
       </nav>
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-base font-bold">{log.system} · {log.reference ?? "—"}</h2>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[log.status] ?? ""}`}>{log.status}</span>
+      <div className="flex items-center justify-between gap-2.5">
+        <h2 className="font-display text-[22px] font-extrabold tracking-[-0.02em]">{log.system} · {log.reference ?? "—"}</h2>
+        <StatusPill status={log.status} kind="log" />
       </div>
-      <span className="break-all text-[13px] text-admin-muted">{log.operation}</span>
+      <span className="font-mono text-[13px] break-all text-muted">{log.operation} · {formatDuration(log.durationMs)}</span>
       {log.message && <p className="text-sm leading-relaxed whitespace-pre-line">{log.message}</p>}
-      <span className="text-xs font-semibold uppercase tracking-wide text-admin-muted">Resposta</span>
-      <pre className="max-h-80 overflow-auto bg-admin-bg p-3 text-xs leading-relaxed whitespace-pre-wrap break-all">
+      <span className={tableHead}>Resposta</span>
+      <pre className="max-h-80 overflow-auto rounded-2xl bg-ink p-4 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-violeta-claro">
         {log.response || "(sem corpo de resposta)"}
       </pre>
       {log.status === "Erro" && (
-        <div className="flex flex-wrap gap-2">
+        <>
+          {/* TODO: "Explicar com IA" do mockup. Falta decidir como enviar o erro ao Gemini sem
+              dados pessoais (a resposta pode trazer nomes ou NIF), como o analista já garante. */}
+          <button type="button" disabled className="flex h-12 items-center justify-center gap-2 rounded-full border-2 border-violeta text-sm font-extrabold text-link opacity-50">
+            <SparkleIcon /> Explicar com IA (em breve)
+          </button>
           {retryable && (
             <form action={retryLog}>
               <input type="hidden" name="id" value={log.id} />
-              <button type="submit" className="h-10 bg-admin-text px-5 text-sm font-semibold text-white hover:bg-black">
+              <button type="submit" className="btn-lift h-12.5 w-full cursor-pointer rounded-full bg-ink text-[15px] font-bold text-white">
                 Tentar novamente
               </button>
             </form>
@@ -192,24 +194,34 @@ async function LogDetail({ log, newer, older }: { log: IntegrationLog; newer: st
           {/* Para erros já corrigidos por fora (ex.: .env) ou que não interessa repetir */}
           <form action={markResolved}>
             <input type="hidden" name="id" value={log.id} />
-            <button type="submit" className="h-10 border border-[#D4D0C8] bg-admin-card px-5 text-sm font-semibold hover:border-admin-text">
+            <button type="submit" className="btn-lift h-11 w-full cursor-pointer rounded-full border-2 border-ink text-sm font-bold">
               Marcar como resolvido
             </button>
           </form>
-        </div>
+        </>
+      )}
+      {/* Registo de uma encomenda (referência "#1048"): atalho para a encomenda */}
+      {/^#\d+$/.test(log.reference ?? "") && (
+        <Link href={`/admin/encomendas?id=${log.reference!.slice(1)}`} className="inline-flex min-h-11 items-center text-sm font-bold text-link hover:underline">
+          Abrir a encomenda {log.reference}
+        </Link>
       )}
     </aside>
   );
 }
 
 function SystemHeader({ name, log }: { name: string; log: IntegrationLog | null }) {
-  const state = !log ? ["bg-admin-muted", "Sem dados"] : log.status === "Erro" ? ["bg-erro", "Com erro"] : ["bg-sucesso", "Ligado"];
+  const state = !log
+    ? ["bg-nevoa text-muted", "bg-muted", "Sem dados"]
+    : log.status === "Erro"
+      ? ["bg-erro-bg text-erro", "bg-erro", "Com erro"]
+      : ["bg-entregue-bg text-entregue", "bg-em-stock", "Ligado"];
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-base font-bold">{name}</span>
-      <span className="flex items-center gap-2 text-[13px] text-admin-muted">
-        <span className={`size-2 rounded-full ${state[0]}`} aria-hidden />
-        {state[1]}
+    <div className="flex items-center justify-between gap-2">
+      <span className="font-display text-xl font-extrabold">{name}</span>
+      <span className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-extrabold ${state[0]}`}>
+        <span className={`size-2 rounded-full ${state[1]}`} aria-hidden />
+        {state[2]}
       </span>
     </div>
   );

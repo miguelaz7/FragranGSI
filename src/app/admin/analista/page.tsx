@@ -12,9 +12,9 @@ export default function AnalistaPage() {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Analista IA</h1>
-        <span className="max-w-[760px] text-sm text-admin-muted">
-          Pergunte em linguagem normal. As respostas usam um resumo dos dados atuais da loja (vendas, perfumes, clientes,
+        <h1 className="font-display text-[40px] leading-tight font-extrabold tracking-[-0.04em]">Analista IA</h1>
+        <span className="max-w-[760px] text-sm text-muted">
+          Pergunta em linguagem normal. As respostas usam um resumo dos dados atuais da loja (vendas, perfumes, clientes,
           carrinhos, stock do SAP e integrações), sem dados pessoais dos clientes.
         </span>
       </div>
@@ -28,7 +28,7 @@ export default function AnalistaPage() {
           <AnalystChat />
         </div>
         <div className="min-h-0 lg:overflow-y-auto">
-          <Suspense fallback={<p className="text-sm text-admin-muted">A carregar dados…</p>}>
+          <Suspense fallback={<p className="text-sm text-muted">A carregar dados…</p>}>
             <AnalystInsights />
           </Suspense>
         </div>

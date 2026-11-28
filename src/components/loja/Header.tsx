@@ -1,35 +1,34 @@
 import Link from "next/link";
+import Form from "next/form";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getCartCount } from "@/lib/cart";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_ITEMS, assistantPill, navPill } from "@/lib/nav";
+import { BagIcon, SearchIcon, SparkleIcon, UserIcon } from "@/components/ui/icons";
 import { HeaderNav } from "./HeaderNav";
+import { Logo } from "./Logo";
 
-export function Logo() {
-  return (
-    <span className="font-serif text-[26px] tracking-[0.02em]">
-      fragran<span className="text-ouro">GSI</span>
-    </span>
-  );
-}
+export { Logo };
 
 async function CartCount() {
   const count = await getCartCount();
   return (
     <>
-      <span className="sr-only">Carrinho, {count} {count === 1 ? "artigo" : "artigos"}</span>
-      {count > 0 && <span aria-hidden className="text-[13px]">{count}</span>}
+      <span className="sr-only">, {count} {count === 1 ? "artigo" : "artigos"}</span>
+      <span aria-hidden className="flex h-7 min-w-7 items-center justify-center rounded-full bg-lima px-1.5 text-[13px] font-extrabold text-ink">
+        {count}
+      </span>
     </>
   );
 }
 
-// Ponto dourado no ícone da conta quando há sessão iniciada
+// Ponto violeta no ícone da conta quando há sessão iniciada
 async function SessionDot() {
   const user = await getCurrentUser();
   if (!user) return null;
   return (
     <>
-      <span aria-hidden className="absolute right-2 top-2 size-2 rounded-full bg-ouro" />
+      <span aria-hidden className="absolute top-1 right-1 size-2.5 rounded-full bg-violeta ring-2 ring-white inicio:ring-noite" />
       <span className="sr-only">, sessão iniciada</span>
     </>
   );
@@ -37,50 +36,63 @@ async function SessionDot() {
 
 export function Header() {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b border-loja-line px-4 py-5 sm:px-8 lg:px-12">
-      <Link href="/" aria-label="fragranGSI, página inicial">
-        <Logo />
-      </Link>
-
-      <nav aria-label="Principal" className="flex flex-wrap gap-x-7 gap-y-2 text-sm tracking-[0.04em]">
-        {/* Enquanto o URL não é conhecido (páginas dinâmicas), mostra os links sem realce */}
-        <Suspense
-          fallback={NAV_ITEMS.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-ouro">{item.label}</Link>
-          ))}
-        >
-          <HeaderNav />
-        </Suspense>
-      </nav>
-
-      <div className="flex items-center gap-1">
-        <Link href="/catalogo" aria-label="Pesquisar" className="flex size-11 items-center justify-center hover:text-ouro">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-        </Link>
-        <Link href="/conta" className="relative flex size-11 items-center justify-center hover:text-ouro">
-          <span className="sr-only">Conta</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-          </svg>
-          <Suspense>
-            <SessionDot />
-          </Suspense>
-        </Link>
-        <Link href="/carrinho" className="flex h-11 items-center gap-1.5 px-2 hover:text-ouro">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <path d="M5 8h14l-1 13H6L5 8z" />
-            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-          </svg>
-          {/* O contador lê o cookie do carrinho: fica à parte para o resto do cabeçalho ser estático */}
-          <Suspense fallback={<span className="sr-only">Carrinho</span>}>
-            <CartCount />
-          </Suspense>
-        </Link>
+    <>
+      <div className="bg-ink px-4 py-2.5 inicio:border-b inicio:border-white/10 inicio:bg-noite text-center text-[13px] font-medium text-white">
+        Stock atualizado ao minuto · Fatura no teu email logo após o pagamento · Devoluções na tua conta
       </div>
-    </header>
+      <header className="flex flex-wrap inicio:bg-noite inicio:text-white items-center justify-between gap-x-8 gap-y-3 px-[clamp(16px,3vw,40px)] py-4">
+        <Link href="/" aria-label="fragranGSI, página inicial">
+          <Logo accent="text-violeta inicio:text-lima" />
+        </Link>
+
+        <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[15px] font-semibold inicio:[&_a:not(.bg-lima):hover]:text-lima">
+          {/* Enquanto o URL não é conhecido (páginas dinâmicas), mostra os links sem realce */}
+          <Suspense
+            fallback={NAV_ITEMS.map((item) =>
+              item.href === "/assistente" ? (
+                <Link key={item.href} href={item.href} className={assistantPill}><SparkleIcon />{item.label}</Link>
+              ) : (
+                <Link key={item.href} href={item.href} className={navPill}>{item.label}</Link>
+              ),
+            )}
+          >
+            <HeaderNav />
+          </Suspense>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {/* Pesquisa: abre o catálogo com ?q=… (o filtro já existe no catálogo) */}
+          <Form action="/catalogo" role="search" className="hidden h-11 items-center gap-2 rounded-full bg-nevoa px-4 text-muted sm:flex inicio:bg-white/10 inicio:text-muted-escuro">
+            <label htmlFor="pesquisa" className="sr-only">Pesquisar</label>
+            <SearchIcon size={18} />
+            <input
+              id="pesquisa"
+              type="search"
+              name="q"
+              placeholder="Perfume ou nota…"
+              className="w-40 border-0 bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none inicio:text-white inicio:placeholder:text-muted-escuro"
+            />
+          </Form>
+          <Link href="/catalogo" aria-label="Pesquisar" className="flex size-11 items-center justify-center rounded-full bg-nevoa sm:hidden inicio:bg-white/10">
+            <SearchIcon />
+          </Link>
+          <Link href="/conta" className="relative flex size-11 items-center justify-center rounded-full bg-nevoa hover:text-violeta inicio:bg-white/10 inicio:hover:text-lima">
+            <span className="sr-only">A minha conta</span>
+            <UserIcon />
+            <Suspense>
+              <SessionDot />
+            </Suspense>
+          </Link>
+          <Link href="/carrinho" className="btn-lift flex h-11 items-center gap-2 rounded-full bg-ink pr-2 pl-4 text-sm font-bold text-white hover:text-white inicio:bg-white inicio:text-ink inicio:hover:text-ink">
+            <BagIcon size={18} />
+            Carrinho
+            {/* O contador lê o cookie do carrinho: fica à parte para o resto do cabeçalho ser estático */}
+            <Suspense fallback={<span aria-hidden className="h-7 min-w-7" />}>
+              <CartCount />
+            </Suspense>
+          </Link>
+        </div>
+      </header>
+    </>
   );
 }

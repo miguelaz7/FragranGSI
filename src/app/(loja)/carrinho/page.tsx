@@ -1,27 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getCartView } from "@/lib/cart";
-import { stockLabel } from "@/lib/catalog";
+import { getStoreCatalog, stockLabel } from "@/lib/catalog";
 import { formatEur } from "@/lib/format";
-import { ProductImage } from "@/components/loja/ProductImage";
+import { PAGE, familyStyle } from "@/lib/design";
 import { CatalogError } from "@/components/loja/CatalogError";
+import { QuickAdd } from "@/components/loja/QuickAdd";
+import Bottle from "@/components/Bottle";
+import { ButtonLink } from "@/components/ui/Button";
+import { Accent } from "@/components/ui/Title";
+import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
 import { removeFromCart, updateQuantity } from "./actions";
 
 export const metadata: Metadata = { title: "Carrinho" };
 
+const VAT = 0.23; // IVA Normal (os preços PR00 já o incluem)
+
 export default function CarrinhoPage() {
   return (
-    <div className="flex flex-col gap-8 py-10">
-      <h1 className="font-serif text-5xl">O seu carrinho</h1>
-      <Suspense fallback={<p className="text-loja-muted">A carregar carrinho…</p>}>
+    <div className={`${PAGE} flex flex-col gap-7 pt-6`}>
+      <Suspense
+        fallback={
+          <>
+            <h1 className="title text-[clamp(48px,6vw,80px)] tracking-[-0.05em]">O teu <Accent>carrinho</Accent></h1>
+            <p className="text-muted">A carregar carrinho…</p>
+          </>
+        }
+      >
         <Cart />
       </Suspense>
     </div>
   );
 }
 
-const qtyButton = "flex size-10 items-center justify-center text-lg hover:text-ouro disabled:opacity-40";
+const qtyButton = "h-12 w-11.5 cursor-pointer text-xl disabled:cursor-default disabled:opacity-40";
+
+// Sugestões "Completa o teu pedido": perfumes em stock que ainda não estão no carrinho
+async function Upsell({ inCart }: { inCart: string[] }) {
+  await connection();
+  const catalog = await getStoreCatalog().catch(() => []);
+  const picks = catalog.filter((p) => p.stockStatus !== "out" && p.price !== null && !inCart.includes(p.sapProduct)).slice(0, 3);
+  if (picks.length === 0) return null;
+  return (
+    <section aria-labelledby="upsell-title" className="flex flex-col gap-3.5 pt-5">
+      <h2 id="upsell-title" className="font-display text-[28px] font-extrabold tracking-[-0.02em]">Completa o teu pedido</h2>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
+        {picks.map((p) => (
+          <div key={p.sapProduct} className={`flex items-center gap-3 rounded-3xl px-3.5 py-3 ${familyStyle(p.info?.family).tintClass}`}>
+            <Bottle code={p.sapProduct} width={56} className="shrink-0" />
+            <Link href={`/produto/${encodeURIComponent(p.sapProduct)}`} className="flex min-w-0 flex-auto flex-col gap-0.5">
+              <span className="text-base font-extrabold">{p.name}</span>
+              <span className="text-[13px] text-muted-2">{formatEur(p.price!)}{p.info && ` · ${p.info.sizeMl} ml`}</span>
+            </Link>
+            <QuickAdd sapProduct={p.sapProduct} name={p.name} variant="ink" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 async function Cart() {
   let cart;
@@ -30,96 +69,142 @@ async function Cart() {
   } catch {
     return <CatalogError />;
   }
-
-  if (cart.lines.length === 0) {
-    return (
-      <div className="flex flex-col items-start gap-5">
-        <p className="text-loja-muted">O carrinho está vazio.</p>
-        <Link href="/catalogo" className="text-ouro hover:underline">Ver perfumes →</Link>
-      </div>
-    );
-  }
+  const count = cart.lines.reduce((s, l) => s + l.quantity, 0);
+  const countLabel = count === 1 ? "1 artigo" : `${count} artigos`;
 
   return (
-    <div className="flex flex-wrap items-start gap-10">
-      <section aria-label="Artigos" className="flex flex-[999_1_520px] flex-col">
-        {cart.lines.map((line) => {
-          const p = line.product;
-          const max = p ? Math.min(p.stock, 99) : 0;
-          return (
-            <div key={line.sapProduct} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-loja-line py-6 first:border-t">
-              <div className="w-20 shrink-0">
-                <ProductImage src={p?.info?.imageUrl} />
-              </div>
-              <div className="flex min-w-[180px] flex-1 flex-col gap-1">
-                {p ? (
-                  <Link href={`/produto/${encodeURIComponent(line.sapProduct)}`} className="font-serif text-xl hover:text-ouro">{p.name}</Link>
-                ) : (
-                  <span className="font-serif text-xl">{line.sapProduct}</span>
-                )}
-                {p?.info && <span className="text-sm text-loja-muted">{p.info.concentration} · {p.info.sizeMl} ml</span>}
-                {line.problem ? (
-                  <span className="text-sm text-[#F2B8B5]">{line.problem}</span>
-                ) : (
-                  p && <span className="text-xs text-stock-ok">● {stockLabel[p.stockStatus]}</span>
-                )}
-              </div>
+    <>
+      <div className="flex flex-wrap items-center gap-4">
+        <h1 className="title text-[clamp(48px,6vw,80px)] tracking-[-0.05em]">O teu <Accent>carrinho</Accent></h1>
+        <span aria-live="polite" className="rounded-full bg-nevoa px-3.5 py-2 text-sm font-extrabold">{countLabel}</span>
+      </div>
 
-              {/* Cada botão é um pequeno formulário que chama a Server Action com a nova quantidade */}
-              <div className="flex items-center border border-[#4A443B]">
-                <form action={updateQuantity}>
-                  <input type="hidden" name="sapProduct" value={line.sapProduct} />
-                  <input type="hidden" name="quantity" value={line.quantity - 1} />
-                  <button type="submit" aria-label="Diminuir quantidade" className={qtyButton}>−</button>
-                </form>
-                <span className="w-8 text-center">{line.quantity}</span>
-                <form action={updateQuantity}>
-                  <input type="hidden" name="sapProduct" value={line.sapProduct} />
-                  <input type="hidden" name="quantity" value={line.quantity + 1} />
-                  <button type="submit" aria-label="Aumentar quantidade" disabled={line.quantity >= max} className={qtyButton}>+</button>
-                </form>
+      <div className="flex flex-wrap items-start gap-8">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3.5">
+          {cart.lines.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 rounded-[32px] bg-nevoa px-6 py-14 text-center">
+              <span className="font-display text-[34px] font-extrabold tracking-[-0.03em]">O teu carrinho está vazio.</span>
+              <span className="text-base text-muted">Descobre o perfume certo em 30 segundos.</span>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                <ButtonLink href="/catalogo" variant="ink">Ver perfumes</ButtonLink>
+                <ButtonLink href="/assistente" variant="lima"><SparkleIcon />Fazer o quiz</ButtonLink>
               </div>
-
-              <span className="w-24 text-right font-semibold">{p?.price != null ? formatEur(line.subtotal) : "—"}</span>
-
-              <form action={removeFromCart}>
-                <input type="hidden" name="sapProduct" value={line.sapProduct} />
-                <button type="submit" aria-label={`Remover ${p?.name ?? line.sapProduct}`} className="flex size-10 items-center justify-center text-loja-muted hover:text-ouro">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </button>
-              </form>
             </div>
-          );
-        })}
-        <Link href="/catalogo" className="mt-6 text-sm text-ouro hover:underline">← Continuar a comprar</Link>
-      </section>
+          ) : (
+            cart.lines.map((line) => {
+              const p = line.product;
+              const max = p ? Math.min(p.stock, 99) : 0;
+              const name = p?.name ?? line.sapProduct;
+              const href = `/produto/${encodeURIComponent(line.sapProduct)}`;
+              return (
+                <article key={line.sapProduct} className="flex flex-wrap items-center gap-5 rounded-card border-2 border-linha-2 p-3.5">
+                  <Link
+                    href={href}
+                    tabIndex={-1}
+                    aria-hidden
+                    className={`flex h-36 w-30 shrink-0 items-end justify-center rounded-[20px] ${familyStyle(p?.info?.family).tintClass}`}
+                  >
+                    <Bottle code={line.sapProduct} width={90} className="mb-1.5" />
+                  </Link>
+                  <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1.5">
+                    {p?.info && <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">{p.info.family}</span>}
+                    <Link href={href} className="font-display text-[26px] font-extrabold tracking-[-0.02em] hover:text-violeta">{name}</Link>
+                    {p && (
+                      <span className="text-sm text-muted">
+                        {p.info && `${p.info.sizeMl} ml · `}{p.price !== null && `${formatEur(p.price)} cada`}
+                      </span>
+                    )}
+                    {line.problem ? (
+                      <span role="alert" className="self-start rounded-full bg-erro-bg px-2.5 py-1 text-xs font-extrabold text-erro">{line.problem}</span>
+                    ) : (
+                      p && (
+                        <span className={`inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-extrabold ${p.stockStatus === "low" ? "bg-lima" : "bg-entregue-bg"}`}>
+                          <span aria-hidden className={`size-2 rounded-full ${p.stockStatus === "low" ? "bg-ink" : "bg-em-stock"}`} />
+                          {stockLabel[p.stockStatus]}
+                        </span>
+                      )
+                    )}
+                  </div>
 
-      <aside aria-label="Resumo" className="flex flex-[1_1_300px] flex-col gap-4 border border-loja-line bg-loja-surface p-7">
-        <h2 className="font-serif text-2xl">Resumo</h2>
-        <div className="flex justify-between text-sm">
-          <span className="text-loja-muted">Subtotal</span>
-          <span>{formatEur(cart.total)}</span>
+                  <div className="flex items-center gap-4">
+                    {/* Cada botão é um pequeno formulário que chama a Server Action com a nova quantidade */}
+                    <div className="flex h-12 items-center rounded-full bg-nevoa">
+                      <form action={updateQuantity}>
+                        <input type="hidden" name="sapProduct" value={line.sapProduct} />
+                        <input type="hidden" name="quantity" value={line.quantity - 1} />
+                        <button type="submit" aria-label={`Diminuir quantidade de ${name}`} className={qtyButton}>−</button>
+                      </form>
+                      <span className="min-w-6 text-center text-base font-extrabold">{line.quantity}</span>
+                      <form action={updateQuantity}>
+                        <input type="hidden" name="sapProduct" value={line.sapProduct} />
+                        <input type="hidden" name="quantity" value={line.quantity + 1} />
+                        <button type="submit" aria-label={`Aumentar quantidade de ${name}`} disabled={line.quantity >= max} className={qtyButton}>+</button>
+                      </form>
+                    </div>
+                    <span className="min-w-25 text-right font-display text-[22px] font-extrabold">
+                      {p?.price != null ? formatEur(line.subtotal) : "—"}
+                    </span>
+                    <form action={removeFromCart}>
+                      <input type="hidden" name="sapProduct" value={line.sapProduct} />
+                      <button
+                        type="submit"
+                        aria-label={`Remover ${name}`}
+                        className="btn-lift flex size-11 cursor-pointer items-center justify-center rounded-full bg-nevoa"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                          <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              );
+            })
+          )}
+
+          <Suspense fallback={null}>
+            <Upsell inCart={cart.lines.map((l) => l.sapProduct)} />
+          </Suspense>
         </div>
-        <div className="flex justify-between border-t border-loja-line pt-4 text-lg font-semibold">
-          <span>Total</span>
-          <span>{formatEur(cart.total)}</span>
-        </div>
-        <span className="text-xs leading-relaxed text-loja-muted">IVA incluído. A fatura é emitida automaticamente após a confirmação.</span>
-        {cart.canCheckout ? (
-          <Link href="/checkout" className="flex h-13 items-center justify-center bg-ouro font-semibold text-loja-bg hover:bg-ouro/90">
-            Finalizar compra
-          </Link>
-        ) : (
-          <>
-            <span className="flex h-13 items-center justify-center bg-ouro font-semibold text-loja-bg opacity-50" aria-disabled>
-              Finalizar compra
+
+        {cart.lines.length > 0 && (
+          <aside aria-labelledby="sum-title" className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 rounded-[32px] bg-nevoa p-7">
+            <h2 id="sum-title" className="font-display text-3xl font-extrabold tracking-[-0.02em]">Resumo</h2>
+            <div className="flex justify-between gap-3 text-[15px]">
+              <span className="text-muted">Subtotal · {countLabel}</span>
+              <span className="font-bold">{formatEur(cart.total)}</span>
+            </div>
+            {/* TODO: portes ainda não definidos; o código promocional do mockup não existe */}
+            <div className="flex justify-between gap-3 text-[15px]">
+              <span className="text-muted">Portes</span>
+              <span className="font-bold">Calculados no checkout</span>
+            </div>
+            <div className="flex items-baseline justify-between border-t-2 border-linha pt-4">
+              <span className="text-[17px] font-extrabold">Total</span>
+              <span aria-live="polite" className="font-display text-[42px] font-extrabold tracking-[-0.03em]">{formatEur(cart.total)}</span>
+            </div>
+            <span className="text-[13px] leading-normal text-muted">
+              IVA incluído ({formatEur((cart.total * VAT) / (1 + VAT))}). A fatura-recibo é emitida automaticamente depois do pagamento.
             </span>
-            <span className="text-xs text-[#F2B8B5]">Corrija os artigos assinalados para continuar.</span>
-          </>
+            {cart.canCheckout ? (
+              <ButtonLink href="/checkout" size="lg" className="h-15 text-[17px]">Finalizar compra<ArrowIcon /></ButtonLink>
+            ) : (
+              <>
+                <span aria-disabled className="flex h-15 items-center justify-center rounded-full bg-violeta text-[17px] font-bold text-white opacity-50">
+                  Finalizar compra
+                </span>
+                <span className="text-[13px] font-semibold text-erro">Corrige os artigos assinalados para continuar.</span>
+              </>
+            )}
+            {/* TODO: métodos de pagamento do mockup; o checkout ainda está em construção */}
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {["MB WAY", "Multibanco", "Cartão"].map((m) => (
+                <span key={m} className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold">{m}</span>
+              ))}
+            </div>
+          </aside>
         )}
-      </aside>
-    </div>
+      </div>
+    </>
   );
 }

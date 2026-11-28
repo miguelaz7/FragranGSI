@@ -57,24 +57,24 @@ export function AnalystChat({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${compact ? "" : "border border-admin-line bg-admin-card"}`}>
+    <div className={`flex min-h-0 flex-1 flex-col ${compact ? "" : "overflow-hidden rounded-3xl bg-white"}`}>
       {!compact && (
-        <div className="flex items-center justify-between gap-3 border-b border-admin-line px-5 py-3">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-nevoa px-5 py-3">
           <span className="truncate text-sm font-semibold">{active?.title ?? "Nova conversa"}</span>
-          {active && <span className="shrink-0 text-xs text-admin-muted">{Math.ceil(messages.length / 2)} pergunta(s)</span>}
+          {active && <span className="shrink-0 text-xs text-muted">{Math.ceil(messages.length / 2)} pergunta(s)</span>}
         </div>
       )}
 
       <div ref={listRef} className={`flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto ${compact ? "p-4" : "p-5"}`} aria-live="polite">
         {messages.length === 0 && (
           <div className="m-auto flex max-w-[420px] flex-col items-center gap-3 text-center">
-            <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-[#FBF6EA] text-xl text-[#8A6A2F]">✦</span>
-            <span className="text-base font-semibold">O que quer saber sobre a loja?</span>
-            <span className="text-sm text-admin-muted">Vendas, perfumes, clientes, carrinhos, stock ou integrações: pergunte em linguagem normal.</span>
+            <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-gourmand-tint text-xl text-violeta">✦</span>
+            <span className="text-base font-semibold">O que queres saber sobre a loja?</span>
+            <span className="text-sm text-muted">Vendas, perfumes, clientes, carrinhos, stock ou integrações: pergunta em linguagem normal.</span>
             {compact && (
               <div className="mt-2 flex flex-col gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-[#D4D0C8] px-4 py-2 text-sm hover:border-admin-text">
+                  <button key={s} type="button" onClick={() => send(s)} className="cursor-pointer rounded-full border-2 border-linha px-4 py-2 text-sm font-semibold hover:border-violeta">
                     {s}
                   </button>
                 ))}
@@ -84,19 +84,19 @@ export function AnalystChat({ compact = false }: { compact?: boolean }) {
         )}
         {messages.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="max-w-[80%] self-end rounded-2xl rounded-br-sm bg-admin-text px-4 py-2.5 text-sm text-white">{m.text}</div>
+            <div key={i} className="max-w-[80%] self-end rounded-2xl rounded-br-sm bg-violeta px-4 py-2.5 text-sm text-white">{m.text}</div>
           ) : (
             <div key={i} className="flex max-w-[92%] gap-3 self-start">
-              <span aria-hidden className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#FBF6EA] text-sm text-[#8A6A2F]">✦</span>
-              <div className="rounded-2xl rounded-tl-sm border border-admin-line bg-admin-bg px-4 py-3 text-sm leading-relaxed">
+              <span aria-hidden className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-gourmand-tint text-sm text-violeta">✦</span>
+              <div className="rounded-2xl rounded-tl-sm bg-nevoa px-4 py-3 text-sm leading-relaxed">
                 <Formatted text={m.text} />
               </div>
             </div>
           ),
         )}
         {loading && (
-          <div className="flex items-center gap-3 self-start text-sm text-admin-muted">
-            <span aria-hidden className="flex size-7 animate-pulse items-center justify-center rounded-full bg-[#FBF6EA] text-[#8A6A2F]">✦</span>
+          <div className="flex items-center gap-3 self-start text-sm text-muted">
+            <span aria-hidden className="flex size-7 animate-pulse items-center justify-center rounded-full bg-gourmand-tint text-violeta">✦</span>
             A analisar os dados da loja…
           </div>
         )}
@@ -108,7 +108,7 @@ export function AnalystChat({ compact = false }: { compact?: boolean }) {
           e.preventDefault();
           send(input);
         }}
-        className={`flex gap-2 border-t border-admin-line ${compact ? "p-3" : "p-4"}`}
+        className={`flex gap-2 border-t border-linha-2 ${compact ? "p-3" : "p-4"}`}
       >
         <label htmlFor={compact ? "pergunta-flutuante" : "pergunta"} className="sr-only">Pergunta ao analista</label>
         <input
@@ -116,10 +116,10 @@ export function AnalystChat({ compact = false }: { compact?: boolean }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={1000}
-          placeholder="Escreva a sua pergunta…"
-          className="h-11 min-w-0 flex-1 rounded-full border border-[#D4D0C8] bg-admin-card px-4 text-sm focus:border-admin-text focus:outline-none"
+          placeholder="Escreve a tua pergunta…"
+          className="h-12 min-w-0 flex-1 rounded-full border-2 border-linha bg-white px-4 text-sm focus:border-violeta focus:outline-none"
         />
-        <button type="submit" disabled={loading || !input.trim()} className="h-11 rounded-full bg-admin-text px-5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50">
+        <button type="submit" disabled={loading || !input.trim()} className="btn-lift h-12 cursor-pointer rounded-full bg-violeta px-5 text-sm font-bold text-white disabled:opacity-50">
           Perguntar
         </button>
       </form>
@@ -128,16 +128,17 @@ export function AnalystChat({ compact = false }: { compact?: boolean }) {
 }
 
 /** Botão de pergunta sugerida (usado no painel lateral da página do analista). */
-export function AskButton({ question }: { question: string }) {
+// label/className: para usar a mesma pergunta noutro sítio (ex.: resumo do dashboard)
+export function AskButton({ question, label, className }: { question: string; label?: React.ReactNode; className?: string }) {
   const { ask, loading } = useAnalyst();
   return (
     <button
       type="button"
       disabled={loading}
       onClick={() => ask(question)}
-      className="w-full border border-admin-line px-3 py-2 text-left text-[13px] hover:border-admin-text disabled:opacity-50"
+      className={className ?? "w-full cursor-pointer rounded-2xl bg-nevoa px-3.5 py-2.5 text-left text-[13px] font-semibold hover:bg-[#F1ECFF] disabled:opacity-50"}
     >
-      {question}
+      {label ?? question}
     </button>
   );
 }
@@ -163,22 +164,22 @@ export function ConversationList() {
     return min < 1 ? "agora" : min < 60 ? `há ${min} min` : min < 1440 ? `há ${Math.round(min / 60)} h` : `há ${Math.round(min / 1440)} d`;
   };
   return (
-    <nav aria-label="Conversas" className="flex min-h-0 flex-col border border-admin-line bg-admin-card">
-      <div className="flex items-center justify-between gap-2 border-b border-admin-line px-4 py-3">
+    <nav aria-label="Conversas" className="flex min-h-0 flex-col overflow-hidden rounded-3xl bg-white">
+      <div className="flex items-center justify-between gap-2 border-b-2 border-nevoa px-4 py-3">
         <span className="text-sm font-semibold">Conversas</span>
-        <button type="button" onClick={newConversation} className="h-8 bg-admin-text px-3 text-[13px] font-semibold text-white hover:bg-black">
+        <button type="button" onClick={newConversation} className="btn-lift h-9 cursor-pointer rounded-full bg-ink px-3.5 text-[13px] font-bold text-white">
           + Nova
         </button>
       </div>
       <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {conversations.length === 0 && <li className="p-4 text-[13px] text-admin-muted">As conversas aparecem aqui.</li>}
+        {conversations.length === 0 && <li className="p-4 text-[13px] text-muted">As conversas aparecem aqui.</li>}
         {conversations.map((c) => {
           const on = c.id === active?.id;
           return (
-            <li key={c.id} className={`group flex items-start gap-1 border-b border-admin-line ${on ? "bg-[#F3EEE3]" : "hover:bg-admin-bg"}`}>
+            <li key={c.id} className={`group flex items-start gap-1 border-b-2 border-nevoa ${on ? "bg-[#F1ECFF]" : "hover:bg-nevoa"}`}>
               <button type="button" onClick={() => selectConversation(c.id)} aria-current={on ? "true" : undefined} className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-3 text-left">
                 <span className="truncate text-[13px] font-semibold">{c.title}</span>
-                <span className="text-xs text-admin-muted">{[ago(c.updatedAt), `${Math.ceil(c.messages.length / 2)} pergunta(s)`].filter(Boolean).join(" · ")}</span>
+                <span className="text-xs text-muted">{[ago(c.updatedAt), `${Math.ceil(c.messages.length / 2)} pergunta(s)`].filter(Boolean).join(" · ")}</span>
               </button>
               <button
                 type="button"
@@ -187,7 +188,7 @@ export function ConversationList() {
                 }}
                 aria-label={`Apagar a conversa ${c.title}`}
                 title="Apagar"
-                className="mt-2 mr-2 flex size-7 shrink-0 items-center justify-center text-admin-muted opacity-60 hover:text-erro hover:opacity-100 group-hover:opacity-100"
+                className="mt-2 mr-2 flex size-7 shrink-0 items-center justify-center text-muted opacity-60 hover:text-erro hover:opacity-100 group-hover:opacity-100"
               >
                 ✕
               </button>
@@ -209,14 +210,14 @@ export function ConversationBar({ compact = false }: { compact?: boolean }) {
         id={compact ? "conversa-flutuante" : "conversa"}
         value={active?.id ?? ""}
         onChange={(e) => (e.target.value ? selectConversation(e.target.value) : newConversation())}
-        className="h-9 min-w-0 flex-1 border border-[#D4D0C8] bg-admin-card px-2 text-sm"
+        className="h-10 min-w-0 flex-1 rounded-full border-2 border-linha bg-white px-3 text-sm"
       >
         <option value="">Nova conversa</option>
         {conversations.map((c) => (
           <option key={c.id} value={c.id}>{c.title}</option>
         ))}
       </select>
-      <button type="button" onClick={newConversation} title="Nova conversa" aria-label="Nova conversa" className="flex size-9 shrink-0 items-center justify-center border border-[#D4D0C8] text-lg hover:border-admin-text">
+      <button type="button" onClick={newConversation} title="Nova conversa" aria-label="Nova conversa" className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-nevoa text-lg">
         +
       </button>
       {active && (
@@ -226,7 +227,7 @@ export function ConversationBar({ compact = false }: { compact?: boolean }) {
             if (confirm(`Apagar a conversa "${active.title}"?`)) deleteConversation(active.id);
           }}
           title="Apagar conversa"
-          className="h-9 shrink-0 border border-[#D4D0C8] px-3 text-[13px] text-erro hover:border-erro"
+          className="h-10 shrink-0 cursor-pointer rounded-full bg-erro-bg px-3.5 text-[13px] font-bold text-erro"
         >
           Apagar
         </button>

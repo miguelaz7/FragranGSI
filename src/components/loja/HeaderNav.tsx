@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_ITEMS, assistantPill, navPill } from "@/lib/nav";
+import { SparkleIcon } from "@/components/ui/icons";
 
-// Navegação principal com a secção atual a dourado (como no mockup).
+// Navegação principal com a secção atual realçada (pill névoa).
 // Client Component porque precisa do URL atual (caminho + filtro de género).
 export function HeaderNav() {
   const pathname = usePathname();
@@ -21,13 +22,15 @@ export function HeaderNav() {
 
   return NAV_ITEMS.map((item) => {
     const active = isActive(item);
+    const assistant = item.href === "/assistente";
     return (
       <Link
         key={item.href}
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={active ? "text-ouro" : "hover:text-ouro"}
+        className={assistant ? `${assistantPill} ${active ? "ring-2 ring-ink" : ""}` : `${navPill} ${active ? "bg-nevoa" : ""}`}
       >
+        {assistant && <SparkleIcon />}
         {item.label}
       </Link>
     );

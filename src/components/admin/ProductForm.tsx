@@ -19,7 +19,7 @@ type Info = {
 };
 
 const input =
-  "h-10 w-full border border-[#D4D0C8] bg-admin-card px-3 text-sm focus:border-admin-text focus:outline-none aria-[invalid=true]:border-erro";
+  "h-11 w-full rounded-xl border-2 border-linha bg-white px-3.5 text-sm focus:border-violeta focus:outline-none aria-[invalid=true]:border-erro";
 const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
 
 // Formulário da ficha da loja (BD local). Em modo "novo" pede também o código SAP.
@@ -44,25 +44,25 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
           <label className={label}>
             Código do material no SAP
             <input {...field("sapProduct")} placeholder="PERF003-093" className={`${input} uppercase`} autoComplete="off" />
-            <span className="text-xs font-normal text-admin-muted">O material é criado no SAP com este código e não se pode apagar depois.</span>
+            <span className="text-xs font-normal text-muted">O material é criado no SAP com este código e não se pode apagar depois.</span>
             {error("sapProduct")}
           </label>
           <label className={label}>
             Nome do perfume
             <input {...field("name")} maxLength={40} placeholder="Cedro Atlântico" className={input} autoComplete="off" />
-            <span className="text-xs font-normal text-admin-muted">Fica como descrição do material no SAP.</span>
+            <span className="text-xs font-normal text-muted">Fica como descrição do material no SAP.</span>
             {error("name")}
           </label>
           <label className={label}>
             Preço de venda (com IVA, €)
             <input {...field("price")} inputMode="decimal" placeholder="ex.: 65,00" className={input} autoComplete="off" />
-            <span className="text-xs font-normal text-admin-muted">Cria o preço PR00 no SAP. Sem preço, o perfume não aparece na loja.</span>
+            <span className="text-xs font-normal text-muted">Cria o preço PR00 no SAP. Sem preço, o perfume não aparece na loja.</span>
             {error("price")}
           </label>
           <label className={label}>
             Stock inicial (unidades)
             <input {...field("stock")} type="number" min={0} max={10000} defaultValue={0} className={input} />
-            <span className="text-xs font-normal text-admin-muted">Entrada de stock no SAP (movimento 561).</span>
+            <span className="text-xs font-normal text-muted">Entrada de stock no SAP (movimento 561).</span>
             {error("stock")}
           </label>
         </div>
@@ -131,33 +131,33 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
       <div className="flex flex-wrap items-end gap-5">
         {info?.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={info.imageUrl} alt="Foto atual" className="h-28 w-[90px] border border-admin-line object-cover" />
+          <img src={info.imageUrl} alt="Foto atual" className="h-28 w-[90px] rounded-2xl object-cover" />
         )}
         <label className={label}>
           {info?.imageUrl ? "Substituir foto" : "Foto"}
-          <input {...field("photo")} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm font-normal" />
-          <span className="text-xs font-normal text-admin-muted">JPG, PNG ou WebP, até 4 MB.</span>
+          <input {...field("photo")} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm font-normal file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border-0 file:bg-nevoa file:px-4 file:font-bold" />
+          <span className="text-xs font-normal text-muted">JPG, PNG ou WebP, até 4 MB.</span>
           {error("photo")}
         </label>
       </div>
 
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="featured" defaultChecked={info?.featured} className="size-4" />
+          <input type="checkbox" name="featured" defaultChecked={info?.featured} className="size-5 accent-violeta" />
           Em destaque na página inicial
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" name="visible" defaultChecked={info?.visible ?? true} className="size-4" />
+          <input type="checkbox" name="visible" defaultChecked={info?.visible ?? true} className="size-5 accent-violeta" />
           Visível na loja
         </label>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={pending} className="h-10 bg-admin-text px-6 text-sm font-semibold text-white hover:bg-black disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn-lift h-11 cursor-pointer rounded-full bg-violeta px-6 text-sm font-bold text-white disabled:opacity-60">
           {pending ? (mode === "novo" ? "A criar no SAP…" : "A guardar…") : mode === "novo" ? "Criar produto" : "Guardar ficha"}
         </button>
         {state && (
-          <span role="status" className={`text-sm ${state.ok ? "text-sucesso" : "text-erro"}`}>{state.message}</span>
+          <span role="status" className={`text-sm ${state.ok ? "text-em-stock" : "text-erro"}`}>{state.message}</span>
         )}
       </div>
     </form>

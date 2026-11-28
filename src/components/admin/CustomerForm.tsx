@@ -4,7 +4,7 @@ import { createCustomer, saveCustomer } from "@/app/admin/clientes/actions";
 import { useKeptForm } from "@/lib/use-kept-form";
 
 const input =
-  "h-10 w-full border border-[#D4D0C8] bg-admin-card px-3 text-sm focus:border-admin-text focus:outline-none aria-[invalid=true]:border-erro";
+  "h-11 w-full rounded-xl border-2 border-linha bg-white px-3.5 text-sm focus:border-violeta focus:outline-none aria-[invalid=true]:border-erro";
 const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
 
 const fields = [
@@ -43,20 +43,20 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
               {err[name] ? (
                 <span id={`${name}-erro`} className="text-xs font-normal text-erro">{err[name]}</span>
               ) : (
-                hint && <span className="text-xs font-normal text-admin-muted">{hint}</span>
+                hint && <span className="text-xs font-normal text-muted">{hint}</span>
               )}
             </label>
           );
         })}
       </div>
       {state?.message && !state.errors && (
-        <p role={state.ok ? "status" : "alert"} className={`text-sm ${state.ok ? "text-sucesso" : "text-erro"}`}>{state.message}</p>
+        <p role={state.ok ? "status" : "alert"} className={`text-sm ${state.ok ? "text-em-stock" : "text-erro"}`}>{state.message}</p>
       )}
       <div>
         <button
           type="submit"
           disabled={pending}
-          className="flex h-10 items-center border border-admin-text bg-admin-text px-4 text-[13px] font-semibold text-white hover:bg-black disabled:opacity-60"
+          className="btn-lift flex h-11 cursor-pointer items-center rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60"
         >
           {pending ? "A gravar na loja e no SAP…" : customer ? "Guardar alterações" : "Criar cliente"}
         </button>

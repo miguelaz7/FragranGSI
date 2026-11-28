@@ -30,7 +30,7 @@ export async function createCustomer(_prev: CustomerFormState, fd: FormData): Pr
   if (!errors.email && (await db.user.findUnique({ where: { email: data.email } }))) {
     errors.email = "Já existe um cliente com este email.";
   }
-  if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
+  if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
   const result = await registerCustomer(data);
   redirect(`/admin/clientes?criado=1&sap=${result.sapOk ? 1 : 0}`);
@@ -44,13 +44,13 @@ export async function saveCustomer(_prev: CustomerFormState, fd: FormData): Prom
   const errors = validateCustomer(data);
   const sameEmail = await db.user.findUnique({ where: { email: data.email } });
   if (!errors.email && sameEmail && sameEmail.id !== id) errors.email = "Já existe um cliente com este email.";
-  if (Object.keys(errors).length > 0) return { message: "Corrija os campos assinalados.", errors };
+  if (Object.keys(errors).length > 0) return { message: "Corrige os campos assinalados.", errors };
 
   const result = await updateCustomer(id, data);
 
   refresh();
   if (result.sapOk) return { ok: true, message: "Cliente atualizado na loja e no SAP." };
-  return { ok: false, message: "Guardado na loja, mas falhou o SAP. Pode repetir no monitor de integração." };
+  return { ok: false, message: "Guardado na loja, mas falhou o SAP. Podes repetir no monitor de integração." };
 }
 
 export async function removeCustomer(_prev: string | null, fd: FormData): Promise<string | null> {

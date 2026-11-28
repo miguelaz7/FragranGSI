@@ -35,7 +35,7 @@ export async function addToCart(_prev: AddToCartState, formData: FormData): Prom
   try {
     product = (await getStoreCatalog()).find((p) => p.sapProduct === sapProduct);
   } catch {
-    return { ok: false, message: "Não foi possível confirmar o stock. Tente novamente dentro de momentos." };
+    return { ok: false, message: "Não foi possível confirmar o stock. Tenta outra vez daqui a pouco." };
   }
   if (!product) return { ok: false, message: "Este perfume não existe." };
   if (product.price === null) return { ok: false, message: "Este perfume ainda não tem preço." };
@@ -54,7 +54,7 @@ export async function addToCart(_prev: AddToCartState, formData: FormData): Prom
   if (newQty > product.stock) {
     return {
       ok: false,
-      message: `Só há ${product.stock} unidade(s) em stock${existing ? ` e já tem ${existing.quantity} no carrinho` : ""}.`,
+      message: `Só há ${product.stock} unidade(s) em stock${existing ? ` e já tens ${existing.quantity} no carrinho` : ""}.`,
     };
   }
 

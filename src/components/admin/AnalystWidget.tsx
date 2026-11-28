@@ -18,7 +18,7 @@ export function AnalystWidget() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-6 bottom-0 z-40 flex h-11 items-center gap-2 border border-b-0 border-admin-text bg-admin-text px-5 text-sm font-semibold text-white shadow-lg hover:bg-black"
+        className="fixed right-6 bottom-0 z-40 flex h-12 cursor-pointer items-center gap-2 rounded-t-2xl bg-ink px-5 text-sm font-bold text-white shadow-lg"
       >
         ✦ Analista IA
         {active && <span className="max-w-[180px] truncate font-normal text-white/70">· {active.title}</span>}
@@ -30,10 +30,10 @@ export function AnalystWidget() {
   return (
     <section
       aria-label="Analista IA"
-      className="fixed right-6 bottom-0 z-40 flex h-[min(620px,calc(100vh-2rem))] w-[min(440px,calc(100vw-2rem))] flex-col border border-b-0 border-admin-line bg-admin-card shadow-2xl"
+      className="fixed right-6 bottom-0 z-40 flex h-[min(620px,calc(100vh-2rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl"
     >
-      <header className="flex items-center justify-between gap-2 bg-admin-text px-4 py-2.5 text-white">
-        <span className="text-sm font-semibold">✦ Analista IA</span>
+      <header className="flex items-center justify-between gap-2 bg-ink px-4 py-2.5 text-white">
+        <span className="text-sm font-bold"><span className="text-lima">✦</span> Analista IA</span>
         <div className="flex items-center gap-1">
           <Link href="/admin/analista" title="Abrir em ecrã inteiro" className="flex h-8 items-center px-2 text-[13px] hover:underline">
             Ecrã inteiro ↗
@@ -43,7 +43,7 @@ export function AnalystWidget() {
           </button>
         </div>
       </header>
-      <div className="border-b border-admin-line px-4 py-2.5">
+      <div className="border-b-2 border-nevoa px-4 py-2.5">
         <ConversationBar compact />
       </div>
       <AnalystChat compact />

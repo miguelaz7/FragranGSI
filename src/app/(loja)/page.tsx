@@ -1,44 +1,222 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getStoreCatalog } from "@/lib/catalog";
+import { getStoreCatalog, type CatalogProduct } from "@/lib/catalog";
+import { formatEur } from "@/lib/format";
+import {
+  FAMILY_STYLES,
+  MOODS,
+  PAGE,
+  familyStyle,
+  pickByFamilies,
+  shortNotes,
+  type FamilyKey,
+} from "@/lib/design";
 import { ProductCard } from "@/components/loja/ProductCard";
 import { CatalogError } from "@/components/loja/CatalogError";
-import { Logo } from "@/components/loja/Header";
+import { MoodHero, type HeroPick } from "@/components/loja/MoodHero";
+import { EntryCurtain } from "@/components/loja/EntryCurtain";
+import Bottle from "@/components/Bottle";
+import { ButtonLink } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Pill";
+import { Accent } from "@/components/ui/Title";
+import { ArrowIcon } from "@/components/ui/icons";
 
-const families = [
-  { name: "Amadeirado", notes: "Cedro, vetiver, sândalo" },
-  { name: "Floral", notes: "Rosa, jasmim, íris" },
-  { name: "Cítrico", notes: "Bergamota, limão, néroli" },
-  { name: "Oriental", notes: "Âmbar, baunilha, especiarias" },
+// TODO: "MB WAY, Multibanco ou cartão" e "Fatura na hora" dependem do checkout, que ainda está em construção
+const MARQUEE = [
+  "Stock em tempo real",
+  "Fatura na hora no teu email",
+  "Assistente com IA",
+  "MB WAY, Multibanco ou cartão",
+  "Devoluções na tua conta",
 ];
 
-const assistantChips = ["Para a noite", "Notas amadeiradas", "Intensidade moderada", "Para oferecer"];
-
-const promises = [
-  { title: "Stock atualizado", text: "Sabe sempre o que está disponível antes de comprar." },
-  { title: "Fatura automática", text: "Recebe a fatura por email assim que a encomenda é confirmada." },
-  { title: "Devoluções simples", text: "Peça a devolução na sua conta, sem complicações." },
+// Momentos → filtro de família do catálogo (o filtro já aceita várias famílias)
+const MOMENTS: {
+  kicker: string;
+  title: string;
+  desc: string;
+  families: FamilyKey[];
+  shape: "slim" | "round" | "square" | "wide";
+}[] = [
+  {
+    kicker: "Manhã",
+    title: "Dia de exame",
+    desc: "Fresco e discreto, para manteres a cabeça limpa.",
+    families: ["citrico", "aquatico"],
+    shape: "slim",
+  },
+  {
+    kicker: "Noite",
+    title: "Primeiro encontro",
+    desc: "Doce e envolvente, sem exageros.",
+    families: ["floral"],
+    shape: "round",
+  },
+  {
+    kicker: "Fim de semana",
+    title: "Noite fora",
+    desc: "Intenso e marcante, para ficar na memória.",
+    families: ["oriental"],
+    shape: "square",
+  },
+  {
+    kicker: "Sempre",
+    title: "Domingo em casa",
+    desc: "Suave e reconfortante, como uma camisola quente.",
+    families: ["amadeirado", "gourmand"],
+    shape: "wide",
+  },
 ];
 
-const btnPrimary =
-  "inline-flex h-13 items-center bg-ouro px-7 text-[15px] font-semibold text-loja-bg hover:bg-ouro/90";
-const btnSecondary =
-  "inline-flex h-13 items-center border border-[#4A443B] px-7 text-[15px] font-medium hover:border-ouro hover:text-ouro";
+const HOME_FAMILIES: FamilyKey[] = [
+  "amadeirado",
+  "floral",
+  "oriental",
+  "citrico",
+  "aquatico",
+  "verde",
+];
 
-// Perfumes marcados "Em destaque" no backoffice (preço e stock do SAP, cache ~1 min).
-// Se nenhum estiver marcado, a secção não aparece: a página inicial segue
-// sempre a escolha do backoffice.
-// Fica dentro de <Suspense>: o resto da página é pré-gerado e aparece logo.
-async function FeaturedSection() {
+const familyHref = (families: FamilyKey[]) =>
+  `/catalogo?${families.map((f) => `familia=${encodeURIComponent(FAMILY_STYLES[f].label)}`).join("&")}`;
+
+const sectionTitle = "title text-[clamp(40px,5vw,64px)] leading-[0.95]";
+
+function SeeAll({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center gap-2 text-[15px] font-bold hover:text-violeta"
+    >
+      {children}
+      <ArrowIcon size={18} />
+    </Link>
+  );
+}
+
+function toHeroPick(p: CatalogProduct): HeroPick {
+  return {
+    sapProduct: p.sapProduct,
+    name: p.name,
+    family: p.info?.family ?? "",
+    notes: shortNotes(p.info),
+    price: p.price !== null ? formatEur(p.price) : "",
+  };
+}
+
+// Lê o catálogo da loja (SAP + fichas). Se falhar, devolve null e cada secção
+// decide o que mostrar. Fica dentro de <Suspense>: o resto da página aparece logo.
+async function loadCatalog() {
   // Ler o catálogo no pedido e não no build (o build não deve depender do SAP)
   await connection();
-  let catalog;
-  try {
-    catalog = await getStoreCatalog();
-  } catch {
+  return getStoreCatalog().catch(() => null);
+}
+
+// Hero com um perfume real por mood
+async function Hero() {
+  const catalog = (await loadCatalog()) ?? [];
+  const picks = Object.fromEntries(
+    MOODS.map((m) => {
+      const p = pickByFamilies(catalog, m.families);
+      return [m.key, p ? toHeroPick(p) : null];
+    }),
+  );
+  return <MoodHero picks={picks} />;
+}
+
+function Marquee() {
+  // gap de 32px entre itens: texto, ✦, texto… (o pr-8 mantém o mesmo espaço na junção das cópias)
+  const row = (
+    <div className="flex items-center gap-8 pr-8 font-sans text-sm font-semibold tracking-[0.08em] whitespace-nowrap uppercase">
+      {MARQUEE.map((t) => (
+        <span key={t} className="flex items-center gap-8">
+          <span>{t}</span>
+          <span className="text-lima">✦</span>
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    // Faixa direita, com a largura toda, colada por baixo do bloco violeta do hero
+    <div
+      aria-hidden
+      className="mt-4 flex h-11 items-center overflow-hidden bg-ink text-white"
+    >
+      {/* Duas cópias seguidas: a animação desloca 50% e recomeça sem salto. Pára com o
+          rato por cima; com prefers-reduced-motion fica parada. */}
+      <div className="flex w-max animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
+        {row}
+        {row}
+      </div>
+    </div>
+  );
+}
+
+function Moments() {
+  return (
+    <section className={`${PAGE} flex flex-col gap-8 pt-16`}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex max-w-[640px] flex-col gap-2.5">
+          <h2 className={sectionTitle}>
+            Para que momento <Accent>é?</Accent>
+          </h2>
+          <p className="text-[17px] leading-normal text-muted">
+            Escolhe a ocasião e nós tratamos do resto.
+          </p>
+        </div>
+        <SeeAll href="/catalogo">Ver todos os perfumes</SeeAll>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-5">
+        {MOMENTS.map((m) => {
+          const style = FAMILY_STYLES[m.families[0]];
+          return (
+            <Link
+              key={m.title}
+              href={familyHref(m.families)}
+              className={`lift flex min-h-[400px] flex-col justify-between gap-4 rounded-[32px] p-7 ${style.tintClass}`}
+            >
+              <span className="flex flex-col gap-2.5">
+                <span className="text-xs font-extrabold tracking-[0.12em] uppercase">
+                  {m.kicker}
+                </span>
+                <span className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em]">
+                  {m.title}
+                </span>
+                <span className="text-[15px] leading-normal text-muted-2">
+                  {m.desc}
+                </span>
+              </span>
+              <span className="flex items-end justify-between">
+                <Bottle
+                  style={{ liquid: style.strong, shape: m.shape }}
+                  width={116}
+                />
+                <span className="flex size-13 items-center justify-center rounded-full bg-ink text-white">
+                  <ArrowIcon size={22} />
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// Perfumes marcados "Em destaque" no backoffice. Se nenhum estiver marcado, a
+// secção não aparece: a página inicial segue sempre a escolha do backoffice.
+async function Featured() {
+  const catalog = await loadCatalog();
+  if (!catalog) {
     return (
-      <section className="pb-24">
+      <section className={`${PAGE} pt-24`}>
         <CatalogError />
       </section>
     );
@@ -46,13 +224,148 @@ async function FeaturedSection() {
   const featured = catalog.filter((p) => p.info?.featured).slice(0, 4);
   if (featured.length === 0) return null;
   return (
-    <section className="flex flex-col gap-8 pb-24">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h2 className="font-serif text-4xl">Em destaque</h2>
-        <Link href="/catalogo" className="text-sm text-ouro hover:underline">Ver todos os perfumes →</Link>
+    <section className={`${PAGE} flex flex-col gap-8 pt-24`}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* TODO: o mockup numera "N.º 1…4" por vendas; por agora são os destaques escolhidos no backoffice */}
+        <h2 className={sectionTitle}>
+          Os mais <Accent>desejados</Accent>
+        </h2>
+        <SeeAll href="/catalogo">Ver o catálogo</SeeAll>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-6 gap-y-12">
-        {featured.map((p) => <ProductCard key={p.sapProduct} product={p} />)}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
+        {featured.map((p) => (
+          <ProductCard key={p.sapProduct} product={p} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Exemplo de conversa com o assistente, com um perfume real em stock
+async function AssistantExample() {
+  const catalog = (await loadCatalog()) ?? [];
+  const p = pickByFamilies(catalog, ["oriental", "amadeirado"]);
+  if (!p) return null;
+  const notes = shortNotes(p.info)
+    .toLowerCase()
+    .split(" · ")
+    .slice(0, 2)
+    .join(" e ");
+  return (
+    <div className="flex max-w-[410px] flex-col gap-3.5 self-start rounded-[24px_24px_24px_6px] bg-white p-5 text-ink">
+      <span className="text-base leading-normal">
+        Experimenta o <strong>{p.name}</strong>
+        {notes && `: ${notes}`}.
+      </span>
+      <Link
+        href={`/produto/${encodeURIComponent(p.sapProduct)}`}
+        className={`flex items-center gap-3.5 rounded-[18px] px-3 py-2.5 ${familyStyle(p.info?.family).tintClass}`}
+      >
+        <Bottle code={p.sapProduct} width={48} />
+        <span className="flex flex-auto flex-col gap-0.5">
+          <span className="text-base font-extrabold">{p.name}</span>
+          <span className="text-[13px] text-muted-2">
+            {p.info?.sizeMl} ml{p.price !== null && ` · ${formatEur(p.price)}`}
+          </span>
+        </span>
+        <Pill tone="lima" size="xs">
+          Em stock
+        </Pill>
+      </Link>
+    </div>
+  );
+}
+
+function AssistantPromo() {
+  return (
+    <section className={`${PAGE} pt-24`}>
+      <div className="relative flex flex-wrap items-center gap-12 overflow-hidden rounded-section bg-ink p-[clamp(28px,5vw,64px)] text-white">
+        <div
+          aria-hidden
+          className="absolute -top-35 -right-35 size-110 rounded-full bg-violeta"
+        />
+        <div
+          aria-hidden
+          className="absolute -bottom-17 left-[44%] size-35 rounded-full bg-lima"
+        />
+        <div className="relative flex flex-[1_1_440px] flex-col gap-6">
+          <Pill sparkle>Assistente com IA</Pill>
+          <h2 className="title text-[clamp(40px,5vw,68px)] leading-[0.95]">
+            Não sabes qual escolher?{" "}
+            <Accent className="whitespace-nowrap text-lima">
+              Pergunta-nos.
+            </Accent>
+          </h2>
+          <p className="max-w-[480px] text-[17px] leading-relaxed text-muted-claro">
+            Três perguntas, 30 segundos. O assistente cruza as tuas respostas
+            com as notas de cada perfume e só sugere o que está em stock.
+          </p>
+          <ButtonLink
+            href="/assistente"
+            variant="lima"
+            size="lg"
+            className="self-start"
+          >
+            Começar o quiz
+            <ArrowIcon />
+          </ButtonLink>
+        </div>
+        <div className="relative flex flex-[1_1_400px] flex-col gap-3.5">
+          {/* Conversa ilustrativa: a pergunta é um exemplo; a resposta usa um perfume real */}
+          <div className="max-w-[340px] self-end rounded-[24px_24px_6px_24px] bg-violeta px-5 py-4 text-base leading-normal">
+            Quero algo para a noite, amadeirado e não muito doce.
+          </div>
+          <Suspense fallback={null}>
+            <AssistantExample />
+          </Suspense>
+          <div
+            aria-hidden
+            className="flex gap-1.5 self-start rounded-full bg-ink-3 px-4.5 py-3.5"
+          >
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="size-2 rounded-full bg-muted-escuro" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Families() {
+  return (
+    <section className={`${PAGE} flex flex-col gap-8 pt-24`}>
+      <h2 className={sectionTitle}>
+        Explora por <Accent>família</Accent>
+      </h2>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-4">
+        {HOME_FAMILIES.map((key) => {
+          const f = FAMILY_STYLES[key];
+          return (
+            <Link
+              key={key}
+              href={familyHref([key])}
+              className={`lift flex min-h-[220px] flex-col justify-between gap-4 rounded-card p-5.5 ${f.tintClass}`}
+            >
+              <span
+                aria-hidden
+                className="size-15 rounded-full"
+                style={{
+                  background: f.strong,
+                  boxShadow: `26px -12px 0 -14px ${f.strong}`,
+                }}
+              />
+              <span className="flex flex-col gap-1.5">
+                <span className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+                  {f.label}
+                </span>
+                <span className="text-[13px] leading-snug text-muted-2">
+                  {f.notes}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -61,70 +374,21 @@ async function FeaturedSection() {
 export default function Home() {
   return (
     <>
-      <section className="flex flex-wrap items-center gap-12 pt-20 pb-24">
-        <div className="flex flex-[1_1_420px] flex-col gap-7">
-          <span className="text-xs uppercase tracking-[0.24em] text-ouro">Perfumaria de autor</span>
-          <h1 className="font-serif text-[clamp(44px,6vw,80px)] leading-[1.05]">
-            Encontre a fragrância que diz quem é.
-          </h1>
-          <p className="max-w-[480px] text-[17px] leading-relaxed text-loja-muted">
-            Uma seleção de perfumes de autor, com stock em tempo real e fatura emitida no momento da compra.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/catalogo" className={btnPrimary}>Ver perfumes</Link>
-            <Link href="/assistente" className={btnSecondary}>Descobrir com o assistente</Link>
-          </div>
-        </div>
-        <div className="relative flex h-[560px] flex-[1_1_420px] items-center justify-center overflow-hidden bg-loja-surface">
-          <div className="absolute inset-x-[30%] top-[18%] bottom-[14%] border border-loja-line bg-gradient-to-b from-[#2A2520] to-loja-bg" aria-hidden />
-          <div className="relative opacity-80"><Logo /></div>
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-8 pb-24">
-        <h2 className="font-serif text-4xl">Explorar por família olfativa</h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-          {families.map((f) => (
-            <Link
-              key={f.name}
-              href={`/catalogo?familia=${encodeURIComponent(f.name)}`}
-              className="flex flex-col gap-2 border border-loja-line p-7 hover:border-ouro"
-            >
-              <span className="font-serif text-2xl">{f.name}</span>
-              <span className="text-sm text-loja-muted">{f.notes}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <Suspense fallback={null}>
-        <FeaturedSection />
-      </Suspense>
-
-      <section className="flex flex-wrap items-center gap-12 border border-loja-line bg-loja-surface p-[clamp(28px,5vw,64px)]">
-        <div className="flex flex-[1_1_380px] flex-col gap-5">
-          <span className="text-xs uppercase tracking-[0.24em] text-ouro">Assistente de fragrâncias</span>
-          <h2 className="font-serif text-4xl">Não sabe por onde começar?</h2>
-          <p className="max-w-[460px] leading-relaxed text-loja-muted">
-            Responda a três perguntas e o assistente sugere perfumes do nosso catálogo, apenas entre os que estão disponíveis.
-          </p>
-          <Link href="/assistente" className={`${btnPrimary} self-start`}>Começar</Link>
-        </div>
-        <div className="flex flex-[1_1_300px] flex-wrap gap-3">
-          {assistantChips.map((c) => (
-            <span key={c} className="rounded-full border border-loja-line px-5 py-2.5 text-sm text-loja-muted">{c}</span>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-8 py-24">
-        {promises.map((p) => (
-          <div key={p.title} className="flex flex-col gap-2 border-t border-loja-line pt-6">
-            <span className="font-serif text-xl">{p.title}</span>
-            <span className="text-sm leading-relaxed text-loja-muted">{p.text}</span>
-          </div>
-        ))}
-      </section>
+      {/* Cortina de entrada por cima da loja; a loja renderiza já por baixo (e os pedidos
+          ao catálogo não esperam por ela). O único h1 da página está na cortina. */}
+      <EntryCurtain>
+        {/* Enquanto o catálogo carrega, o hero aparece já, sem o cartão do perfume */}
+        <Suspense fallback={<MoodHero picks={{}} />}>
+          <Hero />
+        </Suspense>
+        <Marquee />
+        <Moments />
+        <Suspense fallback={null}>
+          <Featured />
+        </Suspense>
+        <AssistantPromo />
+        <Families />
+      </EntryCurtain>
     </>
   );
 }

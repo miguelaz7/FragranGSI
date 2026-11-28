@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { getStoreCatalog } from "@/lib/catalog";
+import { PAGE } from "@/lib/design";
 import { AssistantForm } from "@/components/loja/AssistantForm";
 
-export const metadata: Metadata = { title: "Encontrar o meu perfume" };
+export const metadata: Metadata = { title: "Descobre o teu perfume" };
+
+// Família de cada perfume, só para pintar os frascos das sugestões.
+// Se o catálogo falhar, o quiz funciona na mesma (frascos violeta).
+async function loadFamilies() {
+  await connection();
+  const catalog = await getStoreCatalog().catch(() => []);
+  return Object.fromEntries(catalog.map((p) => [p.sapProduct, p.info?.family ?? ""]));
+}
 
 export default function AssistentePage() {
+  // A promessa não é esperada aqui: o quiz aparece logo e só os frascos aguardam
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col gap-12 py-14">
-      <div className="flex flex-col gap-4">
-        <span className="text-xs uppercase tracking-[0.24em] text-ouro">Assistente de fragrâncias</span>
-        <h1 className="font-serif text-[clamp(40px,5vw,64px)] leading-[1.05]">Vamos encontrar o seu perfume.</h1>
-        <p className="text-[17px] text-loja-muted">Três perguntas rápidas. As sugestões vêm só dos perfumes que temos em stock.</p>
-      </div>
-      <AssistantForm />
+    <div className={`${PAGE} pt-8`}>
+      <AssistantForm families={loadFamilies()} />
     </div>
   );
 }
