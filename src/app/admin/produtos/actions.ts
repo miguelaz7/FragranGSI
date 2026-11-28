@@ -6,6 +6,7 @@ import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { findPhotoFor, savePhoto } from "@/lib/photos";
 import { addStockViaRpa, changePriceViaRpa, createProductViaRpa } from "@/lib/rpa-products";
+import { netFromGross } from "@/lib/vat";
 import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 
 // Ações da aba Produtos. A ficha da loja fica na BD. O preço e as entradas de stock
@@ -89,7 +90,9 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
 
   if (mode === "novo") {
     // A ficha fica guardada mesmo que o SAP falhe: o erro fica no monitor com "Tentar novamente"
-    after(() => createProductViaRpa({ sapProduct, name, price, stock }).catch(() => {}));
+    // O backoffice escreve o preço com IVA; o PR00 do SAP guarda-o sem IVA (lib/vat.ts)
+    const netPrice = price === null ? null : netFromGross(price);
+    after(() => createProductViaRpa({ sapProduct, name, price: netPrice, stock }).catch(() => {}));
     redirect(`/admin/produtos/${encodeURIComponent(sapProduct)}?criado=1`);
   }
   refresh();
@@ -137,8 +140,9 @@ export async function changePrice(_prev: PriceFormState, fd: FormData): Promise<
   if (!(price > 0 && price <= 9999.99)) return { ok: false, message: "Indica um preço entre 0,01 € e 9 999,99 €." };
 
   const sapProduct = text(fd, "sapProduct");
-  const value = Number(price.toFixed(2));
-  // O robô cria o primeiro PR00 ou altera o que existe no Manage Prices, em segundo plano
-  after(() => changePriceViaRpa({ sapProduct, price: value }).catch(() => {}));
+  // O preço é escrito com IVA; o PR00 guarda-o sem IVA (lib/vat.ts). O robô cria o primeiro
+  // PR00 ou altera o que existe no Manage Prices, em segundo plano
+  const net = netFromGross(Number(price.toFixed(2)));
+  after(() => changePriceViaRpa({ sapProduct, price: net }).catch(() => {}));
   return { ok: true, message: "O robô está a gravar o preço no SAP (cerca de 1 min). Acompanha no monitor de integração." };
 }

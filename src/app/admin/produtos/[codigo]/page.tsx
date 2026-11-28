@@ -65,7 +65,8 @@ async function Product({ params, searchParams }: Pick<PageProps<"/admin/produtos
           <>
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-4 text-sm">
             <div><dt className="text-muted">Nome</dt><dd className="font-display text-xl font-extrabold">{sap.name}</dd></div>
-            <div><dt className="text-muted">Preço (PR00)</dt><dd className="font-display text-xl font-extrabold">{sap.price != null ? formatEur(sap.price) : "Sem preço"}</dd></div>
+            <div><dt className="text-muted">Preço de venda (com IVA)</dt><dd className="font-display text-xl font-extrabold">{sap.price != null ? formatEur(sap.price) : "Sem preço"}</dd></div>
+            <div><dt className="text-muted">PR00 no SAP (sem IVA)</dt><dd className="font-display text-xl font-extrabold">{sap.netPrice != null ? formatEur(sap.netPrice) : "—"}</dd></div>
             <div><dt className="text-muted">Stock (SAP)</dt><dd className="font-display text-xl font-extrabold">{sap.stock} un.</dd></div>
           </dl>
           <PriceForm sapProduct={sapProduct} price={sap.price} />

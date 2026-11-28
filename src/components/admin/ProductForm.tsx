@@ -56,7 +56,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
           <label className={label}>
             Preço de venda (com IVA, €)
             <input {...field("price")} inputMode="decimal" placeholder="ex.: 65,00" className={input} autoComplete="off" />
-            <span className="text-xs font-normal text-muted">Cria o preço PR00 no SAP. Sem preço, o perfume não aparece na loja.</span>
+            <span className="text-xs font-normal text-muted">O SAP guarda-o sem IVA (PR00 = preço ÷ 1,19). Sem preço, o perfume não aparece na loja.</span>
             {error("price")}
           </label>
           <label className={label}>

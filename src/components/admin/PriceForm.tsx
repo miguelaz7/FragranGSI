@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { changePrice, type PriceFormState } from "@/app/admin/produtos/actions";
 
-// Grava o preço (PR00) no SAP, de onde a loja lê. Sem preço, cria o primeiro PR00.
-// Também resolve um conflito, quando o preço mudou nos dois sistemas.
+// Preço de venda com IVA: o robô grava no SAP o PR00 sem IVA (lib/vat.ts), de onde a
+// loja lê. Sem preço, cria o primeiro PR00.
 export function PriceForm({ sapProduct, price }: { sapProduct: string; price: number | null }) {
   const [state, action, pending] = useActionState<PriceFormState, FormData>(changePrice, null);
 

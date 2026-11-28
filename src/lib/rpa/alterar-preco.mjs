@@ -32,7 +32,8 @@ export async function alterarPreco({ codigo, registo, atual, preco, ensaio = fal
 
     // Confirma que a única linha é o PR00 deste material, antes de editar
     const linha = (await page.getByRole("row").nth(1).innerText()).replace(/\s+/g, " ");
-    if (!linha.includes(`(${codigo})`) || !linha.includes("(PR00)") || !linha.includes(registo)) {
+    // O material aparece como "Nome (PERF…)" ou só "PERF…" se não tiver descrição em inglês
+    if (!new RegExp(`(^|[\\s(])${codigo}([\\s)]|$)`).test(linha) || !linha.includes("(PR00)") || !linha.includes(registo)) {
       throw new Error("O registo filtrado não é o PR00 deste material: " + linha.slice(0, 200));
     }
     if ((await page.getByRole("row").nth(2).innerText()).trim()) throw new Error("O filtro devolveu mais do que um registo");

@@ -10,10 +10,10 @@ import Bottle from "@/components/Bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon } from "@/components/ui/icons";
+import { VAT_RATE, vatIncluded } from "@/lib/vat";
 
 export const metadata: Metadata = { title: "Finalizar compra" };
 
-const VAT = 0.23; // IVA Normal (os preços PR00 já o incluem)
 
 const input = "h-13 rounded-2xl border-2 border-linha bg-white px-4 text-base font-normal";
 const label = "flex flex-col gap-2 text-sm font-bold";
@@ -138,7 +138,7 @@ async function Checkout() {
         <div className="flex flex-col gap-2.5 border-t border-ink-line pt-4 text-[15px]">
           <div className="flex justify-between"><span className="text-muted-claro">Subtotal</span><span>{formatEur(cart.total)}</span></div>
           <div className="flex justify-between"><span className="text-muted-claro">Portes</span><span>[PORTES]</span></div>
-          <div className="flex justify-between"><span className="text-muted-claro">IVA (23%) incluído</span><span>{formatEur((cart.total * VAT) / (1 + VAT))}</span></div>
+          <div className="flex justify-between"><span className="text-muted-claro">IVA ({VAT_RATE * 100}%) incluído</span><span>{formatEur(vatIncluded(cart.total))}</span></div>
         </div>
         <div className="flex items-baseline justify-between border-t border-ink-line pt-4">
           <span className="text-[17px] font-extrabold">Total</span>

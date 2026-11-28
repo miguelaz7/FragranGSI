@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { parseODataDate, sapConfig, sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
+import { grossFromNet } from "@/lib/vat";
 import type { ProductInfo } from "@/generated/prisma/client";
 
 // O SAP é a única fonte dos produtos, dos preços (PR00) e do stock (desde 28/11 a app
@@ -17,7 +18,7 @@ export type StockStatus = "ok" | "low" | "out";
 export type CatalogProduct = {
   sapProduct: string;
   name: string;
-  price: number | null; // com IVA; null se não houver preço válido
+  price: number | null; // preço de venda COM IVA (PR00 do SAP × 1,19); null se não houver preço válido
   currency: string;
   stock: number; // stock de utilização livre no SAP (ainda sem descontar as vendas)
   stockStatus: StockStatus;
@@ -25,8 +26,8 @@ export type CatalogProduct = {
   info: Omit<ProductInfo, "sapProduct"> | null;
 };
 
-/** Produto do backoffice. `sapStock` = `stock` (os dois vêm do SAP). */
-export type AdminProduct = CatalogProduct & { sapStock: number };
+/** Produto do backoffice. `sapStock` = `stock` (os dois vêm do SAP); `netPrice` = PR00 sem IVA. */
+export type AdminProduct = CatalogProduct & { sapStock: number; netPrice: number | null };
 
 const LOW_STOCK = 5; // a partir daqui mostra "Últimas unidades"
 
@@ -130,7 +131,9 @@ export async function getCatalog(): Promise<AdminProduct[]> {
       return {
         sapProduct: p.Product,
         name: p.ProductDescription || p.Product,
-        price: price?.value ?? null,
+        // O PR00 é o preço sem IVA; a loja mostra-o com o IVA que o SAP vai faturar (lib/vat.ts)
+        price: price ? grossFromNet(price.value) : null,
+        netPrice: price?.value ?? null,
         currency: price?.currency ?? "EUR",
         stock: qty,
         sapStock: qty,

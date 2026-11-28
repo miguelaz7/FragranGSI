@@ -13,10 +13,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
 import { removeFromCart, updateQuantity } from "./actions";
+import { VAT_RATE, vatIncluded } from "@/lib/vat";
 
 export const metadata: Metadata = { title: "Carrinho" };
 
-const VAT = 0.23; // IVA Normal (os preços PR00 já o incluem)
 
 export default function CarrinhoPage() {
   return (
@@ -184,7 +184,7 @@ async function Cart() {
               <span aria-live="polite" className="font-display text-[42px] font-extrabold tracking-[-0.03em]">{formatEur(cart.total)}</span>
             </div>
             <span className="text-[13px] leading-normal text-muted">
-              IVA incluído ({formatEur((cart.total * VAT) / (1 + VAT))}). A fatura-recibo é emitida automaticamente depois do pagamento.
+              IVA ({VAT_RATE * 100}%) incluído: {formatEur(vatIncluded(cart.total))}. A fatura é emitida pelo SAP depois do pagamento.
             </span>
             {cart.canCheckout ? (
               <ButtonLink href="/checkout" size="lg" className="h-15 text-[17px]">Finalizar compra<ArrowIcon /></ButtonLink>
