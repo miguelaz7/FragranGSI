@@ -11,7 +11,6 @@ export const customerSelect = {
   city: true,
   role: true,
   sapBusinessPartner: true,
-  sapDraftUuid: true,
   isDemo: true,
   createdAt: true,
   passwordHash: true, // só para saber se tem acesso à loja (não sai na resposta)

@@ -31,7 +31,7 @@ async function Customer({ params }: Pick<PageProps<"/admin/clientes/[id]">, "par
         <Link href="/admin/clientes" className="inline-flex min-h-11 items-center self-start text-sm font-bold text-link hover:underline">← Clientes</Link>
         <h1 className="font-display text-[40px] leading-tight font-extrabold tracking-[-0.04em]">{customer.name}</h1>
         <span className="text-sm text-muted">
-          SAP {customer.sapBusinessPartner ?? (customer.sapDraftUuid ? "em rascunho" : "—")}
+          SAP {customer.sapBusinessPartner ?? "por criar"}
         </span>
       </div>
       <section className={card}>

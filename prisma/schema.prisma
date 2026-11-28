@@ -23,13 +23,8 @@ model User {
   city         String?
   role         String   @default("customer") // "customer" | "admin"
 
-  // Parceiro no SAP. moloniCustomerId é de quando havia Moloni (já não se usa; a coluna
-  // fica até o grupo decidir apagá-la, porque a BD é partilhada)
+  // Nº do parceiro de negócios no SAP (criado pelo robô no Fiori; null enquanto não existe)
   sapBusinessPartner String? @unique
-  moloniCustomerId   Int?    @unique
-  // Rascunho do cliente no SAP. A ativação dá erro neste sistema (ver CLAUDE.md),
-  // por isso o cliente fica em rascunho e sem nº de parceiro (sapBusinessPartner)
-  sapDraftUuid       String? @unique
 
   cart      Cart?
   orders    Order[]
@@ -67,15 +62,6 @@ model ProductInfo {
   visible     Boolean @default(true) // false = escondido da loja ("remover"); no SAP não se apaga
 }
 
-// JÁ NÃO SE USA (a app deixou o Moloni a 28/11). A tabela fica até o grupo decidir
-// apagá-la, porque a BD é partilhada. Antes: ligação do material SAP ao artigo do Moloni.
-model MoloniProduct {
-  sapProduct      String @id
-  moloniProductId Int    @unique
-  // Último preço igual nos dois sistemas (com IVA): mostra de que lado veio uma alteração
-  priceSynced     Float?
-}
-
 // Carrinho: existe antes do login (visitante identificado por um cookie com
 // o id do carrinho). No checkout, depois de iniciar sessão, fica ligado ao utilizador.
 model Cart {
@@ -103,12 +89,10 @@ model Order {
   user   User   @relation(fields: [userId], references: [id])
   // Estado logístico, alterado no backoffice
   status        String @default("Pendente") // "Pendente" | "Enviada" | "Entregue"
-  // Estado da fatura (colunas moloni* são de quando a fatura ia para o Moloni)
-  invoiceStatus String @default("pendente") // "pendente" | "emitida" | "erro"
+  // Estado da fatura (o fluxo de vendas ainda está por decidir: só há dados de demonstração)
+  invoiceStatus String  @default("pendente") // "pendente" | "emitida" | "erro"
+  invoiceNo     String? // nº do documento, ex.: "FR 2026/215"
   total         Float
-
-  moloniDocumentId Int?
-  moloniDocumentNo String? // ex.: "FR 2026/215"
 
   items     OrderItem[]
   isDemo    Boolean     @default(false) // encomenda fictícia (dados de demonstração)

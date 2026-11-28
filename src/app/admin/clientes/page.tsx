@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DeleteCustomerButton } from "@/components/admin/DeleteCustomerButton";
-import { syncSapDrafts } from "@/lib/customers";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Clientes" };
@@ -59,8 +58,6 @@ async function Result({ searchParams }: { searchParams: Search }) {
 
 async function CustomerTable() {
   await connection();
-  // Se o SAP falhar, mostra o último estado conhecido; o erro fica no monitor de integração
-  await syncSapDrafts().catch(() => {});
   const customers = await db.user.findMany({ where: { isDemo: false, role: "customer" }, orderBy: { createdAt: "desc" } });
 
   if (customers.length === 0) return <p className="text-sm text-muted">Ainda não há clientes.</p>;
@@ -85,8 +82,6 @@ async function CustomerTable() {
               <td className="px-4 py-3">
                 {c.sapBusinessPartner ? (
                   <span className={ok}>{c.sapBusinessPartner}</span>
-                ) : c.sapDraftUuid ? (
-                  <span className={waiting}>Rascunho</span>
                 ) : (
                   <span className={failed}>Por criar (ver monitor)</span>
                 )}

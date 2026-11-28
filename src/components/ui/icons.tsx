@@ -34,12 +34,6 @@ export const PlusIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const MinusIcon = (p: IconProps) => (
-  <Svg {...p} strokeWidth={2.4}>
-    <path d="M5 12h14" />
-  </Svg>
-);
-
 export const SearchIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="11" cy="11" r="7" />

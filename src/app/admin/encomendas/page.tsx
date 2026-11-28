@@ -53,7 +53,7 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
       }
     : {};
 
-  const userSelect = { name: true, nif: true, sapBusinessPartner: true, sapDraftUuid: true } as const;
+  const userSelect = { name: true, nif: true, sapBusinessPartner: true } as const;
   const [orders, counts] = await Promise.all([
     db.order.findMany({
       where: { ...search, ...(estado ? { status: estado } : {}) },
@@ -139,7 +139,7 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
                     <span className="font-mono text-[13px]">{o.user.sapBusinessPartner ?? "—"}</span>
                     <span className="font-bold">{formatEur(o.total)}</span>
                     <span><StatusPill status={o.status} /></span>
-                    <span><InvoicePill status={o.invoiceStatus} number={o.moloniDocumentNo} /></span>
+                    <span><InvoicePill status={o.invoiceStatus} number={o.invoiceNo} /></span>
                   </Link>
                 );
               })}
@@ -154,7 +154,7 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
 }
 
 type OrderWithUser = Prisma.OrderGetPayload<{
-  include: { items: true; user: { select: { name: true; nif: true; sapBusinessPartner: true; sapDraftUuid: true } } };
+  include: { items: true; user: { select: { name: true; nif: true; sapBusinessPartner: true } } };
 }>;
 
 function OrderDetail({ order }: { order: OrderWithUser }) {
@@ -166,11 +166,9 @@ function OrderDetail({ order }: { order: OrderWithUser }) {
   const steps = [
     u.sapBusinessPartner
       ? { tone: ok, icon: "✓", text: `Cliente ${u.sapBusinessPartner} no SAP` }
-      : u.sapDraftUuid
-        ? { tone: bad, icon: "!", text: "Cliente em rascunho no SAP (falta a ativação)" }
-        : { tone: bad, icon: "!", text: "Cliente sem parceiro no SAP" },
+      : { tone: bad, icon: "!", text: "Cliente sem parceiro no SAP (ver monitor)" },
     order.invoiceStatus === "emitida"
-      ? { tone: ok, icon: "✓", text: `Fatura ${order.moloniDocumentNo ?? ""} emitida` }
+      ? { tone: ok, icon: "✓", text: `Fatura ${order.invoiceNo ?? ""} emitida` }
       : order.invoiceStatus === "erro"
         ? { tone: bad, icon: "!", text: "A fatura falhou" }
         : { tone: wait, icon: "…", text: "Fatura por emitir (fluxo de vendas por decidir)" },

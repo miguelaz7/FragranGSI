@@ -95,7 +95,7 @@ async function Confirmation({ params }: { params: Params }) {
           </div>
           <div className="flex flex-col gap-1.5 rounded-card bg-nevoa p-6">
             <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Fatura-recibo</span>
-            <span className="font-display text-[28px] font-extrabold">{order.moloniDocumentNo ?? "Por emitir"}</span>
+            <span className="font-display text-[28px] font-extrabold">{order.invoiceNo ?? "Por emitir"}</span>
           </div>
           <div className="flex flex-col gap-1.5 rounded-card bg-lima p-6">
             <span className="text-xs font-extrabold tracking-widest uppercase">Total</span>
@@ -163,7 +163,7 @@ async function Confirmation({ params }: { params: Params }) {
             {/* TODO: o método de pagamento não fica guardado na encomenda */}
             <div className="flex flex-col gap-1">
               <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Fatura</span>
-              <span className="text-base">{invoiced ? `Emitida · ${order.moloniDocumentNo ?? ""}` : "Por emitir"}</span>
+              <span className="text-base">{invoiced ? `Emitida · ${order.invoiceNo ?? ""}` : "Por emitir"}</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-xs font-extrabold tracking-widest text-muted uppercase">Envio</span>

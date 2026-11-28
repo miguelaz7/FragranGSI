@@ -31,23 +31,8 @@ export function familyStyle(family: string | null | undefined) {
   return key ? FAMILY_STYLES[key] : { label: family ?? "", strong: "#5B2EFF", tint: "#F4F1FA", tintClass: "bg-nevoa", notes: "" };
 }
 
-// --- Frasco ---
+// --- Frasco ilustrado (components/ui/Bottle.tsx) ---
 export type BottleShape = "square" | "slim" | "round" | "tall" | "wide";
-const SHAPES: BottleShape[] = ["square", "slim", "round", "tall", "wide"];
-const CAPS = ["#16121D", "#E9C46A", "#16121D", "#CFC8D9"];
-
-// Pequeno hash do código SAP: o mesmo perfume tem sempre o mesmo frasco
-function hash(s: string) {
-  let h = 0;
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h;
-}
-
-/** Cor do líquido (família), forma e tampa do frasco de um perfume. */
-export function bottleFor(sapProduct: string, family: string | null | undefined) {
-  const h = hash(sapProduct);
-  return { liquid: familyStyle(family).strong, shape: SHAPES[h % SHAPES.length], cap: CAPS[(h >> 3) % CAPS.length] };
-}
 
 /** "Bergamota, pimenta rosa" + … → "Bergamota · Âmbar · Cedro" (primeira nota de cada camada). */
 export function shortNotes(info: { topNotes: string; heartNotes: string; baseNotes: string } | null | undefined) {

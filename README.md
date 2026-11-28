@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# fragranGSI
 
-## Getting Started
+Loja online de perfumes integrada com o SAP S/4HANA (projeto de IAIE, Universidade do Minho, 2026/27).
 
-First, run the development server:
+- **Loja** (`/`): catálogo, ficha de produto, carrinho, conta de cliente e assistente de perfumes com IA (Gemini).
+- **Backoffice** (`/admin`): dashboard, produtos, clientes, encomendas, monitor de integração e analista IA.
+- **SAP**: os produtos, preços (PR00), stock e clientes vivem no SAP. A app **lê** por OData e **escreve** pela interface Fiori, com um robô (RPA com Playwright) que faz os mesmos cliques que faríamos à mão.
+
+## Arrancar
+
+Precisa de Node.js 24 e de um `.env` com as credenciais (ver `.env.example`; pedir ao grupo).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx playwright install chromium   # browser do robô (RPA)
+npx prisma generate
+npm run dev                        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A base de dados é partilhada pelo grupo (PostgreSQL no Supabase): não correr `prisma migrate reset` nem `prisma db seed`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testar o robô sem a app
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+node --env-file=.env scripts/rpa/criar-produto.mjs material PERF012-093 "Nome" --ensaio --visivel
+```
 
-## Learn More
+`--ensaio` faz tudo menos o último clique (não grava nada no SAP).
 
-To learn more about Next.js, take a look at the following resources:
+## Documentação
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O `CLAUDE.md` descreve a arquitetura, as decisões e o que foi testado no sistema SAP (S20).

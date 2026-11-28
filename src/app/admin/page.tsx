@@ -99,7 +99,7 @@ async function Dashboard() {
           <span aria-hidden className={`size-2.5 rounded-full ${sapDown ? "bg-erro" : lastSap ? "animate-live bg-em-stock" : "bg-muted"}`} />
           {systemsText}
         </span>
-        {/* Mesma ação do monitor de integração (clientes em rascunho + catálogo) */}
+        {/* Mesma ação do monitor de integração (nova leitura do catálogo) */}
         <form action={syncCatalogNow}>
           <button type="submit" className="btn-lift h-11 cursor-pointer rounded-full bg-ink px-4.5 text-sm font-bold text-white">Sincronizar agora</button>
         </form>
@@ -182,7 +182,7 @@ async function Dashboard() {
                   <span className="flex items-center gap-2.5"><Avatar name={o.user.name} />{o.user.name}</span>
                   <span className="font-bold">{formatEur(o.total)}</span>
                   <span><StatusPill status={o.status} /></span>
-                  <span><InvoicePill status={o.invoiceStatus} number={o.moloniDocumentNo} /></span>
+                  <span><InvoicePill status={o.invoiceStatus} number={o.invoiceNo} /></span>
                 </Link>
               ))}
             </div>

@@ -7,7 +7,7 @@ import { sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
 import { retryCustomerSapRpa, retryCustomerSapUpdateRpa } from "@/lib/customers";
 import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
-import { runFullSync, syncCatalog } from "@/lib/sync";
+import { getCatalog } from "@/lib/catalog";
 
 // Ações do monitor de integração. Os erros não são relançados: cada chamada
 // já fica registada no IntegrationLog por withLog() e aparece na tabela.
@@ -16,7 +16,7 @@ import { runFullSync, syncCatalog } from "@/lib/sync";
 // "Tentar novamente": cada operação repetível tem aqui a sua função,
 // identificada pelo retryAction guardado no registo do erro.
 const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
-  "sync-catalogo": async () => void (await syncCatalog(updateTag)),
+  "sync-catalogo": readCatalogAgain,
   // Clientes e produtos: pelo Fiori (RPA). Os erros antigos de quando se escrevia por
   // OData (cliente-sap, cliente-sap-dados, preco-sap, material-sap, stock-sap) já não
   // têm "Tentar novamente"
@@ -31,10 +31,19 @@ export async function canRetry(action: string | null) {
   return !!action && action in RETRY_HANDLERS;
 }
 
-/** Botão «Sincronizar com o SAP»: o mesmo que o n8n faz de X em X minutos (src/lib/sync.ts). */
+/**
+ * Volta a ler o catálogo do SAP já, sem esperar que a cache (1 min) expire: útil depois
+ * de mexer à mão no Fiori (Manage Prices, Manage Stock). Os erros ficam no monitor.
+ */
+async function readCatalogAgain() {
+  updateTag("catalogo");
+  await getCatalog();
+}
+
+/** Botão «Sincronizar com o SAP» (backoffice: produtos, dashboard e monitor). */
 export async function syncCatalogNow() {
   try {
-    await runFullSync(updateTag);
+    await readCatalogAgain();
   } catch {}
   refresh();
 }

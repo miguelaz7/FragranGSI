@@ -30,8 +30,8 @@ export async function criarCliente({ nome, morada, codigoPostal, cidade, ensaio 
   const { firstName, lastName } = splitName(nome);
 
   const { browser, page } = await openFiori("Customer-manage", { visivel });
-  // Screenshots sem o nome do cliente no ficheiro (dados pessoais)
-  const shot = screenshots(page, `cliente-${Date.now()}`);
+  // O ecrã mostra dados pessoais: sem screenshots, salvo com RPA_SCREENSHOTS=1
+  const shot = screenshots(page, `cliente-${Date.now()}`, { pessoal: true });
   let rascunhoAberto = false;
 
   try {
@@ -126,7 +126,7 @@ export async function alterarCliente({ businessPartner, nome, morada, codigoPost
     `Customer-manage&/C_BusinessPartnerCustomer(BusinessPartner='${businessPartner}',DraftUUID=guid'00000000-0000-0000-0000-000000000000',IsActiveEntity=true)`,
     { visivel },
   );
-  const shot = screenshots(page, `cliente-${businessPartner}`);
+  const shot = screenshots(page, `cliente-${businessPartner}`, { pessoal: true });
   let emEdicao = false;
 
   try {

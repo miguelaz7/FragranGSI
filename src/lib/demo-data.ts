@@ -41,10 +41,6 @@ function rng(seed: number) {
   };
 }
 
-export async function hasDemoData() {
-  return (await db.order.count({ where: { isDemo: true } })) > 0;
-}
-
 export async function clearDemoData() {
   // As linhas das encomendas apagam-se em cascata
   await db.$transaction([db.order.deleteMany({ where: { isDemo: true } }), db.user.deleteMany({ where: { isDemo: true } })]);
@@ -106,7 +102,7 @@ export async function generateDemoData(now = new Date()) {
           userId: (rand() < 0.35 ? pick(regulars) : pick(users)).id,
           status: ageDays > 5 ? "Entregue" : ageDays > 2 ? "Enviada" : "Pendente",
           invoiceStatus: failed ? "erro" : "emitida",
-          moloniDocumentNo: failed ? null : `FR DEMO/${docNo++}`,
+          invoiceNo: failed ? null : `FR DEMO/${docNo++}`,
           total: orderTotal,
           isDemo: true,
           createdAt,

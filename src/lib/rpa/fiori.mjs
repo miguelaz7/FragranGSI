@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 
 const { SAP_BASE_URL, SAP_USER, SAP_PASSWORD, SAP_CLIENT } = process.env;
 
-export function fioriUrl(hash) {
+function fioriUrl(hash) {
   if (!SAP_BASE_URL || !SAP_USER || !SAP_PASSWORD) {
     throw new Error("Falta SAP_BASE_URL, SAP_USER ou SAP_PASSWORD no .env");
   }
@@ -39,12 +39,19 @@ export async function openFiori(hash, { visivel = false } = {}) {
   return { browser, page };
 }
 
-/** Screenshots de cada passo em rpa-screens/ (fora do git), úteis para ver onde parou. */
-export function screenshots(page, prefixo) {
-  mkdirSync("rpa-screens", { recursive: true });
+/**
+ * Screenshots em rpa-screens/ (fora do git), para ver onde o robô parou. Por defeito só
+ * se guarda o do erro; com RPA_SCREENSHOTS=1 no ambiente guardam-se todos os passos
+ * (útil ao afinar um robô). `pessoal`: o ecrã mostra dados de clientes (nome, morada),
+ * por isso só se guarda com RPA_SCREENSHOTS=1, nem em erro.
+ */
+export function screenshots(page, prefixo, { pessoal = false } = {}) {
+  const todos = process.env.RPA_SCREENSHOTS === "1";
   let n = 0;
   return async (nome) => {
     n += 1;
+    if (!todos && (pessoal || nome !== "erro")) return;
+    mkdirSync("rpa-screens", { recursive: true });
     const path = `rpa-screens/${prefixo}-${String(n).padStart(2, "0")}-${nome}.png`;
     await page.screenshot({ path }).catch(() => {});
     console.log(`  [screenshot] ${path}`);

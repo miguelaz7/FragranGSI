@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { db } from "@/lib/db";
 import type { User } from "@/generated/prisma/client";
 import { withLog } from "@/lib/integration/log";
-import { checkCustomerDraft, findOwnPartner } from "@/lib/integration/sap-customers";
+import { findOwnPartner } from "@/lib/integration/sap-customers";
 import { alterarCliente, criarCliente } from "@/lib/rpa/cliente.mjs";
 import { enqueueRpa } from "@/lib/rpa-queue";
 
@@ -47,7 +47,7 @@ async function createSapCustomer(userId: string) {
       { system: "SAP", operation: "RPA Fiori: criar cliente (Manage Customer Master Data)", reference, retry: { action: "cliente-sap-rpa", payload: { userId } } },
       async () => (await criarCliente({ nome: user.name, morada: user.address ?? "", codigoPostal: user.postalCode ?? "", cidade: user.city ?? "" })).businessPartner,
     ));
-  await db.user.update({ where: { id: user.id }, data: { sapBusinessPartner: businessPartner, sapDraftUuid: null } });
+  await db.user.update({ where: { id: user.id }, data: { sapBusinessPartner: businessPartner } });
 }
 
 /** O robô muda no SAP o nome e a morada de um parceiro que já existe. */
@@ -77,37 +77,13 @@ export async function updateCustomer(userId: string, changes: Pick<User, "name" 
   return { sapChanged };
 }
 
-/** Atualiza um cliente antigo com o que aconteceu ao rascunho no SAP. Devolve-o atualizado. */
-async function syncDraft(user: User): Promise<User> {
-  if (!user.sapDraftUuid || user.sapBusinessPartner) return user;
-  const result = await checkCustomerDraft(user.sapDraftUuid, user.name, logReference(user), await linkedPartners());
-  if (result.state === "rascunho") return user;
-  return db.user.update({
-    where: { id: user.id },
-    data: { sapDraftUuid: null, sapBusinessPartner: result.state === "ativo" ? result.businessPartner : null },
-  });
-}
-
-/**
- * Clientes antigos (criados por API) que ficaram em rascunho no SAP: vê se foram ativados
- * no Fiori. Os clientes novos não ficam em rascunho (o robô ativa ou descarta).
- */
-export async function syncSapDrafts() {
-  const pending = await db.user.findMany({ where: { sapDraftUuid: { not: null }, sapBusinessPartner: null } });
-  for (const user of pending) await syncDraft(user);
-}
-
-/**
- * Apaga a conta na BD. O parceiro no SAP fica (um parceiro ativo não se apaga); um rascunho
- * antigo que ainda exista também fica, porque nesta versão a app não escreve no SAP por API
- * (descarta-se à mão no Fiori). Devolve o nº que ficou no SAP.
- */
+/** Apaga a conta na BD. O parceiro no SAP fica (um parceiro ativo não se apaga). Devolve o nº. */
 export async function deleteCustomer(userId: string): Promise<{ sapBusinessPartner: string | null }> {
   // As encomendas têm de continuar ligadas a quem comprou
   const orders = await db.order.count({ where: { userId } });
   if (orders > 0) throw new Error("Este cliente tem encomendas e não pode ser apagado.");
 
-  const user = await syncDraft(await db.user.findUniqueOrThrow({ where: { id: userId } }));
+  const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
   await db.user.delete({ where: { id: user.id } });
   return { sapBusinessPartner: user.sapBusinessPartner };
 }

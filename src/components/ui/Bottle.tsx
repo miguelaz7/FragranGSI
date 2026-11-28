@@ -1,7 +1,7 @@
 import type { BottleShape } from "@/lib/design";
 
 // Frasco ilustrado (SVG, viewBox 160×220): tampa, gargalo, corpo com o líquido,
-// reflexos e rótulo branco. A forma e as cores vêm de bottleFor() em lib/design.ts.
+// reflexos e rótulo branco. A forma e as cores vêm de quem o usa (decoração).
 
 // largura, altura, raio dos cantos, largura da tampa
 const SHAPES: Record<BottleShape, [number, number, number, number]> = {
