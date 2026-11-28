@@ -83,11 +83,12 @@ Fluxo completo com o `LEARN-093`: **encomenda 303 → entrega 80000269 (saída d
 8. Dados de demonstração (`src/lib/demo-data.ts`): botão "Gerar/Apagar dados de demonstração" no dashboard e no analista; ~110 encomendas fictícias em 30 dias + 40 clientes `cliente.demo.N@example.com`, marcados `isDemo` (User e Order). Usam o PERF001-093 e os perfumes planeados com preços inventados; tendências propositadas (Oud Imperial e Couro & Tabaco a subir, Brisa Salgada a descer). **Apagar antes de haver vendas reais.**
 6. Assistente IA (`/assistente` + API Route `/api/recomendar`, `src/lib/recommend.ts`): envia ao Gemini só os perfumes à venda (stock > 0, com preço, visíveis) e aceita apenas códigos dessa lista. Sem chave ou com o Gemini a falhar → plano B por regras (notas olfativas). Limite 10 pedidos/min por IP. Respostas da IA em cache 10 min (em memória; a chave inclui respostas + catálogo enviado) para poupar quota. Modelos lite disponíveis: `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-flash-lite-latest` (`gemini-2.5-flash-lite` retirado para contas novas). Gemini: `GEMINI_API_KEY` + `GEMINI_MODEL` no `.env`; usar **`gemini-3.5-flash-lite`** (~0,5 s; escolhido a 31/10). Testado a 31/10: `gemini-2.5-flash` já não está disponível para contas novas e `gemini-3.8-flash` / `gemini-flash-latest` demoram > 60 s.
 
-## Design (ver /mockups — ficheiros .dc.html são HTML com estilos inline; usar como referência visual, não copiar a estrutura)
-- Loja: fundo #12110F, superfície #1C1A17, linhas #2E2A25, texto #EFE9DF, secundário #A39A8C, dourado #C9A96E
-- Backoffice: fundo #F7F6F3, cartões #FFFFFF, linhas #E4E1DB, texto #1A1917, secundário #5F5B54; sucesso #1F7A4D, erro #B3261E
-- Tipografia: Bodoni Moda (títulos), Manrope (texto)
-- Ecrãs: Main, Catalogo, Produto, Assistente, Carrinho, Checkout, Confirmacao, Conta, AdminDashboard, AdminEncomendas, AdminIntegracao (+ AdminProdutos e AdminClientes, sem mockup)
+## Design — visual "pop" (desde 19/11)
+- Especificação: `docs/design/DESIGN.md` (cores, tipografia, forma, movimento). Mockups em `docs/design/mockups/*.dc.html` (HTML com estilos inline; usar como referência visual, não copiar a estrutura nem a sintaxe `{{…}}`/`<sc-for>` do editor). A cortina de entrada da página inicial: `docs/design/entrada/` (`ESPEC.md`).
+- O design antigo (escuro e dourado, Bodoni Moda + Manrope) ficou em `docs/design/antigo/` só como histórico: a app já não o segue.
+- Cores principais: texto e fundos escuros ink #16121D, névoa #F4F1FA, violeta #5B2EFF (ação principal), lima #D4FF3F (destaques, texto ink por cima); uma cor forte + fundo pastel por família olfativa (`src/lib/design.ts`).
+- Tipografia (next/font): Bricolage Grotesque 800 nos títulos, Instrument Serif itálico na palavra de destaque, DM Sans no texto.
+- Ecrãs com mockup: Main, Catalogo, Produto, Assistente, Carrinho, Checkout, Confirmacao, Conta, AdminDashboard, AdminEncomendas, AdminIntegracao (AdminProdutos e AdminClientes sem mockup).
 - Backoffice em /admin, a proteger com `User.role = "admin"`. **Decisão (31/10): a proteção do /admin é a última tarefa do projeto**; até lá está aberto (só em localhost).
 
 ## Regras

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI Backoffice — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4A22E0}a:hover{color:#2E12A8}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:2px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.fg-row{transition:background-color .15s ease}
+.fg-row:hover{background-color:#F7F4FF !important}
+.fg-nav:hover{background-color:#2A2336 !important;color:#FFFFFF !important}
+@keyframes fg-live{0%{box-shadow:0 0 0 0 rgba(31,157,85,.5)}100%{box-shadow:0 0 0 10px rgba(31,157,85,0)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F1FA; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+<nav aria-label="Backoffice" style="flex: 1 1 240px; max-width: 272px; box-sizing: border-box; background: #16121D; color: #FFFFFF; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px 24px">
+<a href="AdminDashboard.dc.html" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; text-decoration: none">fragran<span style="color: #D4FF3F">GSI</span></a>
+<span style="padding: 4px 10px; border-radius: 999px; background: #2A2336; color: #D5CEE3; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Admin</span>
+</div>
+<a href="AdminDashboard.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; background: #D4FF3F; color: #16121D; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Dashboard</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"></path><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"></path></svg>Produtos</a>
+<a href="AdminEncomendas.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>Encomendas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.8c1.8.8 3 2.6 3.5 5.2"></path></svg>Clientes</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Faturas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Devoluções</a>
+<a href="AdminIntegracao.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Integração<span style="margin-left: auto; min-width: 24px; height: 24px; border-radius: 12px; background: #FF4F9A; color: #16121D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span></a>
+<div style="margin-top: 24px; border-radius: 18px; background: #221C2C; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #D4FF3F"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Assistente IA ativo</span>
+<span style="font-size: 13px; line-height: 1.45; color: #D5CEE3">Resume o dia e explica erros de integração.</span>
+</div>
+<a href="Main.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 14px; text-decoration: none">↗ Ver a loja</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; color: #5E5670">Quinta-feira, 19 de novembro</span>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.04em">Bom dia, equipa.</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; font-size: 14px; font-weight: 700"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #1F9D55; animation: fg-live 1.8s ease-out infinite"></span>SAP e Moloni ligados</span>
+<button type="button" class="fg-btn" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #16121D; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Sincronizar agora</button>
+</div>
+</div>
+
+<section aria-labelledby="ai-sum" style="border-radius: 28px; background: #5B2EFF; color: #FFFFFF; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center; position: relative; overflow: hidden">
+<span aria-hidden="true" style="position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: #6A42FF"></span>
+<div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 12px; position: relative">
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 12px; font-weight: 800"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Resumo do dia · IA</span>
+<h2 id="ai-sum" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">{{summary.title}}</h2>
+<p aria-live="polite" style="margin: 0; max-width: 780px; font-size: 16px; line-height: 1.6; color: #EDE7FF">{{summary.text}}</p>
+<span style="font-size: 13px; color: #EDE7FF">{{summary.meta}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; position: relative">
+<a href="AdminIntegracao.dc.html" class="fg-btn" style="display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 15px; font-weight: 700; text-decoration: none">Resolver erros (2)</a>
+<button type="button" onClick="{{regen}}" class="fg-btn" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Gerar de novo</button>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<a href="{{k.href}}" class="fg-btn" style="border-radius: 24px; background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #16121D; box-shadow: inset 0 0 0 2px {{k.ring}}">
+<span style="font-size: 14px; font-weight: 700; color: #5E5670">{{k.label}}</span>
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: {{k.valueColor}}">{{k.value}}</span>
+<span style="align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: {{k.tint}}; color: #16121D; font-size: 12px; font-weight: 800">{{k.note}}</span>
+</a>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<section aria-labelledby="sales-title" style="flex: 2 1 460px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 id="sales-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Vendas dos últimos 7 dias</h2>
+<span aria-live="polite" style="font-size: 14px; font-weight: 700; color: #4A22E0">{{dayLabel}}</span>
+</div>
+<div role="group" aria-label="Vendas por dia, escolhe um dia para ver o detalhe" style="height: 230px; display: flex; align-items: flex-end; gap: 12px; border-bottom: 2px solid #EEE9F6">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" aria-label="{{d.aria}}" style="flex: 1 1 0; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; font-family: inherit">
+<span style="font-size: 12px; font-weight: 700; color: #5E5670">{{d.value}}</span>
+<span style="width: 100%; max-width: 48px; height: {{d.h}}; border-radius: 10px 10px 0 0; background: {{d.color}}; transition: background-color .2s ease"></span>
+</button>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 12px; margin-top: -8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<span style="flex: 1 1 0; text-align: center; font-size: 12px; font-weight: 600; color: #5E5670">{{d.label}}</span>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="stock-title" style="flex: 1 1 300px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 id="stock-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Stock baixo</h2>
+<span style="font-size: 13px; color: #5E5670">dados do SAP</span>
+</div>
+<sc-for list="{{low}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 700">{{s.name}}</span><span style="font-weight: 800; color: {{s.color}}">{{s.qty}}</span></div>
+<div aria-hidden="true" style="height: 8px; border-radius: 4px; background: #EEE9F6; overflow: hidden"><div style="width: {{s.pct}}; height: 100%; border-radius: 4px; background: {{s.color}}"></div></div>
+</div>
+</sc-for>
+</section>
+</div>
+
+<section aria-labelledby="orders-title" style="border-radius: 24px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 id="orders-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Últimas encomendas</h2>
+<a href="AdminEncomendas.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700">Ver todas</a>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 680px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 0.8fr 2fr 1fr 1fr 1.2fr; gap: 8px; padding: 8px 12px; color: #5E5670; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase"><span>N.º</span><span>Cliente</span><span>Total</span><span>Estado</span><span>Fatura</span></div>
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="5">
+<a href="AdminEncomendas.dc.html" class="fg-row" style="display: grid; grid-template-columns: 0.8fr 2fr 1fr 1fr 1.2fr; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #FFFFFF; color: #16121D; text-decoration: none; font-size: 14px">
+<span style="font-weight: 800">{{o.id}}</span>
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; background: {{o.avatar}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{o.ini}}</span>{{o.client}}</span>
+<span style="font-weight: 700">{{o.total}}</span>
+<span><span style="padding: 5px 10px; border-radius: 999px; background: {{o.stBg}}; color: {{o.stFg}}; font-size: 12px; font-weight: 800">{{o.status}}</span></span>
+<span><span style="padding: 5px 10px; border-radius: 999px; background: {{o.invBg}}; color: {{o.invFg}}; font-size: 12px; font-weight: 800">{{o.invoice}}</span></span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { day: 6, sum: 0 };
+  }
+  renderVals() {
+    const eur = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+    const vals = [620, 890, 540, 1120, 980, 1460, 1284];
+    const counts = [8, 11, 7, 13, 12, 17, 15];
+    const labels = ['13/11', '14/11', '15/11', '16/11', '17/11', '18/11', 'Hoje'];
+    const max = Math.max.apply(null, vals);
+    const days = vals.map((v, i) => {
+      const on = this.state.day === i;
+      return {
+        label: labels[i], value: eur(v), pressed: on ? 'true' : 'false',
+        aria: labels[i] + ': ' + eur(v) + ', ' + counts[i] + ' encomendas',
+        h: Math.round((v / max) * 180) + 'px',
+        color: on ? '#5B2EFF' : '#8F72FF',
+        pick: () => this.setState({ day: i })
+      };
+    });
+    const d = this.state.day;
+    const dayLabel = (d === 6 ? 'Hoje' : 'Dia ' + labels[d]) + ' · ' + eur(vals[d]) + ' · ' + counts[d] + ' encomendas';
+
+    const summaries = [
+      {
+        title: 'Dia forte em vendas, com 2 pontos a resolver.',
+        text: 'Até agora entraram 15 encomendas (1 284 €), mais 12% do que ontem. A encomenda #1047 está sem fatura porque o Moloni recusou o NIF do cliente. A Flor de Sal tem 3 unidades: ao ritmo atual, esgota em cerca de 4 dias.',
+        meta: 'Gerado às 09:00 a partir das encomendas, faturas e stock. Confirma antes de agir.'
+      },
+      {
+        title: 'Prioridades para hoje: faturas e reposição.',
+        text: '1) Corrigir o NIF da encomenda #1047 e voltar a emitir a fatura. 2) Repor Flor de Sal e Oud Dourado, que estão abaixo de 5 unidades. 3) Há 7 encomendas por enviar, 2 delas com mais de 24 horas.',
+        meta: 'Gerado agora a partir das encomendas, faturas e stock. Confirma antes de agir.'
+      }
+    ];
+
+    const kpis = [
+      { label: 'Vendas hoje', value: '1 284 €', note: '▲ 12% vs. ontem', tint: '#D9F5E3', ring: '#FFFFFF', valueColor: '#16121D', href: 'AdminEncomendas.dc.html' },
+      { label: 'Encomendas por enviar', value: '7', note: '2 há mais de 24 h', tint: '#FFF3B0', ring: '#FFFFFF', valueColor: '#16121D', href: 'AdminEncomendas.dc.html' },
+      { label: 'Faturas emitidas hoje', value: '15', note: 'Via Moloni', tint: '#E9DDFF', ring: '#FFFFFF', valueColor: '#16121D', href: 'AdminEncomendas.dc.html' },
+      { label: 'Erros de integração', value: '2', note: 'Rever agora', tint: '#FFD6E7', ring: '#FF4F9A', valueColor: '#9B1047', href: 'AdminIntegracao.dc.html' }
+    ];
+    const low = [
+      { name: 'Flor de Sal · 50 ml', qty: '3 un.', pct: '15%', color: '#B45309' },
+      { name: 'Oud Dourado · 50 ml', qty: '2 un.', pct: '10%', color: '#B45309' },
+      { name: 'Couro & Tabaco · 50 ml', qty: '4 un.', pct: '20%', color: '#B45309' },
+      { name: 'Íris Pó · 50 ml', qty: 'Esgotado', pct: '0%', color: '#9B1047' }
+    ];
+    const ST = {
+      Pendente: ['#FFF3B0', '#6B4E00'],
+      Enviada: ['#D3F0FF', '#0B4F6C'],
+      Entregue: ['#D9F5E3', '#145A32']
+    };
+    const O = (id, client, ini, avatar, total, status, invoice, failed) => ({
+      id: id, client: client, ini: ini, avatar: avatar, total: total, status: status, invoice: invoice,
+      stBg: ST[status][0], stFg: ST[status][1],
+      invBg: failed ? '#FFD6E7' : '#F4F1FA', invFg: failed ? '#9B1047' : '#16121D'
+    });
+    const orders = [
+      O('#1048', 'Ana Silva', 'AS', '#FFD6E7', '153,00 €', 'Pendente', 'FR 2026/215', false),
+      O('#1047', 'João Costa', 'JC', '#D3F0FF', '72,00 €', 'Pendente', 'Falhou', true),
+      O('#1046', 'Marta Rocha', 'MR', '#FFF3B0', '176,00 €', 'Enviada', 'FR 2026/214', false),
+      O('#1045', 'Rui Ferreira', 'RF', '#D9F5E3', '89,00 €', 'Entregue', 'FR 2026/213', false),
+      O('#1044', 'Inês Lopes', 'IL', '#E9DDFF', '64,00 €', 'Entregue', 'FR 2026/212', false)
+    ];
+    return {
+      days: days,
+      dayLabel: dayLabel,
+      summary: summaries[this.state.sum],
+      regen: () => this.setState({ sum: this.state.sum === 0 ? 1 : 0 }),
+      kpis: kpis,
+      low: low,
+      orders: orders
+    };
+  }
+}
+</script>
+</body>
+</html>

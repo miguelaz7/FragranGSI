@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI — Entrar ou criar conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#16121D}a:hover{color:#5B2EFF}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:3px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@keyframes fg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; overflow-x: hidden">
+<div style="flex: 1 1 520px; min-height: 620px; box-sizing: border-box; border-radius: 40px; background: #5B2EFF; color: #FFFFFF; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; position: relative; overflow: hidden">
+<a href="Main.dc.html" aria-label="fragranGSI, página inicial" style="position: relative; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; color: #FFFFFF">fragran<span style="color: #D4FF3F">GSI</span></a>
+<div aria-hidden="true" style="position: relative; height: 330px; display: flex; align-items: flex-end; justify-content: center">
+<div style="position: absolute; left: 50%; bottom: 0; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; background: #D4FF3F"></div>
+<span style="position: relative; display: block; margin-right: -26px; transform: rotate(-12deg)">
+<svg width="140" height="193" viewBox="0 0 160 220">
+<rect x="{{b1.capX}}" y="{{b1.capY}}" width="{{b1.capW}}" height="{{b1.capH}}" rx="7" fill="{{b1.cap}}"></rect>
+<rect x="{{b1.colX}}" y="{{b1.colY}}" width="{{b1.colW}}" height="12" rx="2" fill="#E7E2EE"></rect>
+<rect x="{{b1.x}}" y="{{b1.y}}" width="{{b1.w}}" height="{{b1.h}}" rx="{{b1.r}}" fill="{{b1.liquid}}"></rect>
+<rect x="{{b1.ax}}" y="{{b1.ay}}" width="{{b1.aw}}" height="{{b1.ah}}" rx="{{b1.ar}}" fill="#FFFFFF" opacity="0.3"></rect>
+<rect x="{{b1.lx}}" y="{{b1.ly}}" width="{{b1.lw}}" height="34" rx="6" fill="#FFFFFF"></rect>
+</svg>
+</span>
+<span style="position: relative; display: block; animation: fg-float 6s ease-in-out infinite">
+<svg width="200" height="275" viewBox="0 0 160 220">
+<rect x="{{b2.capX}}" y="{{b2.capY}}" width="{{b2.capW}}" height="{{b2.capH}}" rx="7" fill="{{b2.cap}}"></rect>
+<rect x="{{b2.colX}}" y="{{b2.colY}}" width="{{b2.colW}}" height="12" rx="2" fill="#E7E2EE"></rect>
+<rect x="{{b2.x}}" y="{{b2.y}}" width="{{b2.w}}" height="{{b2.h}}" rx="{{b2.r}}" fill="{{b2.liquid}}"></rect>
+<rect x="{{b2.ax}}" y="{{b2.ay}}" width="{{b2.aw}}" height="{{b2.ah}}" rx="{{b2.ar}}" fill="#FFFFFF" opacity="0.3"></rect>
+<rect x="{{b2.hx}}" y="{{b2.hy}}" width="9" height="{{b2.hh}}" rx="4.5" fill="#FFFFFF" opacity="0.5"></rect>
+<rect x="{{b2.lx}}" y="{{b2.ly}}" width="{{b2.lw}}" height="34" rx="6" fill="#FFFFFF"></rect>
+<rect x="{{b2.tx}}" y="{{b2.t1}}" width="{{b2.tw}}" height="5" rx="2.5" fill="#16121D"></rect>
+<rect x="{{b2.tx}}" y="{{b2.t2}}" width="{{b2.tw2}}" height="4" rx="2" fill="#16121D" opacity="0.4"></rect>
+</svg>
+</span>
+<span style="position: relative; display: block; margin-left: -26px; transform: rotate(10deg)">
+<svg width="126" height="173" viewBox="0 0 160 220">
+<rect x="{{b3.capX}}" y="{{b3.capY}}" width="{{b3.capW}}" height="{{b3.capH}}" rx="7" fill="{{b3.cap}}"></rect>
+<rect x="{{b3.colX}}" y="{{b3.colY}}" width="{{b3.colW}}" height="12" rx="2" fill="#E7E2EE"></rect>
+<rect x="{{b3.x}}" y="{{b3.y}}" width="{{b3.w}}" height="{{b3.h}}" rx="{{b3.r}}" fill="{{b3.liquid}}"></rect>
+<rect x="{{b3.ax}}" y="{{b3.ay}}" width="{{b3.aw}}" height="{{b3.ah}}" rx="{{b3.ar}}" fill="#FFFFFF" opacity="0.3"></rect>
+<rect x="{{b3.lx}}" y="{{b3.ly}}" width="{{b3.lw}}" height="34" rx="6" fill="#FFFFFF"></rect>
+</svg>
+</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(36px, 4vw, 56px); font-weight: 800; line-height: 0.95; letter-spacing: -0.04em">Tudo o que compras, <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400">num só sítio.</span></h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 16px">
+<li style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #D4FF3F; color: #16121D; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Encomendas e faturas sempre à mão</li>
+<li style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #D4FF3F; color: #16121D; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Devoluções em poucos cliques</li>
+<li style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #D4FF3F; color: #16121D; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Checkout mais rápido com os teus dados</li>
+</ul>
+</div>
+</div>
+
+<main style="flex: 1 1 480px; display: flex; align-items: center; justify-content: center; padding: clamp(16px, 4vw, 56px); box-sizing: border-box">
+<div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+<div role="tablist" aria-label="Acesso à conta" style="display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: #F4F1FA">
+<button type="button" role="tab" aria-selected="{{loginSel}}" onClick="{{showLogin}}" style="flex: 1 1 0; height: 48px; border-radius: 999px; border: 0; background: {{loginBg}}; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: {{loginShadow}}">Entrar</button>
+<button type="button" role="tab" aria-selected="{{signupSel}}" onClick="{{showSignup}}" style="flex: 1 1 0; height: 48px; border-radius: 999px; border: 0; background: {{signupBg}}; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: {{signupShadow}}">Criar conta</button>
+</div>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+<form style="display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 48px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em">Olá de <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400">novo!</span></h1>
+<button type="button" class="fg-btn" style="height: 52px; border-radius: 999px; border: 2px solid #16121D; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Continuar com Google</button>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #5E5670"><span style="flex: 1 1 auto; height: 2px; background: #F0ECF6"></span>ou com email<span style="flex: 1 1 auto; height: 2px; background: #F0ECF6"></span></div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Email<input type="email" placeholder="o-teu@email.pt" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Palavra-passe<input type="password" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<a href="#" style="align-self: flex-end; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700">Esqueceste-te da palavra-passe?</a>
+<a href="Main.dc.html" class="fg-btn" style="display: flex; align-items: center; justify-content: center; height: 58px; border-radius: 999px; background: #5B2EFF; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Entrar</a>
+</form>
+</sc-if>
+
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{ true }}">
+<form style="display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 48px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em">Cria a tua <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400">conta</span></h1>
+<button type="button" class="fg-btn" style="height: 52px; border-radius: 999px; border: 2px solid #16121D; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Continuar com Google</button>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: #5E5670"><span style="flex: 1 1 auto; height: 2px; background: #F0ECF6"></span>ou com email<span style="flex: 1 1 auto; height: 2px; background: #F0ECF6"></span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Nome<input type="text" placeholder="Ana" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Apelido<input type="text" placeholder="Silva" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Email<input type="email" placeholder="o-teu@email.pt" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700">Palavra-passe<input type="password" placeholder="Mínimo 8 caracteres" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 700"><span>NIF <span style="font-weight: 500; color: #5E5670">(opcional, para as faturas)</span></span><input type="text" inputmode="numeric" placeholder="123456789" style="height: 52px; box-sizing: border-box; padding: 0 16px; border-radius: 16px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #3D3550"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; flex: 0 0 20px; accent-color: #5B2EFF"> Aceito os termos e a política de privacidade.</label>
+<a href="Main.dc.html" class="fg-btn" style="display: flex; align-items: center; justify-content: center; height: 58px; border-radius: 999px; background: #5B2EFF; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Criar conta</a>
+</form>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'signup' };
+  }
+  renderVals() {
+    const bottle = (liquid, shape, cap) => {
+      const S = { square: [104, 124, 18, 48], slim: [70, 150, 12, 36], round: [118, 118, 59, 40], tall: [86, 140, 34, 50], wide: [124, 104, 22, 64] };
+      const d = S[shape] || S.square;
+      const w = d[0], h = d[1], r = d[2], capW = d[3];
+      const round = shape === 'round';
+      const x = 80 - w / 2, y = 206 - h;
+      const colW = Math.round(capW * 0.62), colY = y - 10, capH = 30, capY = colY - capH + 2;
+      const lw = Math.round(w * 0.62), lx = 80 - lw / 2, ly = Math.round(y + h * (round ? 0.46 : 0.5) - 4);
+      return {
+        x: x, y: y, w: w, h: h, r: r, liquid: liquid, cap: cap || '#16121D',
+        capX: 80 - capW / 2, capY: capY, capW: capW, capH: capH,
+        colX: 80 - colW / 2, colY: colY, colW: colW,
+        ax: round ? x + w * 0.25 : x + 6, ay: y + (round ? 10 : 6), aw: round ? w * 0.5 : w - 12,
+        ah: round ? 22 : Math.round(h * 0.26), ar: round ? 11 : Math.max(r - 6, 4),
+        hx: x + (round ? 18 : 10), hy: y + (round ? 34 : 16), hh: h - (round ? 68 : 44),
+        lx: lx, ly: ly, lw: lw, tx: lx + 8, tw: lw - 16, tw2: Math.round((lw - 16) * 0.55), t1: ly + 11, t2: ly + 21
+      };
+    };
+    const login = this.state.tab === 'login';
+    const lift = '0 6px 16px -8px rgba(22, 18, 29, 0.35)';
+    return {
+      b1: bottle('#FF4F9A', 'round', '#E9C46A'),
+      b2: bottle('#FF7A1A', 'square', '#16121D'),
+      b3: bottle('#2BB3F0', 'tall', '#16121D'),
+      isLogin: login,
+      isSignup: !login,
+      loginSel: login ? 'true' : 'false',
+      signupSel: login ? 'false' : 'true',
+      loginBg: login ? '#FFFFFF' : 'transparent',
+      signupBg: login ? 'transparent' : '#FFFFFF',
+      loginShadow: login ? lift : 'none',
+      signupShadow: login ? 'none' : lift,
+      showLogin: () => this.setState({ tab: 'login' }),
+      showSignup: () => this.setState({ tab: 'signup' })
+    };
+  }
+}
+</script>
+</body>
+</html>

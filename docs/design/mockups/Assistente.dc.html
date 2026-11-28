@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI — Descobre o teu perfume</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#16121D}a:hover{color:#5B2EFF}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:3px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; overflow-x: hidden">
+<div style="background: #16121D; color: #FFFFFF; font-size: 13px; font-weight: 500; text-align: center; padding: 10px 16px">Stock atualizado ao minuto · Fatura no teu email logo após o pagamento · Devoluções na tua conta</div>
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 16px clamp(16px, 3vw, 40px)">
+<a href="Main.dc.html" aria-label="fragranGSI, página inicial" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; color: #16121D">fragran<span style="color: #5B2EFF">GSI</span></a>
+<nav aria-label="Principal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 15px; font-weight: 600">
+<a href="Catalogo.dc.html" style="padding: 12px 14px; border-radius: 999px; text-decoration: none">Perfumes</a>
+<a href="Catalogo.dc.html" style="padding: 12px 14px; border-radius: 999px; text-decoration: none">Mulher</a>
+<a href="Catalogo.dc.html" style="padding: 12px 14px; border-radius: 999px; text-decoration: none">Homem</a>
+<a href="Catalogo.dc.html" style="padding: 12px 14px; border-radius: 999px; text-decoration: none">Unissexo</a>
+<a href="Assistente.dc.html" aria-current="page" class="fg-btn" style="padding: 12px 16px; border-radius: 999px; background: #D4FF3F; color: #16121D; text-decoration: none; box-shadow: inset 0 0 0 2px #16121D">✦ Descobre o teu perfume</a>
+</nav>
+<div style="display: flex; align-items: center; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #F4F1FA; color: #5E5670">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Pesquisar</span>
+<input type="search" placeholder="Perfume ou nota…" style="width: 160px; border: 0; background: transparent; color: #16121D; font-family: inherit; font-size: 14px">
+</label>
+<a href="Conta.dc.html" aria-label="A minha conta" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F4F1FA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a>
+<a href="Carrinho.dc.html" aria-label="Carrinho, 2 artigos" class="fg-btn" style="height: 44px; padding: 0 8px 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 8px; background: #16121D; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>Carrinho<span style="min-width: 28px; height: 28px; border-radius: 14px; background: #D4FF3F; color: #16121D; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span></a>
+</div>
+</header>
+
+<main style="max-width: 1320px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 0; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<section aria-labelledby="quiz-title" style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<span style="align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 13px; font-weight: 800">✦ Assistente com IA</span>
+<h1 id="quiz-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(48px, 6vw, 84px); font-weight: 800; line-height: 0.92; letter-spacing: -0.05em">Vamos encontrar o <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400">teu perfume.</span></h1>
+<p style="margin: 0; max-width: 540px; font-size: 18px; line-height: 1.55; color: #5E5670">Três perguntas rápidas. As sugestões mudam enquanto respondes e vêm só de perfumes em stock.</p>
+<div style="display: flex; align-items: center; gap: 14px; padding: 6px 0">
+<div aria-hidden="true" style="flex: 1 1 auto; height: 10px; border-radius: 5px; background: #ECE7F4; overflow: hidden"><div style="width: {{progress}}; height: 100%; border-radius: 5px; background: #5B2EFF; transition: width .3s ease"></div></div>
+<span aria-live="polite" style="font-size: 14px; font-weight: 700; white-space: nowrap">{{answered}}</span>
+</div>
+
+<sc-for list="{{questions}}" as="q" hint-placeholder-count="3">
+<div role="group" aria-label="{{q.title}}" style="padding: 24px; border: 2px solid #F0ECF6; border-radius: 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: {{q.badgeBg}}; color: {{q.badgeFg}}; display: flex; align-items: center; justify-content: center; font-weight: 800">{{q.n}}</span>
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{q.title}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px">
+<sc-for list="{{q.options}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" class="fg-btn" style="position: relative; min-height: 104px; box-sizing: border-box; padding: 16px; border-radius: 20px; border: 2px solid {{o.border}}; background: {{o.bg}}; color: #16121D; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: {{o.sw}}; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 4px #E2DCEC"></span>
+<span style="font-size: 16px; font-weight: 800">{{o.label}}</span>
+<span style="font-size: 13px; color: #5E5670">{{o.hint}}</span>
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: #D4FF3F; color: #16121D; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+<div style="border-radius: 32px; background: #F4F1FA; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<label for="livre" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Ou explica por palavras tuas</label>
+<div style="display: flex; gap: 10px; align-items: flex-end">
+<textarea id="livre" rows="2" placeholder="Ex.: algo fresco para o verão, até 70 €, para oferecer ao meu pai" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 14px 16px; border-radius: 20px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical"></textarea>
+<button type="button" aria-label="Pedir sugestões" class="fg-btn" style="width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; border: 0; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</section>
+
+<aside aria-labelledby="sug-title" style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; border-radius: 40px; background: #16121D; color: #FFFFFF; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="sug-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -0.03em">As tuas sugestões</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{summary}}" as="s" hint-placeholder-count="2">
+<span style="padding: 6px 12px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 13px; font-weight: 700">{{s.t}}</span>
+</sc-for>
+<sc-if value="{{noSummary}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; color: #B8B0C8">Responde às perguntas para afinar as sugestões.</span>
+</sc-if>
+</div>
+</div>
+<sc-for list="{{recs}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; gap: 16px; padding: 14px; border-radius: 28px; background: #221C2C">
+<a href="Produto.dc.html" aria-label="Ver {{r.name}}" style="flex: 0 0 104px; height: 136px; border-radius: 20px; background: {{r.tint}}; display: flex; align-items: flex-end; justify-content: center; text-decoration: none">
+<svg aria-hidden="true" width="82" height="113" viewBox="0 0 160 220" style="margin-bottom: 6px">
+<ellipse cx="80" cy="212" rx="{{r.b.sh}}" ry="6" fill="#16121D" opacity="0.14"></ellipse>
+<rect x="{{r.b.capX}}" y="{{r.b.capY}}" width="{{r.b.capW}}" height="{{r.b.capH}}" rx="7" fill="{{r.b.cap}}"></rect>
+<rect x="{{r.b.colX}}" y="{{r.b.colY}}" width="{{r.b.colW}}" height="12" rx="2" fill="#E7E2EE"></rect>
+<rect x="{{r.b.x}}" y="{{r.b.y}}" width="{{r.b.w}}" height="{{r.b.h}}" rx="{{r.b.r}}" fill="{{r.b.liquid}}"></rect>
+<rect x="{{r.b.ax}}" y="{{r.b.ay}}" width="{{r.b.aw}}" height="{{r.b.ah}}" rx="{{r.b.ar}}" fill="#FFFFFF" opacity="0.3"></rect>
+<rect x="{{r.b.hx}}" y="{{r.b.hy}}" width="9" height="{{r.b.hh}}" rx="4.5" fill="#FFFFFF" opacity="0.5"></rect>
+<rect x="{{r.b.lx}}" y="{{r.b.ly}}" width="{{r.b.lw}}" height="34" rx="6" fill="#FFFFFF"></rect>
+</svg>
+</a>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #B8B0C8">N.º {{r.rank}}</span><span style="padding: 5px 10px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 12px; font-weight: 800">{{r.match}}</span></div>
+<a href="Produto.dc.html" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; text-decoration: none">{{r.name}}</a>
+<span style="font-size: 14px; line-height: 1.5; color: #D5CEE3">{{r.why}}</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px"><span style="font-size: 17px; font-weight: 800">{{r.price}}</span><a href="Carrinho.dc.html" aria-label="Adicionar {{r.name}} ao carrinho" class="fg-btn" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; color: #16121D; font-size: 14px; font-weight: 700; text-decoration: none">Adicionar</a></div>
+</div>
+</div>
+</sc-for>
+<span style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #B8B0C8"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: 0 0 16px; margin-top: 2px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Sugestões geradas com IA a partir das notas olfativas do catálogo. Só aparecem perfumes em stock.</span>
+<a href="Catalogo.dc.html" class="fg-btn" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none">Ver todos os perfumes</a>
+</aside>
+</main>
+
+<footer style="margin-top: 120px; background: #16121D; color: #FFFFFF; padding: 72px clamp(16px, 3vw, 40px) 40px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px">
+<div style="flex: 1 1 360px; max-width: 480px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em">Lançamentos e novidades, primeiro para ti.</span>
+<form style="display: flex; flex-wrap: wrap; gap: 8px">
+<label for="news-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">O teu email</label>
+<input id="news-email" type="email" placeholder="o-teu@email.pt" style="flex: 1 1 220px; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 999px; border: 1px solid #3A3347; background: #221C2C; color: #FFFFFF; font-family: inherit; font-size: 15px">
+<button type="button" class="fg-btn" style="height: 52px; padding: 0 24px; border-radius: 999px; border: 0; background: #D4FF3F; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Subscrever</button>
+</form>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 48px">
+<nav aria-label="Loja" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Loja</span>
+<a href="Catalogo.dc.html" style="color: #FFFFFF; text-decoration: none">Todos os perfumes</a>
+<a href="Assistente.dc.html" style="color: #FFFFFF; text-decoration: none">Descobre o teu perfume</a>
+<a href="Catalogo.dc.html" style="color: #FFFFFF; text-decoration: none">Novidades</a>
+</nav>
+<nav aria-label="Ajuda" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Ajuda</span>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Envios</a>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Devoluções</a>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Contactos</a>
+</nav>
+<nav aria-label="Conta" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Conta</span>
+<a href="Conta.dc.html" style="color: #FFFFFF; text-decoration: none">Entrar</a>
+<a href="Conta.dc.html" style="color: #FFFFFF; text-decoration: none">As minhas encomendas</a>
+</nav>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 32px; border-top: 1px solid #3A3347">
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(64px, 11vw, 168px); font-weight: 800; line-height: 0.82; letter-spacing: -0.06em">fragran<span style="color: #D4FF3F">GSI</span></span>
+<span style="font-size: 13px; color: #B8B0C8">Projeto académico IAIE · UMinho 2026/27</span>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ocasiao: 'Noite', notas: 'Amadeiradas', intensidade: null };
+  }
+  renderVals() {
+    const bottle = (liquid, shape, cap) => {
+      const S = { square: [104, 124, 18, 48], slim: [70, 150, 12, 36], round: [118, 118, 59, 40], tall: [86, 140, 34, 50], wide: [124, 104, 22, 64] };
+      const d = S[shape] || S.square;
+      const w = d[0], h = d[1], r = d[2], capW = d[3];
+      const round = shape === 'round';
+      const x = 80 - w / 2, y = 206 - h;
+      const colW = Math.round(capW * 0.62), colY = y - 10, capH = 30, capY = colY - capH + 2;
+      const lw = Math.round(w * 0.62), lx = 80 - lw / 2, ly = Math.round(y + h * (round ? 0.46 : 0.5) - 4);
+      return {
+        x: x, y: y, w: w, h: h, r: r, liquid: liquid, cap: cap || '#16121D',
+        capX: 80 - capW / 2, capY: capY, capW: capW, capH: capH,
+        colX: 80 - colW / 2, colY: colY, colW: colW,
+        ax: round ? x + w * 0.25 : x + 6, ay: y + (round ? 10 : 6), aw: round ? w * 0.5 : w - 12,
+        ah: round ? 22 : Math.round(h * 0.26), ar: round ? 11 : Math.max(r - 6, 4),
+        hx: x + (round ? 18 : 10), hy: y + (round ? 34 : 16), hh: h - (round ? 68 : 44),
+        lx: lx, ly: ly, lw: lw, tx: lx + 8, tw: lw - 16, tw2: Math.round((lw - 16) * 0.55), t1: ly + 11, t2: ly + 21,
+        sh: Math.round(w * 0.46)
+      };
+    };
+
+    const defs = [
+      { key: 'ocasiao', n: '1', title: 'Para que ocasião?', options: [
+        { label: 'Dia a dia', hint: 'Aulas, trabalho', sw: '#FFC300' },
+        { label: 'Noite', hint: 'Jantar, festa', sw: '#5B2EFF' },
+        { label: 'Encontro', hint: 'Para impressionar', sw: '#FF4F9A' },
+        { label: 'Evento', hint: 'Casamento, gala', sw: '#16121D' }
+      ] },
+      { key: 'notas', n: '2', title: 'Que notas te atraem?', options: [
+        { label: 'Frescas', hint: 'Citrinos, mar', sw: '#2BB3F0' },
+        { label: 'Florais', hint: 'Rosa, íris', sw: '#FF4F9A' },
+        { label: 'Doces', hint: 'Baunilha, âmbar', sw: '#FF7A1A' },
+        { label: 'Amadeiradas', hint: 'Cedro, vetiver', sw: '#2F6B4F' }
+      ] },
+      { key: 'intensidade', n: '3', title: 'Que intensidade?', options: [
+        { label: 'Suave', hint: 'Só para ti', sw: '#E9DDFF' },
+        { label: 'Moderada', hint: 'Nota-se ao perto', sw: '#B76BFF' },
+        { label: 'Intensa', hint: 'Deixa rasto', sw: '#5B2EFF' }
+      ] }
+    ];
+    const questions = defs.map((d) => {
+      const done = !!this.state[d.key];
+      return {
+        n: d.n, title: d.title,
+        badgeBg: done ? '#D4FF3F' : '#16121D', badgeFg: done ? '#16121D' : '#FFFFFF',
+        options: d.options.map((o) => {
+          const on = this.state[d.key] === o.label;
+          return {
+            label: o.label, hint: o.hint, sw: o.sw, on: on, pressed: on ? 'true' : 'false',
+            border: on ? '#5B2EFF' : '#E8E3F0', bg: on ? '#F1ECFF' : '#FFFFFF',
+            pick: () => this.setState({ [d.key]: on ? null : o.label })
+          };
+        })
+      };
+    });
+    const answered = defs.filter((d) => !!this.state[d.key]).length;
+
+    const P = {
+      ambar: { name: 'Âmbar Noturno', price: '89,00 €', tint: '#FFE0C7', b: bottle('#FF7A1A', 'square', '#16121D'), why: 'Âmbar e sândalo num fundo quente: amadeirado e com presença, sem ser pesado.' },
+      vetiver: { name: 'Vetiver Fumado', price: '77,00 €', tint: '#E3EBD3', b: bottle('#2F6B4F', 'square', '#16121D'), why: 'Vetiver e notas fumadas, para quem quer um amadeirado mais seco e menos doce.' },
+      cedro: { name: 'Cedro Azul', price: '72,00 €', tint: '#E3EBD3', b: bottle('#2BB3F0', 'tall', '#16121D'), why: 'Cedro com lavanda: amadeirado mas fresco, fácil de usar de dia e de noite.' },
+      neroli: { name: 'Néroli Solar', price: '58,00 €', tint: '#FFF3B0', b: bottle('#FFC300', 'slim', '#16121D'), why: 'Néroli e bergamota: luminoso e limpo, perfeito para dias quentes.' },
+      sal: { name: 'Sal de Verão', price: '54,00 €', tint: '#D3F0FF', b: bottle('#2BB3F0', 'tall', '#16121D'), why: 'Sal marinho e toranja, como uma tarde na praia.' },
+      figo: { name: 'Figo Verde', price: '68,00 €', tint: '#D9F5E3', b: bottle('#3E9B5F', 'wide', '#CFC8D9'), why: 'Figo e folhas verdes: fresco, natural e diferente do habitual.' },
+      rosa: { name: 'Rosa Elétrica', price: '69,00 €', tint: '#FFD6E7', b: bottle('#FF4F9A', 'round', '#E9C46A'), why: 'Rosa com framboesa e pimenta rosa: floral, mas cheio de energia.' },
+      flor: { name: 'Flor de Sal', price: '64,00 €', tint: '#FFD6E7', b: bottle('#2BB3F0', 'slim', '#CFC8D9'), why: 'Rosa e sal marinho: floral leve e luminoso. Restam poucas unidades.' },
+      baunilha: { name: 'Baunilha Negra', price: '79,00 €', tint: '#E9DDFF', b: bottle('#4A2511', 'wide', '#E9C46A'), why: 'Baunilha e fava tonka com um toque de cacau: doce e confortável.' }
+    };
+    const byNotes = {
+      Amadeiradas: ['ambar', 'vetiver', 'cedro'],
+      Frescas: ['neroli', 'sal', 'figo'],
+      Florais: ['rosa', 'flor', 'figo'],
+      Doces: ['baunilha', 'ambar', 'rosa']
+    };
+    const byIntensity = { Suave: [91, 86, 80], Moderada: [96, 90, 84], Intensa: [93, 89, 85] };
+    const keys = byNotes[this.state.notas] || ['ambar', 'neroli', 'rosa'];
+    const scores = byIntensity[this.state.intensidade] || [92, 87, 81];
+    const recs = keys.map((k, i) => Object.assign({}, P[k], { rank: String(i + 1), match: scores[i] + '% match' }));
+    const summary = [this.state.ocasiao, this.state.notas, this.state.intensidade].filter(Boolean).map((t) => ({ t: t }));
+
+    return {
+      questions: questions,
+      answered: answered + ' de 3 respondidas',
+      progress: Math.round((answered / 3) * 100) + '%',
+      recs: recs,
+      summary: summary,
+      noSummary: summary.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

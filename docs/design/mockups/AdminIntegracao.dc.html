@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI Backoffice — Monitor de integração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4A22E0}a:hover{color:#2E12A8}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:2px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.fg-row{transition:background-color .15s ease}
+.fg-row:hover{background-color:#F7F4FF !important}
+.fg-nav:hover{background-color:#2A2336 !important;color:#FFFFFF !important}
+@keyframes fg-live{0%{box-shadow:0 0 0 0 rgba(31,157,85,.5)}100%{box-shadow:0 0 0 10px rgba(31,157,85,0)}}
+@keyframes fg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F1FA; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+<nav aria-label="Backoffice" style="flex: 1 1 240px; max-width: 272px; box-sizing: border-box; background: #16121D; color: #FFFFFF; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px 24px">
+<a href="AdminDashboard.dc.html" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; text-decoration: none">fragran<span style="color: #D4FF3F">GSI</span></a>
+<span style="padding: 4px 10px; border-radius: 999px; background: #2A2336; color: #D5CEE3; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Admin</span>
+</div>
+<a href="AdminDashboard.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Dashboard</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"></path><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"></path></svg>Produtos</a>
+<a href="AdminEncomendas.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>Encomendas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.8c1.8.8 3 2.6 3.5 5.2"></path></svg>Clientes</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Faturas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Devoluções</a>
+<a href="AdminIntegracao.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; background: #D4FF3F; color: #16121D; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Integração<span style="margin-left: auto; min-width: 24px; height: 24px; border-radius: 12px; background: {{badgeBg}}; color: #16121D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{errCount}}</span></a>
+<div style="margin-top: 24px; border-radius: 18px; background: #221C2C; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #D4FF3F"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Assistente IA ativo</span>
+<span style="font-size: 13px; line-height: 1.45; color: #D5CEE3">Resume o dia e explica erros de integração.</span>
+</div>
+<a href="Main.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 14px; text-decoration: none">↗ Ver a loja</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; color: #5E5670">Cada chamada da loja ao SAP e ao Moloni fica registada aqui.</span>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.04em">Monitor de integração</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px">
+<div style="border-radius: 24px; background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">SAP S/4HANA</span><span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px; background: #D9F5E3; color: #145A32; font-size: 12px; font-weight: 800"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #1F9D55; animation: fg-live 1.8s ease-out infinite"></span>Ligado</span></div>
+<span style="font-size: 14px; color: #5E5670">OData v2 · 5 serviços</span>
+<span style="font-size: 14px; color: #5E5670">Catálogo e stock sincronizados há 2 min</span>
+<button type="button" class="fg-btn" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: #16121D; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Sincronizar agora</button>
+</div>
+<div style="border-radius: 24px; background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Moloni</span><span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px; background: #D9F5E3; color: #145A32; font-size: 12px; font-weight: 800"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #1F9D55; animation: fg-live 1.8s ease-out infinite"></span>Ligado</span></div>
+<span style="font-size: 14px; color: #5E5670">API REST · OAuth2</span>
+<span style="font-size: 14px; color: #5E5670">Token renovado sozinho · expira em 47 min</span>
+<button type="button" class="fg-btn" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: #16121D; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Testar ligação</button>
+</div>
+<div style="border-radius: 24px; background: #5B2EFF; color: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 20px; font-weight: 800">Assistente IA</span><span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 12px; font-weight: 800">Ativo</span></div>
+<span style="font-size: 14px; color: #EDE7FF">API Route /api/recomendar</span>
+<span style="font-size: 14px; color: #EDE7FF">38 pedidos hoje · explica erros deste monitor</span>
+</div>
+</div>
+
+<div role="group" aria-label="Filtrar registos" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" class="fg-btn" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Registo de chamadas" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 12px; overflow-x: auto">
+<div style="min-width: 720px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: grid; grid-template-columns: 0.8fr 0.8fr 2.4fr 1fr 1fr 0.7fr; gap: 8px; padding: 10px 12px; color: #5E5670; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase"><span>Hora</span><span>Sistema</span><span>Operação</span><span>Referência</span><span>Estado</span><span>Tempo</span></div>
+<sc-for list="{{logs}}" as="l" hint-placeholder-count="8">
+<button type="button" onClick="{{l.pick}}" aria-pressed="{{l.sel}}" class="fg-row" style="display: grid; grid-template-columns: 0.8fr 0.8fr 2.4fr 1fr 1fr 0.7fr; gap: 8px; align-items: center; padding: 10px 12px; border: 0; border-radius: 14px; background: {{l.rowBg}}; box-shadow: inset 0 0 0 2px {{l.ring}}; text-align: left; font-family: inherit; font-size: 14px; color: #16121D; cursor: pointer">
+<span style="font-family: ui-monospace, monospace; font-size: 13px">{{l.time}}</span>
+<span><span style="padding: 4px 10px; border-radius: 999px; background: {{l.sysBg}}; font-size: 12px; font-weight: 800">{{l.sys}}</span></span>
+<span style="font-family: ui-monospace, monospace; font-size: 13px">{{l.op}}</span>
+<span style="font-weight: 700">{{l.ref}}</span>
+<span><span style="padding: 5px 10px; border-radius: 999px; background: {{l.stBg}}; color: {{l.stFg}}; font-size: 12px; font-weight: 800">{{l.status}}</span></span>
+<span style="color: #5E5670">{{l.ms}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside aria-label="Detalhe do registo" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">{{cur.sys}} · {{cur.ref}}</h2>
+<span style="padding: 5px 10px; border-radius: 999px; background: {{cur.stBg}}; color: {{cur.stFg}}; font-size: 12px; font-weight: 800">{{cur.status}}</span>
+</div>
+<span style="font-family: ui-monospace, monospace; font-size: 13px; color: #5E5670">{{cur.op}} · {{cur.time}} · {{cur.ms}}</span>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5E5670">Resposta</span>
+<pre style="margin: 0; padding: 16px; border-radius: 16px; background: #16121D; color: #EDE7FF; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word">{{cur.body}}</pre>
+<span style="font-size: 14px; line-height: 1.5">{{cur.hint}}</span>
+<sc-if value="{{cur.canExplain}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{toggleExplain}}" aria-expanded="{{cur.explainOpen}}" class="fg-btn" style="height: 48px; border-radius: 999px; border: 2px solid #5B2EFF; background: #FFFFFF; color: #4A22E0; font-family: inherit; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>{{cur.explainLabel}}</button>
+</sc-if>
+<sc-if value="{{cur.showExplain}}" hint-placeholder-val="{{ false }}">
+<div role="note" style="border-radius: 18px; background: #F1ECFF; padding: 16px; display: flex; flex-direction: column; gap: 8px; animation: fg-in .25s ease-out both">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #3B1FA8"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Explicação da IA</span>
+<span style="font-size: 14px; line-height: 1.6">{{cur.ai}}</span>
+<span style="font-size: 12px; color: #5E5670">Gerada a partir da resposta do sistema. Confirma antes de agir.</span>
+</div>
+</sc-if>
+<sc-if value="{{cur.canRetry}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{retry}}" class="fg-btn" style="height: 50px; border-radius: 999px; border: 0; background: #16121D; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Tentar novamente</button>
+</sc-if>
+<sc-if value="{{cur.isOrder}}" hint-placeholder-val="{{ false }}">
+<a href="AdminEncomendas.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700">Abrir a encomenda {{cur.ref}}</a>
+</sc-if>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'Todos', sel: 'l3', fixed: {}, explain: {} };
+  }
+  renderVals() {
+    const S = {
+      OK: ['#D9F5E3', '#145A32'],
+      Erro: ['#FFD6E7', '#9B1047'],
+      Resolvido: ['#E9DDFF', '#3B1FA8']
+    };
+    const SYS = { SAP: '#D3F0FF', Moloni: '#FFF3B0' };
+    const base = [
+      { id: 'l1', time: '11:52:14', sys: 'Moloni', op: 'POST invoices/insert', ref: '#1048', st: 'OK', ms: '412 ms', body: '{ "valid": 1, "document_id": 9182344 }', hint: 'Fatura-recibo FR 2026/215 emitida.', order: true },
+      { id: 'l2', time: '11:52:13', sys: 'Moloni', op: 'POST customers/insert', ref: '#1048', st: 'OK', ms: '298 ms', body: '{ "valid": 1, "customer_id": 88213 }', hint: 'Cliente criado no Moloni e associado ao BP 1000412.', order: true },
+      { id: 'l3', time: '10:31:40', sys: 'Moloni', op: 'POST customers/insert', ref: '#1047', st: 'Erro', ms: '233 ms', body: '{\n  "valid": 0,\n  "errors": [\n    { "field": "vat", "message": "NIF inválido" }\n  ]\n}', hint: 'O cliente não foi criado no Moloni, por isso a fatura ainda não foi emitida.', order: true,
+        ai: 'O Moloni recusou o cliente porque o NIF indicado tem 8 dígitos, e um NIF português tem 9. Confirma o NIF com o cliente (ou remove-o para faturar sem contribuinte) e carrega em Tentar novamente: o cliente é criado e a fatura é emitida logo a seguir.' },
+      { id: 'l4', time: '10:31:39', sys: 'SAP', op: 'POST C_BusinessPartnerActivation', ref: '#1047', st: 'OK', ms: '1,2 s', body: '{ "BusinessPartner": "1000411", "IsActiveEntity": true }', hint: 'Business Partner ativado no SAP.', order: true },
+      { id: 'l5', time: '10:31:37', sys: 'SAP', op: 'POST C_BusinessPartner (rascunho)', ref: '#1047', st: 'OK', ms: '860 ms', body: '{ "IsActiveEntity": false, "HasDraftEntity": false }', hint: 'Rascunho do cliente criado; segue-se a preparação e a ativação.', order: true },
+      { id: 'l6', time: '10:15:02', sys: 'SAP', op: 'GET C_STOCKQUANTITYVALUEBYTYPE', ref: 'Sync stock', st: 'Erro', ms: '30,0 s', body: '{ "error": "timeout após 30 s" }', hint: 'O SAP não respondeu a tempo. A loja continuou a mostrar o último stock conhecido.',
+        ai: 'O SAP demorou mais de 30 s a responder à leitura de stock, provavelmente por carga no sistema de demonstração. A loja continuou a mostrar o último stock conhecido, por isso não houve vendas sem stock. Tenta novamente; se voltar a falhar, reduz o pedido com $top e $select.' },
+      { id: 'l7', time: '10:00:01', sys: 'SAP', op: 'GET UI_PRODUCTLIST?$top=50&$skip=0', ref: 'Sync catálogo', st: 'OK', ms: '1,8 s', body: '{ "d": { "results": [ … 50 produtos ] } }', hint: 'Catálogo sincronizado.' },
+      { id: 'l8', time: '09:58:47', sys: 'Moloni', op: 'POST grant (refresh_token)', ref: 'Token', st: 'OK', ms: '190 ms', body: '{ "expires_in": 3600 }', hint: 'Token de acesso renovado.' }
+    ];
+    const all = base.map((l) => Object.assign({}, l, { status: this.state.fixed[l.id] ? 'Resolvido' : l.st }));
+    const errCount = all.filter((l) => l.status === 'Erro').length;
+    const filters = ['Todos', 'Erros', 'SAP', 'Moloni'];
+    const f = this.state.filter;
+    const tabs = filters.map((name) => {
+      const on = f === name;
+      return {
+        label: name === 'Erros' ? 'Erros · ' + errCount : name,
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#16121D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16121D',
+        pick: () => this.setState({ filter: name })
+      };
+    });
+    const logs = all
+      .filter((l) => f === 'Todos' || (f === 'Erros' ? l.status === 'Erro' : l.sys === f))
+      .map((l) => {
+        const on = this.state.sel === l.id;
+        return Object.assign({}, l, {
+          sel: on ? 'true' : 'false',
+          rowBg: on ? '#F1ECFF' : '#FFFFFF',
+          ring: on ? '#5B2EFF' : '#FFFFFF',
+          sysBg: SYS[l.sys],
+          stBg: S[l.status][0], stFg: S[l.status][1],
+          pick: () => this.setState({ sel: l.id })
+        });
+      });
+    const c = all.find((l) => l.id === this.state.sel) || all[0];
+    const isErr = c.status === 'Erro';
+    const open = !!this.state.explain[c.id];
+    const resolved = c.status === 'Resolvido';
+    const cur = Object.assign({}, c, {
+      stBg: S[c.status][0], stFg: S[c.status][1],
+      canExplain: isErr && !!c.ai,
+      explainOpen: open ? 'true' : 'false',
+      explainLabel: open ? 'Esconder explicação' : 'Explicar com IA',
+      showExplain: isErr && open && !!c.ai,
+      ai: c.ai || '',
+      canRetry: isErr,
+      isOrder: !!c.order,
+      body: resolved ? '{ "valid": 1 }' : c.body,
+      hint: resolved ? 'Nova tentativa concluída com sucesso.' : c.hint
+    });
+    return {
+      tabs: tabs,
+      logs: logs,
+      cur: cur,
+      errCount: errCount,
+      badgeBg: errCount > 0 ? '#FF4F9A' : '#FFFFFF',
+      toggleExplain: () => this.setState({ explain: Object.assign({}, this.state.explain, { [c.id]: !this.state.explain[c.id] }) }),
+      retry: () => this.setState({ fixed: Object.assign({}, this.state.fixed, { [c.id]: true }) })
+    };
+  }
+}
+</script>
+</body>
+</html>

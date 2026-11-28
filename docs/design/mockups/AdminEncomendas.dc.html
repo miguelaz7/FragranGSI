@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI Backoffice — Encomendas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4A22E0}a:hover{color:#2E12A8}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:2px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.fg-row{transition:background-color .15s ease}
+.fg-row:hover{background-color:#F7F4FF !important}
+.fg-nav:hover{background-color:#2A2336 !important;color:#FFFFFF !important}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F1FA; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+<nav aria-label="Backoffice" style="flex: 1 1 240px; max-width: 272px; box-sizing: border-box; background: #16121D; color: #FFFFFF; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px 24px">
+<a href="AdminDashboard.dc.html" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; text-decoration: none">fragran<span style="color: #D4FF3F">GSI</span></a>
+<span style="padding: 4px 10px; border-radius: 999px; background: #2A2336; color: #D5CEE3; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Admin</span>
+</div>
+<a href="AdminDashboard.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Dashboard</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"></path><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"></path></svg>Produtos</a>
+<a href="AdminEncomendas.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; background: #D4FF3F; color: #16121D; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>Encomendas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.8c1.8.8 3 2.6 3.5 5.2"></path></svg>Clientes</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Faturas</a>
+<a href="#" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Devoluções</a>
+<a href="AdminIntegracao.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 15px; font-weight: 600; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Integração<span style="margin-left: auto; min-width: 24px; height: 24px; border-radius: 12px; background: #FF4F9A; color: #16121D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span></a>
+<div style="margin-top: 24px; border-radius: 18px; background: #221C2C; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #D4FF3F"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>Assistente IA ativo</span>
+<span style="font-size: 13px; line-height: 1.45; color: #D5CEE3">Resume o dia e explica erros de integração.</span>
+</div>
+<a href="Main.dc.html" class="fg-nav" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; color: #D5CEE3; font-size: 14px; text-decoration: none">↗ Ver a loja</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; color: #5E5670">Loja online · últimos 7 dias</span>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.04em">Encomendas</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; color: #5E5670">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Procurar encomenda</span>
+<input type="search" placeholder="N.º, cliente ou NIF" style="width: 200px; border: 0; background: transparent; color: #16121D; font-family: inherit; font-size: 14px">
+</label>
+<button type="button" class="fg-btn" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #16121D; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Exportar CSV</button>
+</div>
+</div>
+
+<div role="group" aria-label="Filtrar por estado" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" class="fg-btn" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Lista de encomendas" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 12px; overflow-x: auto">
+<div style="min-width: 760px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: grid; grid-template-columns: 0.7fr 0.9fr 1.8fr 1fr 0.9fr 1fr 1.2fr; gap: 8px; padding: 10px 12px; color: #5E5670; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase"><span>N.º</span><span>Data</span><span>Cliente</span><span>BP (SAP)</span><span>Total</span><span>Estado</span><span>Fatura (Moloni)</span></div>
+<sc-for list="{{rows}}" as="o" hint-placeholder-count="8">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.sel}}" class="fg-row" style="display: grid; grid-template-columns: 0.7fr 0.9fr 1.8fr 1fr 0.9fr 1fr 1.2fr; gap: 8px; align-items: center; padding: 10px 12px; border: 0; border-radius: 14px; background: {{o.rowBg}}; box-shadow: inset 0 0 0 2px {{o.ring}}; text-align: left; font-family: inherit; font-size: 14px; color: #16121D; cursor: pointer">
+<span style="font-weight: 800">{{o.id}}</span>
+<span style="color: #5E5670">{{o.date}}</span>
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: {{o.avatar}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{o.ini}}</span>{{o.client}}</span>
+<span style="font-family: ui-monospace, monospace; font-size: 13px">{{o.bp}}</span>
+<span style="font-weight: 700">{{o.total}}</span>
+<span><span style="padding: 5px 10px; border-radius: 999px; background: {{o.stBg}}; color: {{o.stFg}}; font-size: 12px; font-weight: 800">{{o.status}}</span></span>
+<span><span style="padding: 5px 10px; border-radius: 999px; background: {{o.invBg}}; color: {{o.invFg}}; font-size: 12px; font-weight: 800">{{o.invoice}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside aria-label="Detalhe da encomenda" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; border-radius: 24px; background: #FFFFFF; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Encomenda {{cur.id}}</h2>
+<span style="font-size: 13px; color: #5E5670">{{cur.date}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: #F4F1FA">
+<span aria-hidden="true" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: {{cur.avatar}}; display: flex; align-items: center; justify-content: center; font-weight: 800">{{cur.ini}}</span>
+<div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #5E5670"><span style="font-size: 16px; font-weight: 800; color: #16121D">{{cur.client}}</span><span>BP SAP {{cur.bp}} · Cliente Moloni {{cur.moloni}}</span></div>
+</div>
+<div style="display: flex; flex-direction: column; font-size: 14px">
+<sc-for list="{{cur.lines}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 2px solid #F4F1FA"><span>{{l.name}}</span><span style="font-weight: 700">{{l.price}}</span></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding: 12px 0 0; font-size: 16px; font-weight: 800"><span>Total</span><span>{{cur.total}}</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5E5670">Percurso da integração</span>
+<sc-for list="{{cur.steps}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px">
+<span aria-hidden="true" style="flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: {{s.bg}}; color: {{s.fg}}; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{s.icon}}</span>
+<span style="line-height: 1.45">{{s.text}}</span>
+</div>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 700; color: #5E5670">Estado da encomenda
+<select style="height: 46px; padding: 0 14px; border-radius: 14px; border: 2px solid #E2DCEC; background: #FFFFFF; color: #16121D; font-family: inherit; font-size: 14px; font-weight: 600">
+<option>Pendente</option>
+<option>Enviada</option>
+<option>Entregue</option>
+</select>
+</label>
+<sc-if value="{{cur.failed}}" hint-placeholder-val="{{ false }}">
+<a href="AdminIntegracao.dc.html" class="fg-btn" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; background: #FF4F9A; color: #16121D; font-size: 15px; font-weight: 800; text-decoration: none">Ver erro e tentar novamente</a>
+</sc-if>
+<sc-if value="{{cur.ok}}" hint-placeholder-val="{{ true }}">
+<a href="#" class="fg-btn" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; background: #16121D; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Abrir fatura (PDF)</a>
+</sc-if>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":950}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'Todas', sel: '#1047' };
+  }
+  renderVals() {
+    const ST = {
+      Pendente: ['#FFF3B0', '#6B4E00'],
+      Enviada: ['#D3F0FF', '#0B4F6C'],
+      Entregue: ['#D9F5E3', '#145A32']
+    };
+    const data = [
+      { id: '#1048', date: '19/11 11:52', client: 'Ana Silva', ini: 'AS', avatar: '#FFD6E7', bp: '1000412', moloni: '88213', total: '153,00 €', status: 'Pendente', invoice: 'FR 2026/215', failed: false, lines: [{ name: 'Âmbar Noturno 100 ml × 1', price: '89,00 €' }, { name: 'Flor de Sal 50 ml × 1', price: '64,00 €' }] },
+      { id: '#1047', date: '19/11 10:31', client: 'João Costa', ini: 'JC', avatar: '#D3F0FF', bp: '1000411', moloni: 'por criar', total: '72,00 €', status: 'Pendente', invoice: 'Falhou', failed: true, lines: [{ name: 'Cedro Azul 100 ml × 1', price: '72,00 €' }] },
+      { id: '#1046', date: '18/11 18:04', client: 'Marta Rocha', ini: 'MR', avatar: '#FFF3B0', bp: '1000398', moloni: '88190', total: '176,00 €', status: 'Enviada', invoice: 'FR 2026/214', failed: false, lines: [{ name: 'Oud Dourado 50 ml × 1', price: '118,00 €' }, { name: 'Néroli Solar 100 ml × 1', price: '58,00 €' }] },
+      { id: '#1045', date: '18/11 15:20', client: 'Rui Ferreira', ini: 'RF', avatar: '#D9F5E3', bp: '1000377', moloni: '88102', total: '89,00 €', status: 'Entregue', invoice: 'FR 2026/213', failed: false, lines: [{ name: 'Âmbar Noturno 100 ml × 1', price: '89,00 €' }] },
+      { id: '#1044', date: '17/11 21:47', client: 'Inês Lopes', ini: 'IL', avatar: '#E9DDFF', bp: '1000365', moloni: '88077', total: '64,00 €', status: 'Entregue', invoice: 'FR 2026/212', failed: false, lines: [{ name: 'Flor de Sal 50 ml × 1', price: '64,00 €' }] },
+      { id: '#1043', date: '17/11 12:09', client: 'Pedro Alves', ini: 'PA', avatar: '#FFE0C7', bp: '1000351', moloni: '88051', total: '154,00 €', status: 'Enviada', invoice: 'FR 2026/211', failed: false, lines: [{ name: 'Vetiver Fumado 100 ml × 2', price: '154,00 €' }] },
+      { id: '#1042', date: '16/11 19:33', client: 'Sofia Martins', ini: 'SM', avatar: '#FFD6E7', bp: '1000340', moloni: '88020', total: '69,00 €', status: 'Entregue', invoice: 'FR 2026/210', failed: false, lines: [{ name: 'Rosa Elétrica 50 ml × 1', price: '69,00 €' }] },
+      { id: '#1041', date: '16/11 09:58', client: 'Tiago Nunes', ini: 'TN', avatar: '#D3F0FF', bp: '1000322', moloni: '87994', total: '95,00 €', status: 'Entregue', invoice: 'FR 2026/209', failed: false, lines: [{ name: 'Couro & Tabaco 50 ml × 1', price: '95,00 €' }] }
+    ];
+    const filters = { Todas: null, Pendentes: 'Pendente', Enviadas: 'Enviada', Entregues: 'Entregue' };
+    const tabs = Object.keys(filters).map((label) => {
+      const on = this.state.filter === label;
+      const n = filters[label] ? data.filter((d) => d.status === filters[label]).length : data.length;
+      return {
+        label: label + ' · ' + n, pressed: on ? 'true' : 'false',
+        bg: on ? '#16121D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16121D',
+        pick: () => this.setState({ filter: label })
+      };
+    });
+    const want = filters[this.state.filter];
+    const rows = data.filter((d) => !want || d.status === want).map((d) => {
+      const on = this.state.sel === d.id;
+      return Object.assign({}, d, {
+        sel: on ? 'true' : 'false',
+        rowBg: on ? '#F1ECFF' : '#FFFFFF',
+        ring: on ? '#5B2EFF' : '#FFFFFF',
+        stBg: ST[d.status][0], stFg: ST[d.status][1],
+        invBg: d.failed ? '#FFD6E7' : '#F4F1FA', invFg: d.failed ? '#9B1047' : '#16121D',
+        pick: () => this.setState({ sel: d.id })
+      });
+    });
+    const c = data.find((d) => d.id === this.state.sel) || data[0];
+    const ok = { icon: '✓', bg: '#1F9D55', fg: '#FFFFFF' };
+    const bad = { icon: '!', bg: '#FF4F9A', fg: '#16121D' };
+    const steps = c.failed
+      ? [
+          Object.assign({}, ok, { text: 'Cliente ' + c.bp + ' criado no SAP (rascunho → ativação)' }),
+          Object.assign({}, ok, { text: 'Pagamento confirmado na loja' }),
+          Object.assign({}, bad, { text: 'Moloni recusou o cliente: NIF inválido' })
+        ]
+      : [
+          Object.assign({}, ok, { text: 'Cliente ' + c.bp + ' no SAP' }),
+          Object.assign({}, ok, { text: 'Cliente ' + c.moloni + ' no Moloni' }),
+          Object.assign({}, ok, { text: 'Fatura-recibo ' + c.invoice + ' emitida no Moloni' })
+        ];
+    return {
+      tabs: tabs,
+      rows: rows,
+      cur: Object.assign({}, c, { steps: steps, ok: !c.failed })
+    };
+  }
+}
+</script>
+</body>
+</html>

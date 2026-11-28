@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>fragranGSI — Encomenda confirmada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#16121D}a:hover{color:#5B2EFF}
+:focus-visible{outline:3px solid #5B2EFF;outline-offset:3px}
+.fg-btn{transition:transform .15s ease,filter .15s ease}
+.fg-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@keyframes fg-pulse{0%{box-shadow:0 0 0 0 rgba(91,46,255,.45)}100%{box-shadow:0 0 0 14px rgba(91,46,255,0)}}
+@keyframes fg-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #16121D; font-family: 'DM Sans', system-ui, sans-serif; overflow-x: hidden">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 16px clamp(16px, 3vw, 40px)">
+<a href="Main.dc.html" aria-label="fragranGSI, página inicial" style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; text-decoration: none; color: #16121D">fragran<span style="color: #5B2EFF">GSI</span></a>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Catalogo.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 700">Continuar a comprar</a>
+<a href="Conta.dc.html" aria-label="A minha conta" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F4F1FA"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></a>
+</div>
+</header>
+
+<section style="padding: 8px clamp(16px, 3vw, 40px) 0">
+<div style="max-width: 1320px; margin: 0 auto; box-sizing: border-box; border-radius: 40px; background: #5B2EFF; color: #FFFFFF; padding: clamp(32px, 6vw, 80px); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="16">
+<span aria-hidden="true" style="position: absolute; left: {{c.l}}; top: {{c.t}}; width: {{c.w}}; height: {{c.h}}; border-radius: {{c.r}}; background: {{c.bg}}; transform: {{c.rot}}"></span>
+</sc-for>
+<span aria-hidden="true" style="position: relative; width: 88px; height: 88px; border-radius: 50%; background: #D4FF3F; color: #16121D; display: flex; align-items: center; justify-content: center; animation: fg-pop .6s ease-out both"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 style="position: relative; margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(56px, 8vw, 120px); font-weight: 800; line-height: 0.88; letter-spacing: -0.05em">Está feito, <span style="font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400">Ana!</span></h1>
+<p style="position: relative; margin: 0; max-width: 580px; font-size: 19px; line-height: 1.55; color: #EDE7FF">A tua encomenda foi confirmada e a fatura-recibo já seguiu para ana.silva@exemplo.pt.</p>
+<div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#" class="fg-btn" style="display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 26px; border-radius: 999px; background: #D4FF3F; color: #16121D; font-size: 16px; font-weight: 700; text-decoration: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Descarregar fatura (PDF)</a>
+<a href="Conta.dc.html" class="fg-btn" style="display: inline-flex; align-items: center; height: 56px; padding: 0 26px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Ver as minhas encomendas</a>
+</div>
+</div>
+</section>
+
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 40px) 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px">
+<div style="border-radius: 28px; background: #F4F1FA; padding: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5E5670">Encomenda</span><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 28px; font-weight: 800">[N.º ENCOMENDA]</span></div>
+<div style="border-radius: 28px; background: #F4F1FA; padding: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5E5670">Fatura-recibo</span><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 28px; font-weight: 800">[SÉRIE / N.º]</span></div>
+<div style="border-radius: 28px; background: #D4FF3F; padding: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Total pago · MB WAY</span><span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 28px; font-weight: 800">153,00 €</span></div>
+</div>
+
+<section aria-labelledby="track-title" style="border-radius: 32px; border: 2px solid #F0ECF6; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+<h2 id="track-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Onde está a tua encomenda</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 16px 0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center">
+<sc-if value="{{s.done}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: #5B2EFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</sc-if>
+<sc-if value="{{s.current}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="flex: 0 0 40px; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 3px solid #5B2EFF; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #5B2EFF; animation: fg-pulse 1.6s ease-out infinite"></span></span>
+</sc-if>
+<sc-if value="{{s.todo}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="flex: 0 0 40px; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 3px solid #E2DCEC; background: #FFFFFF"></span>
+</sc-if>
+<span aria-hidden="true" style="flex: 1 1 auto; height: 4px; margin: 0 8px; border-radius: 2px; background: {{s.lineBg}}"></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding-right: 12px">
+<span style="font-size: 16px; font-weight: 800; color: {{s.labelColor}}">{{s.label}}</span>
+<span style="font-size: 13px; color: #5E5670">{{s.sub}}</span>
+</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<section aria-labelledby="items-title" style="flex: 3 1 480px; min-width: 0; box-sizing: border-box; border-radius: 32px; border: 2px solid #F0ECF6; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="items-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">O que vem a caminho</h2>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="flex: 0 0 72px; height: 86px; border-radius: 18px; background: {{i.tint}}; display: flex; align-items: flex-end; justify-content: center">
+<svg aria-hidden="true" width="50" height="69" viewBox="0 0 160 220" style="margin-bottom: 4px">
+<rect x="{{i.b.capX}}" y="{{i.b.capY}}" width="{{i.b.capW}}" height="{{i.b.capH}}" rx="7" fill="{{i.b.cap}}"></rect>
+<rect x="{{i.b.colX}}" y="{{i.b.colY}}" width="{{i.b.colW}}" height="12" rx="2" fill="#E7E2EE"></rect>
+<rect x="{{i.b.x}}" y="{{i.b.y}}" width="{{i.b.w}}" height="{{i.b.h}}" rx="{{i.b.r}}" fill="{{i.b.liquid}}"></rect>
+<rect x="{{i.b.lx}}" y="{{i.b.ly}}" width="{{i.b.lw}}" height="34" rx="6" fill="#FFFFFF"></rect>
+</svg>
+</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800">{{i.name}}</span><span style="font-size: 14px; color: #5E5670">{{i.detail}}</span></span>
+<span style="font-size: 17px; font-weight: 800">{{i.price}}</span>
+</div>
+</sc-for>
+</section>
+<section aria-labelledby="ship-title" style="flex: 2 1 320px; min-width: 0; box-sizing: border-box; border-radius: 32px; background: #F4F1FA; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<h2 id="ship-title" style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Entrega e pagamento</h2>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5E5670">Morada</span><span style="font-size: 16px; line-height: 1.5">Ana Silva<br>Rua do Souto, 120, 2.º esq.<br>4700-000 Braga</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5E5670">Pagamento</span><span style="font-size: 16px">MB WAY · confirmado</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5E5670">Envio</span><span style="font-size: 16px">Envio standard · [PRAZO DE ENVIO]</span></div>
+</section>
+</div>
+</main>
+
+<footer style="margin-top: 120px; background: #16121D; color: #FFFFFF; padding: 72px clamp(16px, 3vw, 40px) 40px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px">
+<div style="flex: 1 1 360px; max-width: 480px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em">Lançamentos e novidades, primeiro para ti.</span>
+<form style="display: flex; flex-wrap: wrap; gap: 8px">
+<label for="news-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">O teu email</label>
+<input id="news-email" type="email" placeholder="o-teu@email.pt" style="flex: 1 1 220px; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 999px; border: 1px solid #3A3347; background: #221C2C; color: #FFFFFF; font-family: inherit; font-size: 15px">
+<button type="button" class="fg-btn" style="height: 52px; padding: 0 24px; border-radius: 999px; border: 0; background: #D4FF3F; color: #16121D; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Subscrever</button>
+</form>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 48px">
+<nav aria-label="Loja" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Loja</span>
+<a href="Catalogo.dc.html" style="color: #FFFFFF; text-decoration: none">Todos os perfumes</a>
+<a href="Assistente.dc.html" style="color: #FFFFFF; text-decoration: none">Descobre o teu perfume</a>
+<a href="Catalogo.dc.html" style="color: #FFFFFF; text-decoration: none">Novidades</a>
+</nav>
+<nav aria-label="Ajuda" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Ajuda</span>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Envios</a>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Devoluções</a>
+<a href="#" style="color: #FFFFFF; text-decoration: none">Contactos</a>
+</nav>
+<nav aria-label="Conta" style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #B8B0C8">Conta</span>
+<a href="Conta.dc.html" style="color: #FFFFFF; text-decoration: none">Entrar</a>
+<a href="Conta.dc.html" style="color: #FFFFFF; text-decoration: none">As minhas encomendas</a>
+</nav>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 32px; border-top: 1px solid #3A3347">
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: clamp(64px, 11vw, 168px); font-weight: 800; line-height: 0.82; letter-spacing: -0.06em">fragran<span style="color: #D4FF3F">GSI</span></span>
+<span style="font-size: 13px; color: #B8B0C8">Projeto académico IAIE · UMinho 2026/27</span>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bottle = (liquid, shape, cap) => {
+      const S = { square: [104, 124, 18, 48], slim: [70, 150, 12, 36], round: [118, 118, 59, 40], tall: [86, 140, 34, 50], wide: [124, 104, 22, 64] };
+      const d = S[shape] || S.square;
+      const w = d[0], h = d[1], r = d[2], capW = d[3];
+      const round = shape === 'round';
+      const x = 80 - w / 2, y = 206 - h;
+      const colW = Math.round(capW * 0.62), colY = y - 10, capH = 30, capY = colY - capH + 2;
+      const lw = Math.round(w * 0.62), lx = 80 - lw / 2, ly = Math.round(y + h * (round ? 0.46 : 0.5) - 4);
+      return {
+        x: x, y: y, w: w, h: h, r: r, liquid: liquid, cap: cap || '#16121D',
+        capX: 80 - capW / 2, capY: capY, capW: capW, capH: capH,
+        colX: 80 - colW / 2, colY: colY, colW: colW,
+        lx: lx, ly: ly, lw: lw
+      };
+    };
+    const confetti = [
+      ['30%', '6%', '22px', '9px', '3px', '#D4FF3F', 'rotate(24deg)'],
+      ['66%', '84%', '14px', '14px', '50%', '#FF4F9A', 'rotate(0deg)'],
+      ['24%', '8%', '10px', '26px', '3px', '#FFC300', 'rotate(-18deg)'],
+      ['58%', '92%', '24px', '9px', '3px', '#2BB3F0', 'rotate(40deg)'],
+      ['52%', '10%', '12px', '12px', '50%', '#FFFFFF', 'rotate(0deg)'],
+      ['68%', '26%', '26px', '9px', '3px', '#FF4F9A', 'rotate(-32deg)'],
+      ['68%', '78%', '10px', '24px', '3px', '#D4FF3F', 'rotate(12deg)'],
+      ['76%', '12%', '16px', '16px', '50%', '#FFC300', 'rotate(0deg)'],
+      ['82%', '46%', '28px', '10px', '3px', '#FFFFFF', 'rotate(64deg)'],
+      ['88%', '20%', '10px', '10px', '50%', '#D4FF3F', 'rotate(0deg)'],
+      ['92%', '70%', '22px', '9px', '3px', '#2BB3F0', 'rotate(-12deg)'],
+      ['72%', '56%', '12px', '12px', '50%', '#FF7A1A', 'rotate(0deg)'],
+      ['80%', '66%', '9px', '22px', '3px', '#FFFFFF', 'rotate(30deg)'],
+      ['86%', '86%', '14px', '14px', '50%', '#FF4F9A', 'rotate(0deg)'],
+      ['64%', '6%', '9px', '20px', '3px', '#2BB3F0', 'rotate(-40deg)'],
+      ['96%', '38%', '18px', '8px', '3px', '#FFC300', 'rotate(18deg)']
+    ].map((c) => ({ l: c[0], t: c[1], w: c[2], h: c[3], r: c[4], bg: c[5], rot: c[6] }));
+    const raw = [
+      { label: 'Confirmada', sub: 'Agora mesmo', state: 'done' },
+      { label: 'Fatura emitida', sub: 'Enviada por email', state: 'done' },
+      { label: 'Em preparação', sub: 'A seguir', state: 'current' },
+      { label: 'Enviada', sub: '[PRAZO DE ENVIO]', state: 'todo' },
+      { label: 'Entregue', sub: 'Na tua morada', state: 'todo' }
+    ];
+    const steps = raw.map((s, i) => ({
+      label: s.label, sub: s.sub,
+      done: s.state === 'done', current: s.state === 'current', todo: s.state === 'todo',
+      labelColor: s.state === 'todo' ? '#5E5670' : '#16121D',
+      lineBg: i === raw.length - 1 ? 'transparent' : (s.state === 'done' ? '#5B2EFF' : '#E2DCEC')
+    }));
+    const items = [
+      { name: 'Âmbar Noturno', detail: '100 ml × 1', price: '89,00 €', tint: '#FFE0C7', b: bottle('#FF7A1A', 'square', '#16121D') },
+      { name: 'Flor de Sal', detail: '50 ml × 1', price: '64,00 €', tint: '#FFD6E7', b: bottle('#2BB3F0', 'slim', '#CFC8D9') }
+    ];
+    return { confetti: confetti, steps: steps, items: items };
+  }
+}
+</script>
+</body>
+</html>
