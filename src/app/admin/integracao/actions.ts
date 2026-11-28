@@ -3,11 +3,11 @@
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { sapGet } from "@/lib/integration/sap";
-import { moloniCall } from "@/lib/integration/moloni";
 import { withLog } from "@/lib/integration/log";
-import { retryCustomerMoloni, retryCustomerMoloniUpdate, retryCustomerSap, retryCustomerSapUpdate } from "@/lib/customers";
+import { retryCustomerSap, retryCustomerSapUpdate } from "@/lib/customers";
 import { retryPrice } from "@/lib/prices";
 import { retryMaterial } from "@/lib/products";
+import { retryProductRpa } from "@/lib/rpa-products";
 import { retryStockEntry } from "@/lib/stock";
 import { runFullSync, syncCatalog } from "@/lib/sync";
 
@@ -19,12 +19,11 @@ import { runFullSync, syncCatalog } from "@/lib/sync";
 // identificada pelo retryAction guardado no registo do erro.
 const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
   "sync-catalogo": async () => void (await syncCatalog(updateTag)),
-  "cliente-moloni": retryCustomerMoloni,
   "cliente-sap": retryCustomerSap,
-  "cliente-moloni-dados": retryCustomerMoloniUpdate,
   "cliente-sap-dados": retryCustomerSapUpdate,
   "preco-sap": retryPrice,
   "material-sap": retryMaterial,
+  "produto-sap-rpa": retryProductRpa,
   "stock-sap": retryStockEntry,
 };
 
@@ -44,16 +43,6 @@ export async function testSap() {
   try {
     await withLog({ system: "SAP", operation: "GET UI_PRODUCTLIST (service document)", reference: "Teste de ligação" }, () =>
       sapGet<{ EntitySets: string[] }>("UI_PRODUCTLIST", ""),
-    );
-  } catch {}
-  refresh();
-}
-
-export async function testMoloni() {
-  try {
-    // Pedido simples que exige token válido: confirma credenciais e acesso à API
-    await withLog({ system: "Moloni", operation: "POST companies/getAll", reference: "Teste de ligação" }, () =>
-      moloniCall("companies/getAll"),
     );
   } catch {}
   refresh();

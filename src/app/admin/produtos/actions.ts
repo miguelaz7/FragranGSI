@@ -1,16 +1,18 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { findPhotoFor, savePhoto } from "@/lib/photos";
 import { changeProductPrice } from "@/lib/prices";
 import { createProductInSap } from "@/lib/products";
+import { createProductViaRpa, rpaEnabled } from "@/lib/rpa-products";
 import { addStockEntry } from "@/lib/stock";
 import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 
 // Ações da aba Produtos. A ficha da loja fica na BD. O preço e as entradas de stock
-// são gravados no SAP e copiados para o Moloni (changePrice, addStock). Um produto
+// são gravados no SAP, de onde a loja lê (changePrice, addStock). Um produto
 // novo cria também no SAP o material, o primeiro preço e o stock inicial (saveProduct, modo "novo").
 // TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
@@ -86,6 +88,12 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
   });
   updateTag("catalogo"); // a loja passa a mostrar a ficha nova já no próximo pedido
 
+  if (mode === "novo" && rpaEnabled()) {
+    // RPA: o browser demora minutos no Fiori, por isso corre depois de responder (after)
+    // e o progresso fica no monitor de integração
+    after(() => createProductViaRpa({ sapProduct, name, price, stock }).catch(() => {}));
+    redirect(`/admin/produtos/${encodeURIComponent(sapProduct)}?criado=1&rpa=1`);
+  }
   if (mode === "novo") {
     // A ficha fica guardada mesmo que o SAP falhe: o erro fica no monitor com "Tentar novamente"
     const sapOk = await createProductInSap(sapProduct, name, price, stock).then(() => true, () => false);
@@ -117,7 +125,7 @@ const MAX_STOCK_ENTRY = 10000;
 
 export type StockFormState = { ok: boolean; message: string } | null;
 
-/** Entrada de stock: lançada no SAP (movimento 561) e copiada para o Moloni. */
+/** Entrada de stock: lançada no SAP (movimento 561). */
 export async function addStock(_prev: StockFormState, fd: FormData): Promise<StockFormState> {
   const quantity = Number(text(fd, "quantity"));
   if (!(Number.isInteger(quantity) && quantity > 0 && quantity <= MAX_STOCK_ENTRY)) {
@@ -129,7 +137,7 @@ export async function addStock(_prev: StockFormState, fd: FormData): Promise<Sto
     return { ok: false, message: err instanceof Error ? err.message : "Não foi possível lançar o stock no SAP." };
   }
   refresh();
-  return { ok: true, message: `Entrada de ${quantity} un. lançada no SAP e copiada para o Moloni.` };
+  return { ok: true, message: `Entrada de ${quantity} un. lançada no SAP.` };
 }
 
 export type PriceFormState = { ok: boolean; message: string } | null;
@@ -145,5 +153,5 @@ export async function changePrice(_prev: PriceFormState, fd: FormData): Promise<
     return { ok: false, message: err instanceof Error ? err.message : "Não foi possível alterar o preço." };
   }
   refresh();
-  return { ok: true, message: "Preço gravado no SAP e no Moloni." };
+  return { ok: true, message: "Preço gravado no SAP." };
 }

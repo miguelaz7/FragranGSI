@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Cópia do SQLite antigo (antes do Supabase)
 /*.db.backup-*
+
+# Screenshots do RPA
+rpa-screens/
