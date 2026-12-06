@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { nextSapProductCode } from "@/lib/catalog";
 import { ProductForm } from "@/components/admin/ProductForm";
 
 export const metadata: Metadata = { title: "Novo produto" };
@@ -18,8 +21,16 @@ export default function NovoProdutoPage() {
         </span>
       </div>
       <section className="rounded-3xl bg-white p-6">
-        <ProductForm mode="novo" />
+        <Suspense fallback={<p className="text-sm text-muted">A procurar o próximo código no SAP…</p>}>
+          <NewProductForm />
+        </Suspense>
       </section>
     </>
   );
+}
+
+// O código sugerido lê o SAP (catálogo em cache) e as fichas: tem de ficar dentro do Suspense
+async function NewProductForm() {
+  await connection();
+  return <ProductForm mode="novo" sapProduct={await nextSapProductCode()} />;
 }

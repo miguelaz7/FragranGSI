@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
-import { parseODataDate, sapConfig, sapGet } from "@/lib/integration/sap";
+import { parseODataDate, sapConfig, sapGet, sapToday } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
 import { grossFromNet } from "@/lib/vat";
 import type { ProductInfo } from "@/generated/prisma/client";
@@ -114,7 +114,7 @@ export async function getCatalog(): Promise<AdminProduct[]> {
   }
 
   // Preço ativo e válido hoje, por material
-  const now = new Date();
+  const now = sapToday(); // dia de hoje no SAP (as validades são datas, sem hora)
   const priceBy = new Map<string, { value: number; currency: string }>();
   for (const p of prices.results) {
     if (!p.IsActiveEntity) continue;
@@ -165,3 +165,26 @@ export const stockLabel: Record<StockStatus, string> = {
   low: "Últimas unidades",
   out: "Esgotado",
 };
+
+/**
+ * Código sugerido para um produto novo: o maior número já usado + 1, com o mesmo
+ * formato (ex.: PERF007-093 → PERF008-093). Conta os materiais do SAP e as fichas
+ * locais (um material que o robô ainda não criou já tem ficha). Se o SAP falhar,
+ * usa só as fichas. É só uma sugestão: o código pode ser alterado no formulário.
+ */
+export async function nextSapProductCode(): Promise<string> {
+  const { prefix } = sapConfig();
+  const [sap, infos] = await Promise.all([
+    getCatalog().catch(() => [] as AdminProduct[]),
+    db.productInfo.findMany({ select: { sapProduct: true } }),
+  ]);
+  const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\d+)(.*)$`);
+
+  let best: { n: number; width: number; suffix: string } | null = null;
+  for (const code of [...sap.map((p) => p.sapProduct), ...infos.map((i) => i.sapProduct)]) {
+    const m = pattern.exec(code);
+    if (m && (!best || Number(m[1]) > best.n)) best = { n: Number(m[1]), width: m[1].length, suffix: m[2] };
+  }
+  if (!best) return `${prefix}001`;
+  return `${prefix}${String(best.n + 1).padStart(best.width, "0")}${best.suffix}`;
+}

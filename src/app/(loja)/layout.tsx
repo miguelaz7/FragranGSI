@@ -6,10 +6,15 @@ import { Footer } from "@/components/loja/Footer";
 export default function LojaLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
-      <Header />
+      {/* Na impressão (ex.: fatura) só sai o conteúdo da página */}
+      <div className="print:hidden">
+        <Header />
+      </div>
       {/* Sem margens: cada página usa PAGE (lib/design.ts) e as faixas podem ocupar a largura toda */}
       <main className="flex w-full flex-1 flex-col">{children}</main>
-      <Footer />
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }

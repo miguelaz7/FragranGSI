@@ -270,3 +270,10 @@ html[data-cortina]:has(.cortina-entrada:not([data-pousado])) [data-hero-frasco] 
     scroll-behavior: auto !important;
   }
 }
+
+/* Impressão (ex.: fatura): folha A4. A barra lateral, o cabeçalho e o rodapé escondem-se
+   com print:hidden nos layouts; as cores de fundo da fatura com print-color-adjust no InvoiceView. */
+@page {
+  size: A4;
+  margin: 12mm;
+}

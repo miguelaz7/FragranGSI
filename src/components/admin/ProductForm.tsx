@@ -23,6 +23,7 @@ const input =
 const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
 
 // Formulário da ficha da loja (BD local). Em modo "novo" pede também o código SAP.
+// Em modo "novo", `sapProduct` é o código sugerido (último + 1), que se pode alterar.
 export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar"; sapProduct?: string; info?: Info | null }) {
   const [state, action, pending] = useActionState<ProductFormState, FormData>(saveProduct, null);
   const err = state?.errors ?? {};
@@ -43,8 +44,11 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
           <label className={label}>
             Código do material no SAP
-            <input {...field("sapProduct")} placeholder="PERF003-093" className={`${input} uppercase`} autoComplete="off" />
-            <span className="text-xs font-normal text-muted">O material é criado no SAP com este código e não se pode apagar depois.</span>
+            <input {...field("sapProduct")} defaultValue={sapProduct} placeholder="PERF003-093" className={`${input} uppercase`} autoComplete="off" />
+            <span className="text-xs font-normal text-muted">
+              {sapProduct ? "Sugerido: o seguinte ao último código usado (podes alterá-lo). " : ""}
+              O material é criado no SAP com este código e não se pode apagar depois.
+            </span>
             {error("sapProduct")}
           </label>
           <label className={label}>

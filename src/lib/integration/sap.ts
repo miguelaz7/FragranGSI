@@ -35,6 +35,17 @@ export function parseODataDate(value: string) {
   return new Date(Number(value.match(/\d+/)?.[0] ?? 0));
 }
 
+/**
+ * Dia de hoje no SAP, para comparar com datas OData (que vêm a 00:00 UTC desse dia).
+ * O servidor está na Alemanha: entre as 23:00 e as 00:00 de Portugal o SAP já está no dia
+ * seguinte e um preço criado nessa hora é válido a partir de "amanhã". Comparar com a hora
+ * atual (new Date()) deixava esse preço de fora durante essa hora.
+ */
+export function sapToday() {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date()).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
 function buildUrl(service: string, path: string, query: Record<string, string> = {}) {
   const { baseUrl, client } = config();
   const url = new URL(`${baseUrl}/${service}/${path.replace(/^\//, "")}`);

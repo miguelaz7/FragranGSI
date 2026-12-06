@@ -1,6 +1,6 @@
 import "server-only";
 import { withLog } from "./log";
-import { parseODataDate, sapConfig, sapGet } from "./sap";
+import { parseODataDate, sapConfig, sapGet, sapToday } from "./sap";
 
 // Leitura do preço de venda (condição PR00, tabela 304) no SAP (OData). Criar e alterar
 // preços faz-se pelo Fiori, na app Manage Prices - Sales (RPA, src/lib/rpa/preco.mjs e
@@ -31,7 +31,7 @@ export async function getSapPriceRecord(sapProduct: string, reference: string) {
         ` and DistributionChannel eq '${channel}' and Material eq '${sapProduct}'`,
       $top: "10",
     });
-    const now = new Date();
+    const now = sapToday(); // dia de hoje no SAP (as validades são datas, sem hora)
     const valid = results.find(
       (r) => r.IsActiveEntity === true && parseODataDate(r.ConditionValidityStartDate) <= now && parseODataDate(r.ConditionValidityEndDate) >= now,
     );

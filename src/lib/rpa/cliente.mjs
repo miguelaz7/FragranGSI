@@ -76,10 +76,12 @@ export async function criarCliente({ nome, morada, codigoPostal, cidade, ensaio 
 
   try {
     passo(`Abrir o cliente modelo ${MODELO_CLIENTE} e carregar em Copy`);
-    const copiar = page.getByRole("button", { name: "Copy", exact: true }).first();
+    // O Copy do cabeçalho do objeto. As tabelas (moradas, etc.) também têm um "Copy", com
+    // "LineItem" no id; com o SAP lento podem aparecer primeiro, e o da morada está desligado.
+    const copiar = page.getByRole("button", { name: "Copy", exact: true }).and(page.locator(":not([id*='LineItem'])")).first();
     await copiar.waitFor({ timeout: 120_000 });
     await settle(page, 2500);
-    await copiar.click();
+    await copiar.click({ timeout: 120_000 });
 
     passo("Copiar a empresa e as áreas de vendas do modelo");
     const dialogo = page.getByRole("dialog").filter({ hasText: "Select Organizational Data to Copy" });

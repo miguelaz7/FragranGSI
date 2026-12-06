@@ -1,88 +1,162 @@
 import type { SapInvoice } from "@/lib/integration/sap-invoices";
 import { formatEur } from "@/lib/format";
+import { COMPANY, formatNif, invoiceDocNumber } from "@/lib/company";
 import { VAT_RATE, netFromGross } from "@/lib/vat";
 import { PrintButton } from "@/components/PrintButton";
 
-// Fatura lida do SAP (nº, data, totais, IVA, documento contabilístico), com as linhas da
-// encomenda da loja (nome e preço). Usada na conta do cliente e no backoffice; imprime-se
-// (ou guarda-se em PDF) pelo browser.
+// Fatura-recibo da loja, com o aspeto de uma fatura portuguesa: emitente com os dados legais
+// (lib/company.ts), cliente, linhas, resumo do IVA, totais e pagamento. Os valores vêm do SAP
+// (nº, data, totais, IVA, documento contabilístico); as linhas vêm da encomenda da loja.
+// O IVA é o que o SAP aplicou (19%, ver lib/vat.ts). Sem ATCUD/QR code nem software
+// certificado, por isso o rodapé diz que não tem validade fiscal.
+// Imprime-se (ou guarda-se em PDF) pelo browser: os layouts escondem o resto da página.
 
 type Customer = { name: string; address: string | null; postalCode: string | null; city: string | null; nif: string | null };
 type Line = { sapProduct: string; name: string; quantity: number; unitPrice: number };
 
-const fmtDate = (d: Date) => d.toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" });
+const fmtDate = (d: Date, tz = "UTC") => d.toLocaleDateString("pt-PT", { timeZone: tz }); // datas do SAP: dia, sem hora
+const head = "text-[10.5px] font-extrabold tracking-[0.1em] text-muted uppercase";
+const cell = "py-2.5 px-2 first:pl-0 last:pr-0";
 
-export function InvoiceView({ invoice, customer, lines, orderId }: { invoice: NonNullable<SapInvoice>; customer: Customer; lines: Line[]; orderId: number }) {
+export function InvoiceView({ invoice, customer, lines, orderId, paidAt }: {
+  invoice: NonNullable<SapInvoice>;
+  customer: Customer;
+  lines: Line[];
+  orderId: number;
+  paidAt: Date;
+}) {
+  const docNumber = invoiceDocNumber(invoice.number, invoice.date);
+  const vat = `${Math.round(VAT_RATE * 100)}%`;
+
   return (
-    <article className="mx-auto flex w-full max-w-[820px] flex-col gap-8 rounded-[28px] bg-white p-[clamp(24px,5vw,48px)] text-ink shadow-[0_10px_40px_rgba(22,18,29,.08)] print:max-w-none print:rounded-none print:shadow-none">
+    <article className="invoice-print mx-auto flex w-full max-w-[860px] flex-col gap-8 rounded-[20px] bg-white px-[clamp(22px,5vw,52px)] py-[clamp(24px,5vw,48px)] text-[13.5px] leading-snug text-ink shadow-[0_10px_40px_rgba(22,18,29,.08)] print:max-w-none print:rounded-none print:p-0 print:shadow-none print:[print-color-adjust:exact]">
+      {/* Emitente e tipo de documento */}
       <header className="flex flex-wrap items-start justify-between gap-6">
-        <div>
-          <p className="font-display text-3xl font-extrabold tracking-[-0.04em]">fragran<span className="text-violeta">GSI</span></p>
-          <p className="mt-1 text-sm text-muted">Faturado por Global Bike Germany GmbH (empresa {invoice.companyCode}), no SAP S/4HANA</p>
+        <div className="flex flex-col gap-3">
+          <p className="font-display text-[30px] leading-none font-extrabold tracking-[-0.04em]">
+            fragran<span className="text-violeta">GSI</span>
+          </p>
+          <address className="text-[12.5px] leading-relaxed text-muted not-italic">
+            <strong className="text-ink">{COMPANY.name}</strong>
+            <br />{COMPANY.address}
+            <br />{COMPANY.postalCode} {COMPANY.city}, {COMPANY.country}
+            <br />NIPC {formatNif(COMPANY.nipc)}
+            <br />{COMPANY.email} · {COMPANY.site}
+          </address>
         </div>
-        <div className="text-right">
-          <span className="inline-block rounded-full bg-lima px-3 py-1 text-xs font-extrabold">Fatura</span>
-          <h1 className="mt-2 font-display text-[34px] font-extrabold tracking-[-0.03em]">{invoice.number}</h1>
-          <p className="text-sm text-muted">Data: {fmtDate(invoice.date)}</p>
+        <div className="flex min-w-[240px] flex-col items-end gap-1 text-right">
+          <span className="rounded-full bg-lima px-3 py-1 text-[11px] font-extrabold tracking-[0.08em] uppercase">Original</span>
+          <h1 className="mt-2 font-display text-[26px] leading-tight font-extrabold tracking-[-0.02em]">Fatura-recibo</h1>
+          <p className="font-display text-[22px] font-extrabold tracking-[-0.01em] tabular-nums">{docNumber}</p>
+          <p className="text-xs text-muted">Doc. SAP {invoice.number}</p>
         </div>
       </header>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-        <div className="rounded-[18px] bg-nevoa p-4 text-[15px] leading-relaxed">
-          <h2 className="mb-1 text-xs font-extrabold tracking-widest text-muted uppercase">Cliente</h2>
-          <strong>{customer.name}</strong>
-          <br />Parceiro SAP {invoice.customer}
-          {customer.nif && <><br />NIF {customer.nif}</>}
-          {customer.address && <><br />{customer.address}</>}
-          {(customer.postalCode || customer.city) && <><br />{[customer.postalCode, customer.city].filter(Boolean).join(" ")}</>}
-        </div>
-        <div className="rounded-[18px] bg-nevoa p-4 text-[15px] leading-relaxed">
-          <h2 className="mb-1 text-xs font-extrabold tracking-widest text-muted uppercase">Referências</h2>
-          Encomenda da loja <strong>#{orderId}</strong> ({invoice.reference})
-          <br />Encomenda de venda <strong>{invoice.items[0]?.salesOrder}</strong>
-          <br />Entrega <strong>{invoice.items[0]?.delivery}</strong>
-        </div>
-        <div className="rounded-[18px] bg-nevoa p-4 text-[15px] leading-relaxed">
-          <h2 className="mb-1 text-xs font-extrabold tracking-widest text-muted uppercase">Condições</h2>
-          Pagamento: pronto, sem desconto ({invoice.paymentTerms})
-          <br />Incoterms: {invoice.incoterms}
-          <br />Moeda: {invoice.currency}
+      {/* Dados do documento e cliente */}
+      <section className="flex flex-wrap items-stretch justify-between gap-6">
+        <dl className="grid flex-[1_1_260px] grid-cols-[auto_1fr] content-start gap-x-6 gap-y-1.5">
+          <dt className="text-muted">Data de emissão</dt><dd className="font-semibold">{fmtDate(invoice.date)}</dd>
+          <dt className="text-muted">Vencimento</dt><dd className="font-semibold">Pronto pagamento</dd>
+          <dt className="text-muted">Encomenda online</dt><dd className="font-semibold">#{orderId}</dd>
+          <dt className="text-muted">Encomenda de venda</dt><dd className="font-semibold">{invoice.items[0]?.salesOrder ?? "—"}</dd>
+          <dt className="text-muted">Guia de remessa</dt><dd className="font-semibold">{invoice.items[0]?.delivery ?? "—"}</dd>
+          <dt className="text-muted">Moeda</dt><dd className="font-semibold">{invoice.currency}</dd>
+        </dl>
+        <div className="flex-[1_1_280px] rounded-[16px] border-2 border-linha p-5">
+          <p className={`${head} mb-2`}>Cliente</p>
+          <p className="text-[15px] font-bold">{customer.name}</p>
+          {customer.address && <p>{customer.address}</p>}
+          {(customer.postalCode || customer.city) && <p>{[customer.postalCode, customer.city].filter(Boolean).join(" ")}</p>}
+          <p className="mt-2">
+            {customer.nif ? <>NIF {formatNif(customer.nif)}</> : <>Consumidor final</>}
+            <span className="text-muted"> · Cliente nº {invoice.customer}</span>
+          </p>
         </div>
       </section>
 
-      <table className="w-full border-collapse text-[15px]">
-        <thead className="text-left text-xs tracking-wider text-muted uppercase">
-          <tr className="border-b-2 border-linha">
-            <th className="py-2.5 pr-2 font-bold">Produto</th>
-            <th className="py-2.5 pr-2 text-right font-bold">Qtd.</th>
-            <th className="py-2.5 pr-2 text-right font-bold">Preço s/ IVA</th>
-            <th className="py-2.5 text-right font-bold">Valor s/ IVA</th>
+      {/* Linhas */}
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="border-y-2 border-ink text-left">
+            <th className={`${cell} ${head}`}>Código</th>
+            <th className={`${cell} ${head}`}>Designação</th>
+            <th className={`${cell} ${head} text-right`}>Qtd.</th>
+            <th className={`${cell} ${head}`}>Un.</th>
+            <th className={`${cell} ${head} text-right`}>Preço unit.</th>
+            <th className={`${cell} ${head} text-right`}>IVA</th>
+            <th className={`${cell} ${head} text-right`}>Valor</th>
           </tr>
         </thead>
         <tbody>
-          {lines.map((l) => (
-            <tr key={l.sapProduct} className="border-b border-linha">
-              <td className="py-3.5 pr-2"><strong>{l.name}</strong><br /><span className="text-sm text-muted">{l.sapProduct}</span></td>
-              <td className="py-3.5 pr-2 text-right tabular-nums">{l.quantity}</td>
-              <td className="py-3.5 pr-2 text-right tabular-nums">{formatEur(netFromGross(l.unitPrice))}</td>
-              <td className="py-3.5 text-right tabular-nums">{formatEur(netFromGross(l.unitPrice) * l.quantity)}</td>
-            </tr>
-          ))}
+          {lines.map((l) => {
+            const unit = netFromGross(l.unitPrice);
+            return (
+              <tr key={l.sapProduct} className="border-b border-linha break-inside-avoid">
+                <td className={`${cell} font-mono text-xs`}>{l.sapProduct}</td>
+                <td className={`${cell} font-semibold`}>{l.name}</td>
+                <td className={`${cell} text-right tabular-nums`}>{l.quantity}</td>
+                <td className={cell}>UN</td>
+                <td className={`${cell} text-right tabular-nums`}>{formatEur(unit)}</td>
+                <td className={`${cell} text-right tabular-nums`}>{vat}</td>
+                <td className={`${cell} text-right font-semibold tabular-nums`}>{formatEur(unit * l.quantity)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
+      <p className="-mt-6 text-xs text-muted">Preços sem IVA. Bens colocados à disposição do cliente na data de emissão.</p>
 
-      <div className="ml-auto flex w-full max-w-[320px] flex-col gap-1.5 text-[15px]">
-        <div className="flex justify-between"><span>Valor líquido</span><span className="tabular-nums">{formatEur(invoice.net)}</span></div>
-        <div className="flex justify-between"><span>IVA ({VAT_RATE * 100}%)</span><span className="tabular-nums">{formatEur(invoice.tax)}</span></div>
-        <div className="mt-1.5 flex justify-between border-t-2 border-ink pt-3 font-display text-2xl font-extrabold"><span>Total</span><span className="tabular-nums">{formatEur(invoice.gross)}</span></div>
-      </div>
+      {/* Resumo do IVA, pagamento e totais */}
+      <section className="flex flex-wrap items-start justify-between gap-6 break-inside-avoid">
+        <div className="flex flex-[1_1_300px] flex-col gap-5">
+          <table className="w-full max-w-[360px] border-collapse">
+            <caption className={`${head} pb-2 text-left`}>Quadro resumo do IVA</caption>
+            <thead>
+              <tr className="border-b-2 border-ink text-left">
+                <th className={`${cell} ${head}`}>Taxa</th>
+                <th className={`${cell} ${head} text-right`}>Incidência</th>
+                <th className={`${cell} ${head} text-right`}>IVA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-linha">
+                <td className={cell}>Normal {vat}</td>
+                <td className={`${cell} text-right tabular-nums`}>{formatEur(invoice.net)}</td>
+                <td className={`${cell} text-right tabular-nums`}>{formatEur(invoice.tax)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="flex max-w-[360px] items-center gap-3 rounded-[14px] bg-entregue-bg px-4 py-3 text-entregue">
+            <span className="font-display text-lg font-extrabold">Pago</span>
+            <span className="text-[12.5px]">Loja online · {fmtDate(paidAt, "Europe/Lisbon")} · {formatEur(invoice.gross)}</span>
+          </div>
+        </div>
+        <dl className="ml-auto grid w-full max-w-[320px] grid-cols-[1fr_auto] gap-x-6 gap-y-1.5">
+          <dt className="text-muted">Total ilíquido</dt><dd className="text-right tabular-nums">{formatEur(invoice.net)}</dd>
+          <dt className="text-muted">Descontos</dt><dd className="text-right tabular-nums">{formatEur(0)}</dd>
+          <dt className="text-muted">Total IVA</dt><dd className="text-right tabular-nums">{formatEur(invoice.tax)}</dd>
+          <div className="col-span-2 mt-2 flex items-center justify-between gap-4 rounded-[14px] bg-ink px-4 py-3">
+            <dt className="text-xs font-extrabold tracking-[0.08em] text-lima uppercase">Total ({invoice.currency})</dt>
+            <dd className="font-display text-[26px] leading-none font-extrabold tracking-[-0.02em] text-white tabular-nums">{formatEur(invoice.gross)}</dd>
+          </div>
+        </dl>
+      </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-4 text-sm text-muted">
-        <span>
-          {invoice.posted ? `Lançada na contabilidade (documento ${invoice.accountingDocument})` : "Ainda não lançada na contabilidade"}
-          {" · "}Dados lidos do SAP S/4HANA
-        </span>
-        <PrintButton />
+      {/* Rodapé legal */}
+      <footer className="flex flex-col gap-2 border-t-2 border-linha pt-4 text-[11px] leading-relaxed text-muted">
+        <p>
+          {COMPANY.name} · Sede: {COMPANY.address}, {COMPANY.postalCode} {COMPANY.city} · Capital social{" "}
+          {formatEur(COMPANY.shareCapital)} · Matriculada na {COMPANY.registry} sob o número único de matrícula e de pessoa
+          coletiva {formatNif(COMPANY.nipc)}
+        </p>
+        <p className="font-semibold text-ink">Documento sem validade fiscal — projeto académico IAIE, Universidade do Minho.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span>
+            Emitido no SAP S/4HANA ({invoice.reference}) ·{" "}
+            {invoice.posted ? `lançado na contabilidade, documento ${invoice.accountingDocument}` : "ainda não lançado na contabilidade"} · Página 1 de 1
+          </span>
+          <PrintButton />
+        </div>
       </footer>
     </article>
   );

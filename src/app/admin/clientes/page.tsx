@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DeleteCustomerButton } from "@/components/admin/DeleteCustomerButton";
+import { SortLink, ariaSort, tableHead } from "@/components/admin/ui";
 import { db } from "@/lib/db";
+import type { User } from "@/generated/prisma/client";
+import { parseSort, sortRows, type Sort } from "@/lib/sort";
 
 export const metadata: Metadata = { title: "Clientes" };
 
@@ -13,7 +16,22 @@ const ok = `${badge} bg-entregue-bg text-entregue`;
 const waiting = `${badge} bg-pendente-bg text-pendente`;
 const failed = `${badge} bg-erro-bg text-erro`;
 
-type Search = Promise<{ criado?: string; apagado?: string; parceiro?: string }>;
+type Search = Promise<{ criado?: string; apagado?: string; parceiro?: string; ordem?: string; dir?: string }>;
+
+// Colunas que se podem ordenar. "recentes" (data de criação) é a ordem por defeito e não tem cabeçalho.
+const SORTS = {
+  recentes: { label: "Criação", value: (c: User) => c.createdAt.getTime() },
+  nome: { label: "Nome", value: (c: User) => c.name },
+  email: { label: "Email", value: (c: User) => c.email },
+  nif: { label: "NIF", value: (c: User) => c.nif },
+  localidade: { label: "Localidade", value: (c: User) => c.city },
+  sap: { label: "SAP", value: (c: User) => c.sapBusinessPartner },
+  acesso: { label: "Acesso à loja", value: (c: User) => (c.passwordHash ? 0 : 1) },
+} satisfies Record<string, { label: string; value: (c: User) => string | number | null }>;
+type SortKey = keyof typeof SORTS;
+const COLUMNS: SortKey[] = ["nome", "email", "nif", "localidade", "sap", "acesso"];
+
+const sortHref = (s: Sort) => `/admin/clientes?ordem=${s.key}&dir=${s.dir}`;
 
 export default function ClientesPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -31,7 +49,7 @@ export default function ClientesPage({ searchParams }: { searchParams: Search })
         <Result searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<p className="text-sm text-muted">A ler clientes…</p>}>
-        <CustomerTable />
+        <CustomerTable searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -56,20 +74,29 @@ async function Result({ searchParams }: { searchParams: Search }) {
   );
 }
 
-async function CustomerTable() {
+async function CustomerTable({ searchParams }: { searchParams: Search }) {
   await connection();
-  const customers = await db.user.findMany({ where: { isDemo: false, role: "customer" }, orderBy: { createdAt: "desc" } });
+  const { ordem, dir } = await searchParams;
+  const sort = parseSort<SortKey>(ordem, dir, Object.keys(SORTS) as SortKey[], { key: "recentes", dir: "desc" });
+  const customers = sortRows(
+    await db.user.findMany({ where: { isDemo: false, role: "customer" } }),
+    SORTS[sort.key].value,
+    sort.dir,
+  );
 
   if (customers.length === 0) return <p className="text-sm text-muted">Ainda não há clientes.</p>;
 
   return (
     <div className="overflow-x-auto rounded-3xl bg-white p-2">
       <table className="w-full min-w-[1080px] text-left text-sm">
-        <thead className="text-xs tracking-[0.06em] text-muted uppercase">
+        <thead className={tableHead}>
           <tr className="border-b-2 border-nevoa">
-            {["Nome", "Email", "NIF", "Localidade", "SAP", "Acesso à loja", ""].map((h) => (
-              <th key={h} className="px-4 py-3 font-bold">{h}</th>
+            {COLUMNS.map((k) => (
+              <th key={k} aria-sort={ariaSort(sort, k)} className="px-4 py-3 font-bold">
+                <SortLink label={SORTS[k].label} col={k} sort={sort} href={sortHref} />
+              </th>
             ))}
+            <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
           </tr>
         </thead>
         <tbody>

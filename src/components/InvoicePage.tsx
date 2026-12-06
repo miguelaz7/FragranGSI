@@ -26,5 +26,5 @@ export async function InvoicePage({ orderId, ownerId }: { orderId: number; owner
   }
   if (!invoice) notFound();
 
-  return <InvoiceView invoice={invoice} customer={order.user} lines={order.items} orderId={order.id} />;
+  return <InvoiceView invoice={invoice} customer={order.user} lines={order.items} orderId={order.id} paidAt={order.createdAt} />;
 }

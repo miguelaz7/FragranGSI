@@ -5,7 +5,8 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { getCatalog, isInfoComplete, type AdminProduct } from "@/lib/catalog";
 import { formatEur } from "@/lib/format";
-import { AdminHeader, tableHead } from "@/components/admin/ui";
+import { AdminHeader, SortLink, ariaSort, tableHead } from "@/components/admin/ui";
+import { parseSort, sortRows, type Sort } from "@/lib/sort";
 import { syncCatalogNow } from "../integracao/actions";
 import { setFeatured, setVisible } from "./actions";
 
@@ -16,7 +17,25 @@ const button = "btn-lift flex h-11 cursor-pointer items-center rounded-full px-4
 const badge = "rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap";
 const toggle = "btn-lift h-9 cursor-pointer whitespace-nowrap rounded-full border-2 px-3 text-xs font-bold";
 
-export default function ProdutosPage() {
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+// Colunas que se podem ordenar e o valor de cada linha usado para comparar.
+// Destaque, visível e ficha completa valem 0 quando "sim", para o crescente os pôr primeiro.
+const SORTS = {
+  codigo: { label: "Código SAP", value: (r: Row) => r.sapProduct },
+  nome: { label: "Nome (SAP)", value: (r: Row) => r.sap?.name },
+  preco: { label: "Preço", value: (r: Row) => r.sap?.price },
+  stock: { label: "Stock (SAP)", value: (r: Row) => r.sap?.stock },
+  ficha: { label: "Ficha da loja", value: (r: Row) => (isInfoComplete(r.info) ? 0 : 1) },
+  destaque: { label: "Destaque", value: (r: Row) => (r.info ? (r.info.featured ? 0 : 1) : null) },
+  loja: { label: "Na loja", value: (r: Row) => (r.info ? (r.info.visible ? 0 : 1) : null) },
+} satisfies Record<string, { label: string; value: (r: Row) => string | number | null | undefined }>;
+type SortKey = keyof typeof SORTS;
+const SORT_KEYS = Object.keys(SORTS) as SortKey[];
+
+const sortHref = (s: Sort) => `/admin/produtos?ordem=${s.key}&dir=${s.dir}`;
+
+export default function ProdutosPage({ searchParams }: { searchParams: Search }) {
   return (
     <>
       <AdminHeader
@@ -27,7 +46,7 @@ export default function ProdutosPage() {
         <Link href="/admin/produtos/novo" className={`${button} bg-ink text-white`}>Novo produto</Link>
       </AdminHeader>
       <Suspense fallback={<p className="text-sm text-muted">A ler produtos do SAP…</p>}>
-        <ProductTable />
+        <ProductTable searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -35,8 +54,10 @@ export default function ProdutosPage() {
 
 type Row = { sapProduct: string; sap: AdminProduct | null; info: AdminProduct["info"] };
 
-async function ProductTable() {
+async function ProductTable({ searchParams }: { searchParams: Search }) {
   await connection();
+  const sp = await searchParams;
+  const sort = parseSort<SortKey>(sp.ordem, sp.dir, SORT_KEYS, { key: "codigo", dir: "asc" });
   let catalog: AdminProduct[];
   try {
     catalog = await getCatalog();
@@ -52,10 +73,14 @@ async function ProductTable() {
   const sapCodes = new Set(catalog.map((p) => p.sapProduct));
   const waiting = await db.productInfo.findMany({ where: { sapProduct: { notIn: [...sapCodes] } } });
 
-  const rows: Row[] = [
-    ...catalog.map((p) => ({ sapProduct: p.sapProduct, sap: p, info: p.info })),
-    ...waiting.map(({ sapProduct, ...info }) => ({ sapProduct, sap: null, info })),
-  ];
+  const rows = sortRows<Row>(
+    [
+      ...catalog.map((p) => ({ sapProduct: p.sapProduct, sap: p, info: p.info })),
+      ...waiting.map(({ sapProduct, ...info }) => ({ sapProduct, sap: null, info })),
+    ],
+    SORTS[sort.key].value,
+    sort.dir,
+  );
 
   if (rows.length === 0) return <p className="text-sm text-muted">Ainda não há perfumes no SAP nem fichas criadas.</p>;
 
@@ -64,9 +89,12 @@ async function ProductTable() {
       <table className="w-full min-w-[1060px] text-left text-sm">
         <thead className={tableHead}>
           <tr className="border-b-2 border-nevoa">
-            {["Código SAP", "Nome (SAP)", "Preço", "Stock (SAP)", "Ficha da loja", "Destaque", "Na loja", ""].map((h) => (
-              <th key={h} className="px-4 py-3 font-bold">{h}</th>
+            {SORT_KEYS.map((k) => (
+              <th key={k} aria-sort={ariaSort(sort, k)} className="px-4 py-3 font-bold">
+                <SortLink label={SORTS[k].label} col={k} sort={sort} href={sortHref} firstDir={k === "preco" || k === "stock" ? "desc" : "asc"} />
+              </th>
             ))}
+            <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
           </tr>
         </thead>
         <tbody>

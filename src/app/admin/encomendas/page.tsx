@@ -6,14 +6,15 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { formatDayMonth, formatEur } from "@/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
-import { AdminHeader, Avatar, InvoicePill, StatusPill, tableHead } from "@/components/admin/ui";
+import { AdminHeader, Avatar, InvoicePill, SortLink, StatusPill, tableHead } from "@/components/admin/ui";
+import { parseSort, type Sort, type SortDir } from "@/lib/sort";
 import { SearchIcon } from "@/components/ui/icons";
 import { retrySale, setOrderStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Encomendas" };
 
 // Lista e detalhe das encomendas (só leitura da BD). Filtros e encomenda escolhida no URL:
-// ?estado=Pendente  ?q=1048|nome|NIF  ?id=1048
+// ?estado=Pendente  ?q=1048|nome|NIF  ?id=1048  ?ordem=total&dir=desc
 
 const TABS = [
   { value: null, label: "Todas" },
@@ -24,6 +25,21 @@ const TABS = [
 
 const COLS = "grid grid-cols-[0.6fr_0.9fr_2.3fr_0.8fr_0.9fr_1fr_1.2fr] items-center gap-2";
 const time = (d: Date) => d.toLocaleTimeString("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" });
+
+// Colunas que se podem ordenar. A ordenação é feita na BD, por isso as 100 mostradas
+// são as primeiras nessa ordem (ex.: os 100 maiores totais), não as últimas 100 reordenadas.
+const SORTS = {
+  id: { label: "N.º", orderBy: (d: SortDir) => ({ id: d }) },
+  data: { label: "Data", orderBy: (d: SortDir) => ({ createdAt: d }) },
+  cliente: { label: "Cliente", orderBy: (d: SortDir) => ({ user: { name: d } }) },
+  bp: { label: "BP (SAP)", orderBy: (d: SortDir) => ({ user: { sapBusinessPartner: { sort: d, nulls: "last" } } }) },
+  total: { label: "Total", orderBy: (d: SortDir) => ({ total: d }) },
+  estado: { label: "Estado", orderBy: (d: SortDir) => ({ status: d }) },
+  fatura: { label: "Fatura", orderBy: (d: SortDir) => ({ invoiceNo: { sort: d, nulls: "last" } }) },
+} satisfies Record<string, { label: string; orderBy: (d: SortDir) => Prisma.OrderOrderByWithRelationInput }>;
+type SortKey = keyof typeof SORTS;
+const SORT_KEYS = Object.keys(SORTS) as SortKey[];
+const DEFAULT_SORT: Sort<SortKey> = { key: "data", dir: "desc" };
 
 type Search = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -42,6 +58,8 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
   const estado = first(sp.estado) || null;
   const q = first(sp.q).trim().replace(/^#/, "");
   const selectedId = Number(first(sp.id)) || null;
+  const sort = parseSort<SortKey>(sp.ordem, sp.dir, SORT_KEYS, DEFAULT_SORT);
+  const customSort = sort.key !== DEFAULT_SORT.key || sort.dir !== DEFAULT_SORT.dir;
 
   // Pesquisa: n.º da encomenda, nome do cliente ou NIF
   const search: Prisma.OrderWhereInput = q
@@ -59,7 +77,8 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
     db.order.findMany({
       where: { ...search, ...(estado ? { status: estado } : {}) },
       include: { items: true, user: { select: userSelect } },
-      orderBy: { createdAt: "desc" },
+      // Desempate pelo n.º, para a ordem ser sempre a mesma
+      orderBy: [SORTS[sort.key].orderBy(sort.dir), { id: "desc" }],
       take: 100,
     }),
     db.order.groupBy({ by: ["status"], where: search, _count: { _all: true } }),
@@ -72,23 +91,30 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
     orders[0] ||
     null;
 
-  const href = (p: { estado?: string | null; id?: number }) => {
+  const href = (p: { estado?: string | null; id?: number; sort?: Sort }) => {
     const s = new URLSearchParams();
     const e = p.estado === undefined ? estado : p.estado;
     if (e) s.set("estado", e);
     if (q) s.set("q", q);
-    if (p.id) s.set("id", String(p.id));
+    const o = p.sort ?? (customSort ? sort : null);
+    if (o) {
+      s.set("ordem", o.key);
+      s.set("dir", o.dir);
+    }
+    if (p.id ?? (p.sort && selected?.id)) s.set("id", String(p.id ?? selected?.id));
     const str = s.toString();
     return `/admin/encomendas${str ? `?${str}` : ""}`;
   };
 
   return (
     <>
-      <AdminHeader kicker="Loja online · últimas 100" title="Encomendas">
+      <AdminHeader kicker={customSort ? `Loja online · 100 primeiras por ${SORTS[sort.key].label.toLowerCase()}` : "Loja online · últimas 100"} title="Encomendas">
         <Form action="/admin/encomendas" role="search" className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-muted">
           <label htmlFor="procurar" className="sr-only">Procurar encomenda</label>
           <SearchIcon size={18} />
           {estado && <input type="hidden" name="estado" value={estado} />}
+          {customSort && <input type="hidden" name="ordem" value={sort.key} />}
+          {customSort && <input type="hidden" name="dir" value={sort.dir} />}
           <input id="procurar" type="search" name="q" defaultValue={q} placeholder="N.º, cliente ou NIF" className="w-50 border-0 bg-transparent text-sm text-ink focus:outline-none" />
         </Form>
         {/* TODO: exportar CSV ainda não existe (há a API JSON em /api/admin/encomendas) */}
@@ -118,7 +144,17 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
           ) : (
             <div className="flex min-w-[760px] flex-col gap-0.5">
               <div className={`${COLS} px-3 py-2.5 ${tableHead}`}>
-                <span>N.º</span><span>Data</span><span>Cliente</span><span>BP (SAP)</span><span>Total</span><span>Estado</span><span>Fatura</span>
+                {SORT_KEYS.map((k) => (
+                  <span key={k}>
+                    <SortLink
+                      label={SORTS[k].label}
+                      col={k}
+                      sort={sort}
+                      href={(s) => href({ sort: s })}
+                      firstDir={k === "id" || k === "data" || k === "total" ? "desc" : "asc"}
+                    />
+                  </span>
+                ))}
               </div>
               {orders.map((o) => {
                 const on = o.id === selected?.id;

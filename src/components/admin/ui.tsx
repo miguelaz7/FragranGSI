@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import type { Sort, SortDir } from "@/lib/sort";
 
 // Peças de apresentação partilhadas pelo backoffice (visual "pop", DESIGN.md).
 
@@ -62,5 +64,35 @@ export function Avatar({ name, size = "size-8.5" }: { name: string; size?: strin
     <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${size} ${AVATAR_COLORS[h % AVATAR_COLORS.length]}`}>
       {initials}
     </span>
+  );
+}
+
+/** Valor de aria-sort para o cabeçalho de uma coluna. */
+export const ariaSort = (sort: Sort, col: string) =>
+  sort.key === col ? (sort.dir === "asc" ? "ascending" : "descending") : undefined;
+
+/**
+ * Cabeçalho de coluna que ordena a tabela: o primeiro clique usa `firstDir`, o seguinte inverte.
+ * `href` constrói o URL da página com a nova ordem (cada página sabe que filtros tem de manter).
+ */
+export function SortLink({ label, col, sort, href, firstDir = "asc" }: {
+  label: string;
+  col: string;
+  sort: Sort;
+  href: (s: Sort) => string;
+  firstDir?: SortDir;
+}) {
+  const on = sort.key === col;
+  const next: SortDir = on ? (sort.dir === "asc" ? "desc" : "asc") : firstDir;
+  return (
+    <Link
+      href={href({ key: col, dir: next })}
+      scroll={false}
+      title={`Ordenar por ${label} (${next === "asc" ? "crescente" : "decrescente"})`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap uppercase hover:text-ink ${on ? "text-ink" : ""}`}
+    >
+      {label}
+      <span aria-hidden className={on ? "" : "opacity-30"}>{on ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+    </Link>
   );
 }

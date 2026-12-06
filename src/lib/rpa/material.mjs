@@ -52,10 +52,11 @@ export async function criarMaterial({ codigo, nome, ensaio = false, visivel = fa
 
   try {
     passo(`Abrir o material modelo ${MODELO} e carregar em Copy`);
-    const copiar = page.getByRole("button", { name: "Copy", exact: true });
+    // O Copy do cabeçalho (as tabelas têm "Copy" com "LineItem" no id)
+    const copiar = page.getByRole("button", { name: "Copy", exact: true }).and(page.locator(":not([id*='LineItem'])")).first();
     await copiar.waitFor({ timeout: 120_000 });
     await settle(page, 3000);
-    await copiar.click();
+    await copiar.click({ timeout: 120_000 });
     const dialogo = page.getByRole("dialog");
     await dialogo.waitFor({ timeout: 60_000 });
     await settle(page);

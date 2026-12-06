@@ -49,7 +49,7 @@ const items = [
   { href: "/admin/produtos", label: "Produtos", icon: "produtos", ready: true },
   { href: "/admin/encomendas", label: "Encomendas", icon: "encomendas", ready: true },
   { href: "/admin/clientes", label: "Clientes", icon: "clientes", ready: true },
-  { href: "/admin/faturas", label: "Faturas", icon: "faturas", ready: false },
+  { href: "/admin/faturas", label: "Faturas", icon: "faturas", ready: true },
   { href: "/admin/devolucoes", label: "Devoluções", icon: "devolucoes", ready: false },
   { href: "/admin/integracao", label: "Integração", icon: "integracao", ready: true },
 ];

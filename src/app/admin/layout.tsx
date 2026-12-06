@@ -9,16 +9,21 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     // O AnalystProvider guarda as conversas do Analista IA para todo o backoffice
     <AnalystProvider>
-      <div className="flex min-h-screen flex-wrap bg-nevoa text-ink">
-        <AdminSidebar />
+      <div className="flex min-h-screen flex-wrap bg-nevoa text-ink print:bg-white">
+        {/* Na impressão (ex.: fatura) só sai o conteúdo da página */}
+        <div className="contents print:hidden">
+          <AdminSidebar />
+        </div>
         {/* pb-20: espaço para o separador do Analista IA não tapar o fim da página */}
-        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-[clamp(16px,3vw,40px)] pt-7 pb-20">
+        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 px-[clamp(16px,3vw,40px)] pt-7 pb-20 print:p-0">
           {children}
         </main>
       </div>
-      <Suspense>
-        <AnalystWidget />
-      </Suspense>
+      <div className="print:hidden">
+        <Suspense>
+          <AnalystWidget />
+        </Suspense>
+      </div>
     </AnalystProvider>
   );
 }

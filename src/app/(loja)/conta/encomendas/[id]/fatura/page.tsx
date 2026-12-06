@@ -12,7 +12,7 @@ type Params = Promise<{ id: string }>;
 
 export default function FaturaPage({ params }: { params: Params }) {
   return (
-    <div className={`${PAGE} py-8`}>
+    <div className={`${PAGE} py-8 print:p-0`}>
       <Suspense fallback={<p className="text-muted">A ler a fatura do SAP…</p>}>
         <Fatura params={params} />
       </Suspense>

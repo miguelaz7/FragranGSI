@@ -76,3 +76,31 @@ export async function getSapInvoice(billingDocument: string) {
     };
   });
 }
+
+export type SapInvoiceSummary = Awaited<ReturnType<typeof listSapInvoices>>[number];
+
+/**
+ * Faturas da loja no SAP (aba Faturas do backoffice): as criadas pelo nosso utilizador com a
+ * referência do cliente "LOJA-<id>" que o robô põe na encomenda de venda. Só o cabeçalho.
+ */
+export async function listSapInvoices() {
+  const user = process.env.SAP_USER ?? "";
+  return withLog({ system: "SAP", operation: "GET C_BillingDocument_F0797 (lista de faturas)", reference: "Faturas da loja" }, async () => {
+    const { results } = await sapGet<{ results: (Header & { BillingDocumentIsCancelled: boolean })[] }>(SERVICE, "C_BillingDocument_F0797", {
+      $filter: `CreatedByUser eq '${user}' and startswith(PurchaseOrderByCustomer,'LOJA-')`,
+      $top: "500",
+    });
+    return results.map((h) => ({
+      number: h.BillingDocument,
+      date: parseODataDate(h.BillingDocumentDate),
+      customer: h.SoldToParty,
+      orderId: Number(h.PurchaseOrderByCustomer.replace("LOJA-", "")) || null,
+      accountingDocument: h.AccountingDocument,
+      posted: h.AccountingTransferStatus === "C",
+      cancelled: h.BillingDocumentIsCancelled === true,
+      net: Number(h.TotalNetAmount),
+      tax: Number(h.TaxAmount),
+      gross: Number(h.TotalGrossAmount),
+    }));
+  });
+}
