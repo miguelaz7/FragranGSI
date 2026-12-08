@@ -1,10 +1,11 @@
 import "server-only";
 import { revalidateTag } from "next/cache";
 import { withLog } from "@/lib/integration/log";
-import { getSapPriceRecord } from "@/lib/integration/sap-prices";
+import { getSapDiscountRecord, getSapPriceRecord } from "@/lib/integration/sap-prices";
 import { sapMaterialExists } from "@/lib/integration/sap-products";
 import { getSapStock } from "@/lib/integration/sap-stock";
 import { alterarPreco } from "@/lib/rpa/alterar-preco.mjs";
+import { alterarDesconto, criarDesconto } from "@/lib/rpa/desconto.mjs";
 import { criarMaterial } from "@/lib/rpa/material.mjs";
 import { criarPreco } from "@/lib/rpa/preco.mjs";
 import { entradaStock } from "@/lib/rpa/stock.mjs";
@@ -84,6 +85,34 @@ async function runPriceChange({ sapProduct, price }: PriceChange) {
   refreshCatalog();
 }
 
+// --- Desconto / promoção (ficha do produto): condição K004 ---
+
+/** `amount`: EUR por unidade, sem IVA, negativo (0 = terminar). `until`: último dia ou null (sem fim). */
+type DiscountChange = { sapProduct: string; amount: number; until: string | null };
+
+export function changeDiscountViaRpa(change: DiscountChange) {
+  return enqueue(() => runDiscountChange(change));
+}
+
+async function runDiscountChange({ sapProduct, amount, until }: DiscountChange) {
+  const reference = `Desconto ${sapProduct}`;
+  const retry = { action: "desconto-sap-rpa", payload: { sapProduct, amount, until } satisfies DiscountChange };
+  const current = await getSapDiscountRecord(sapProduct, reference);
+  // Já está assim (ex.: "Tentar novamente" depois de um timeout)
+  if (current && current.valor === amount && (amount === 0 || current.ate === until)) return;
+  if (!current && amount === 0) return; // não há promoção para terminar
+
+  if (current) {
+    // Terminar = valor 0 (a data fica); alterar = novo valor e nova data de fim
+    await rpaStep(reference, retry, amount === 0 ? "terminar desconto K004 (Manage Prices - Sales)" : "alterar desconto K004 (Manage Prices - Sales)", () =>
+      alterarDesconto({ codigo: sapProduct, registo: current.registo, atual: current.valor, valor: amount, ate: amount === 0 ? undefined : until }),
+    );
+  } else {
+    await rpaStep(reference, retry, "criar desconto K004 (Manage Prices - Sales)", () => criarDesconto({ codigo: sapProduct, valor: amount, ate: until }));
+  }
+  refreshCatalog();
+}
+
 // --- Entrada de stock (ficha do produto) ---
 
 type StockEntry = { sapProduct: string; quantity: number; expected: number };
@@ -111,6 +140,10 @@ export async function retryProductRpa(payload: unknown) {
 
 export async function retryPriceRpa(payload: unknown) {
   await changePriceViaRpa(payload as PriceChange);
+}
+
+export async function retryDiscountRpa(payload: unknown) {
+  await changeDiscountViaRpa(payload as DiscountChange);
 }
 
 export async function retryStockRpa(payload: unknown) {

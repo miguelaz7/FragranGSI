@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatEur } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/catalog";
 import { familyStyle, shortNotes } from "@/lib/design";
 import Bottle from "@/components/Bottle";
 import { StockBadge } from "@/components/ui/Pill";
 import { QuickAdd } from "./QuickAdd";
+import { DiscountSticker, Price } from "./Price";
 
 // Cartão de produto: nome, preço e stock vêm do catálogo da loja (SAP); família e
 // notas vêm da ficha local. A cor do fundo e do frasco segue a
@@ -23,6 +23,9 @@ export function ProductCard({ product, badge }: { product: CatalogProduct; badge
         <span className="absolute top-1.5 left-1.5">
           {badge ?? <StockBadge status={product.stockStatus} />}
         </span>
+        <span className="absolute top-1.5 right-1.5">
+          <DiscountSticker discount={product.discount} />
+        </span>
         <Bottle code={product.sapProduct} width={160} className={`mb-1.5 ${out ? "opacity-55" : ""}`} />
       </Link>
       <div className="flex flex-col gap-1 rounded-[20px] bg-white p-4">
@@ -32,9 +35,7 @@ export function ProductCard({ product, badge }: { product: CatalogProduct; badge
         </Link>
         {info && <span className="text-[13px] text-muted">{shortNotes(info)}</span>}
         <div className="mt-2.5 flex min-h-11 items-center justify-between gap-3">
-          <span className="text-[19px] font-extrabold">
-            {product.price !== null ? formatEur(product.price) : <span className="text-sm font-normal text-muted">Preço indisponível</span>}
-          </span>
+          <Price product={product} />
           {out ? (
             // TODO: "Avisa-me" ainda não existe (aviso de reposição); por agora abre o produto
             <Link href={href} className="btn-lift inline-flex h-11 items-center rounded-full border-2 border-ink px-4 text-[13px] font-extrabold">

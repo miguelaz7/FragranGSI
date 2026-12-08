@@ -1,6 +1,6 @@
 import "server-only";
 import { withLog } from "./log";
-import { parseODataDate, sapGet } from "./sap";
+import { parseODataDate, sapConfig, sapGet } from "./sap";
 
 // Leitura de uma fatura do SAP (OData, só GET), no serviço da app Fiori "Manage Billing
 // Documents". Serve para mostrar a fatura na loja e no backoffice. (O PDF oficial do SAP
@@ -30,8 +30,9 @@ type Item = {
   BillingDocumentItemText: string;
   BillingQuantity: string;
   BillingQuantityUnit: string;
-  NetAmount: string;
+  ItemNetAmountOfBillingDoc: string; // valor líquido da linha, já com descontos (K004)
   TaxAmount: string;
+  PricingDate: string;
   ReferenceSDDocument: string;
   SalesDocument: string;
 };
@@ -69,6 +70,8 @@ export async function getSapInvoice(billingDocument: string) {
           text: i.BillingDocumentItemText,
           quantity: Number(i.BillingQuantity),
           unit: i.BillingQuantityUnit,
+          net: Number(i.ItemNetAmountOfBillingDoc),
+          pricingDate: parseODataDate(i.PricingDate),
           tax: Number(i.TaxAmount),
           delivery: i.ReferenceSDDocument,
           salesOrder: i.SalesDocument,
@@ -103,4 +106,38 @@ export async function listSapInvoices() {
       gross: Number(h.TotalGrossAmount),
     }));
   });
+}
+
+/**
+ * Preço de tabela (PR00, sem IVA) de cada material num dia: o que estava em vigor na data
+ * de preço da fatura. Serve para mostrar o desconto da linha (PR00 × qtd − valor líquido),
+ * porque a fatura do SAP só traz o valor já com o desconto. Map vazio se a leitura falhar.
+ */
+export async function listPricesOn(materials: string[], day: Date): Promise<Map<string, number>> {
+  const { salesOrg, channel } = sapConfig();
+  const unique = [...new Set(materials)];
+  if (unique.length === 0) return new Map();
+  try {
+    const { results } = await withLog({ system: "SAP", operation: "GET C_SlsPricingConditionRecordTP (PR00 da fatura)", reference: unique.join(", ") }, () =>
+      sapGet<{ results: { Material: string; ConditionRateValue: string; ConditionValidityStartDate: string; ConditionValidityEndDate: string; IsActiveEntity: boolean }[] }>(
+        "SD_PRICING_CONDITIONRECORD_SRV",
+        "C_SlsPricingConditionRecordTP",
+        {
+          $filter:
+            `ConditionTable eq '304' and ConditionType eq 'PR00' and SalesOrganization eq '${salesOrg}'` +
+            ` and DistributionChannel eq '${channel}' and (${unique.map((m) => `Material eq '${m}'`).join(" or ")})`,
+          $top: "200",
+        },
+      ),
+    );
+    const out = new Map<string, number>();
+    for (const r of results) {
+      if (r.IsActiveEntity && parseODataDate(r.ConditionValidityStartDate) <= day && parseODataDate(r.ConditionValidityEndDate) >= day) {
+        out.set(r.Material, Number(r.ConditionRateValue));
+      }
+    }
+    return out;
+  } catch {
+    return new Map();
+  }
 }

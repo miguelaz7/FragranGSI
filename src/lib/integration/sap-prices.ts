@@ -38,3 +38,30 @@ export async function getSapPriceRecord(sapProduct: string, reference: string) {
     return valid ? { registo: valid.ConditionRecord, valor: Number(valid.ConditionRateValue) } : null;
   });
 }
+
+/**
+ * Desconto K004 ativo e válido hoje: nº do registo, valor por unidade (negativo, sem IVA; 0 =
+ * promoção terminada) e último dia ("AAAA-MM-DD", null = sem fim). null se não houver.
+ */
+export async function getSapDiscountRecord(sapProduct: string, reference: string) {
+  const { salesOrg, channel } = sapConfig();
+  return withLog({ system: "SAP", operation: "GET C_SlsPricingConditionRecordTP (K004)", reference }, async () => {
+    const { results } = await sapGet<{ results: PriceRecord[] }>("SD_PRICING_CONDITIONRECORD_SRV", "C_SlsPricingConditionRecordTP", {
+      $filter:
+        `ConditionTable eq '304' and ConditionType eq 'K004' and SalesOrganization eq '${salesOrg}'` +
+        ` and DistributionChannel eq '${channel}' and Material eq '${sapProduct}'`,
+      $top: "10",
+    });
+    const now = sapToday();
+    const valid = results.find(
+      (r) => r.IsActiveEntity === true && parseODataDate(r.ConditionValidityStartDate) <= now && parseODataDate(r.ConditionValidityEndDate) >= now,
+    );
+    if (!valid) return null;
+    const end = parseODataDate(valid.ConditionValidityEndDate);
+    return {
+      registo: valid.ConditionRecord,
+      valor: Number(valid.ConditionRateValue),
+      ate: end.getUTCFullYear() < 9999 ? end.toISOString().slice(0, 10) : null,
+    };
+  });
+}

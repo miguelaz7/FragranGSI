@@ -112,6 +112,7 @@ async function Cart() {
                     {p && (
                       <span className="text-sm text-muted">
                         {p.info && `${p.info.sizeMl} ml · `}{p.price !== null && `${formatEur(p.price)} cada`}
+                        {p.listPrice !== null && <> · <span className="line-through">{formatEur(p.listPrice)}</span> <span className="font-bold text-violeta">−{p.discount?.pct}%</span></>}
                       </span>
                     )}
                     {line.problem ? (

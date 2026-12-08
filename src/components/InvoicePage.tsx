@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
-import { getSapInvoice } from "@/lib/integration/sap-invoices";
+import { getSapInvoice, listPricesOn } from "@/lib/integration/sap-invoices";
 import { InvoiceView } from "@/components/InvoiceView";
 
 // Conteúdo das páginas da fatura (loja e backoffice). `ownerId`: na loja, só o dono da
@@ -26,5 +26,8 @@ export async function InvoicePage({ orderId, ownerId }: { orderId: number; owner
   }
   if (!invoice) notFound();
 
-  return <InvoiceView invoice={invoice} customer={order.user} lines={order.items} orderId={order.id} paidAt={order.createdAt} />;
+  // Preço de tabela (PR00) na data de preço, para mostrar o desconto de cada linha
+  const listPrices = await listPricesOn(invoice.items.map((i) => i.material), invoice.items[0]?.pricingDate ?? invoice.date);
+
+  return <InvoiceView invoice={invoice} customer={order.user} listPrices={listPrices} orderId={order.id} paid={{ at: order.createdAt, amount: order.total }} />;
 }

@@ -18,7 +18,9 @@ export type StockStatus = "ok" | "low" | "out";
 export type CatalogProduct = {
   sapProduct: string;
   name: string;
-  price: number | null; // preço de venda COM IVA (PR00 do SAP × 1,19); null se não houver preço válido
+  price: number | null; // preço de venda COM IVA (PR00 + desconto K004, × 1,19); null se não houver preço válido
+  listPrice: number | null; // preço COM IVA antes do desconto (só quando há desconto), para mostrar riscado
+  discount: { pct: number; until: string | null } | null; // desconto K004 válido hoje (until = último dia, "2026-12-13")
   currency: string;
   stock: number; // stock de utilização livre no SAP (ainda sem descontar as vendas)
   stockStatus: StockStatus;
@@ -26,7 +28,7 @@ export type CatalogProduct = {
   info: Omit<ProductInfo, "sapProduct"> | null;
 };
 
-/** Produto do backoffice. `sapStock` = `stock` (os dois vêm do SAP); `netPrice` = PR00 sem IVA. */
+/** Produto do backoffice. `sapStock` = `stock` (os dois vêm do SAP); `netPrice` = PR00 sem IVA (sem o desconto). */
 export type AdminProduct = CatalogProduct & { sapStock: number; netPrice: number | null };
 
 const LOW_STOCK = 5; // a partir daqui mostra "Últimas unidades"
@@ -37,7 +39,8 @@ type SapStock = { Material: string; InventoryStockType: string; MatlWrhsStkQtyIn
 type SapPrice = {
   Material: string;
   ConditionRateValue: string;
-  ConditionRateValueUnit: string;
+  ConditionRateValueUnit: string; // "EUR" (valor por unidade) ou "%"
+  ConditionQuantity?: string;
   ConditionValidityStartDate: string; // "/Date(1775779200000)/"
   ConditionValidityEndDate: string;
   IsActiveEntity: boolean;
@@ -87,6 +90,35 @@ async function fetchSapPrices() {
   );
 }
 
+// Descontos (promoções): condição K004 "Material" do SAP, criada em Manage Prices - Sales
+// com validade de/até. Neste sistema a K004 é um valor por unidade (cálculo "Quantity"),
+// negativo: ex. −5,21 EUR por EA = 10% de 52,10. O SAP soma-a ao PR00 na encomenda de
+// venda, por isso a loja faz a mesma conta para o preço bater com a fatura.
+// Se esta leitura falhar, o catálogo continua, só sem descontos.
+async function fetchSapDiscounts() {
+  const { prefix, salesOrg, channel } = sapConfig();
+  return withLog({ system: "SAP", operation: "GET C_SlsPricingConditionRecordTP (K004)", reference: "Descontos" }, () =>
+    sapGet<{ results: SapPrice[] }>("SD_PRICING_CONDITIONRECORD_SRV", "C_SlsPricingConditionRecordTP", {
+      $filter:
+        `ConditionTable eq '304' and ConditionType eq 'K004' and SalesOrganization eq '${salesOrg}'` +
+        ` and DistributionChannel eq '${channel}' and startswith(Material,'${prefix}')`,
+      $top: "1000",
+    }),
+  ).catch(() => ({ results: [] as SapPrice[] }));
+}
+
+/** Registo ativo e válido no dia `today` (dia do SAP)? */
+const validOn = (r: SapPrice, today: Date) =>
+  r.IsActiveEntity && parseODataDate(r.ConditionValidityStartDate) <= today && parseODataDate(r.ConditionValidityEndDate) >= today;
+
+/** Preço sem IVA depois do desconto K004 (€ por unidade ou %); nunca abaixo de 0. */
+function applyDiscount(net: number, d: SapPrice) {
+  const value = Number(d.ConditionRateValue);
+  const perUnit = Number(d.ConditionQuantity || 1) || 1;
+  const after = d.ConditionRateValueUnit === "%" ? net * (1 + value / 100) : net + value / perUnit;
+  return Math.max(0, Math.round(after * 100) / 100);
+}
+
 /**
  * Lê o catálogo do backoffice. Guardado em cache durante cerca de 1 minuto
  * ("minutes"), para não repetir os pedidos em cada visita; o stock tem de voltar
@@ -99,10 +131,11 @@ export async function getCatalog(): Promise<AdminProduct[]> {
   cacheTag("catalogo");
 
   // Os pedidos são independentes: correm em paralelo
-  const [products, stock, prices, infos] = await Promise.all([
+  const [products, stock, prices, discounts, infos] = await Promise.all([
     fetchSapProducts(),
     fetchSapStock(),
     fetchSapPrices(),
+    fetchSapDiscounts(),
     db.productInfo.findMany(),
   ]);
 
@@ -117,10 +150,13 @@ export async function getCatalog(): Promise<AdminProduct[]> {
   const now = sapToday(); // dia de hoje no SAP (as validades são datas, sem hora)
   const priceBy = new Map<string, { value: number; currency: string }>();
   for (const p of prices.results) {
-    if (!p.IsActiveEntity) continue;
-    if (parseODataDate(p.ConditionValidityStartDate) > now || parseODataDate(p.ConditionValidityEndDate) < now) continue;
+    if (!validOn(p, now)) continue;
     priceBy.set(p.Material, { value: Number(p.ConditionRateValue), currency: p.ConditionRateValueUnit });
   }
+
+  // Desconto K004 válido hoje, por material (só conta se baixar o preço)
+  const discountBy = new Map<string, SapPrice>();
+  for (const d of discounts.results) if (validOn(d, now) && Number(d.ConditionRateValue) < 0) discountBy.set(d.Material, d);
 
   const infoBy = new Map(infos.map(({ sapProduct, ...info }) => [sapProduct, info]));
 
@@ -128,11 +164,22 @@ export async function getCatalog(): Promise<AdminProduct[]> {
     .map((p) => {
       const qty = stockBy.get(p.Product) ?? 0;
       const price = priceBy.get(p.Product);
+      const d = price ? discountBy.get(p.Product) : undefined;
+      const net = price && d ? applyDiscount(price.value, d) : price?.value;
+      const end = d ? parseODataDate(d.ConditionValidityEndDate) : null;
       return {
         sapProduct: p.Product,
         name: p.ProductDescription || p.Product,
-        // O PR00 é o preço sem IVA; a loja mostra-o com o IVA que o SAP vai faturar (lib/vat.ts)
-        price: price ? grossFromNet(price.value) : null,
+        // O PR00 (+ K004) é o preço sem IVA; a loja mostra-o com o IVA que o SAP vai faturar (lib/vat.ts)
+        price: net != null ? grossFromNet(net) : null,
+        listPrice: price && d ? grossFromNet(price.value) : null,
+        discount:
+          price && d && net != null
+            ? {
+                pct: Math.round((1 - net / price.value) * 100),
+                until: end && end.getUTCFullYear() < 9999 ? end.toISOString().slice(0, 10) : null,
+              }
+            : null,
         netPrice: price?.value ?? null,
         currency: price?.currency ?? "EUR",
         stock: qty,

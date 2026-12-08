@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { findPhotoFor, savePhoto } from "@/lib/photos";
-import { addStockViaRpa, changePriceViaRpa, createProductViaRpa } from "@/lib/rpa-products";
+import { addStockViaRpa, changeDiscountViaRpa, changePriceViaRpa, createProductViaRpa } from "@/lib/rpa-products";
+import { getSapPriceRecord } from "@/lib/integration/sap-prices";
+import { sapToday } from "@/lib/integration/sap";
 import { netFromGross } from "@/lib/vat";
 import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 
@@ -145,4 +147,40 @@ export async function changePrice(_prev: PriceFormState, fd: FormData): Promise<
   const net = netFromGross(Number(price.toFixed(2)));
   after(() => changePriceViaRpa({ sapProduct, price: net }).catch(() => {}));
   return { ok: true, message: "O robô está a gravar o preço no SAP (cerca de 1 min). Acompanha no monitor de integração." };
+}
+
+export type DiscountFormState = { ok: boolean; message: string } | null;
+
+/**
+ * Promoção: desconto em % até uma data (ou sem fim). A K004 do SAP só aceita um valor por
+ * unidade, por isso a % é convertida em EUR a partir do PR00 atual (10% de 52,10 = −5,21).
+ * "Terminar" põe o desconto a 0. O robô grava no Manage Prices - Sales, em segundo plano.
+ */
+export async function changeDiscount(_prev: DiscountFormState, fd: FormData): Promise<DiscountFormState> {
+  const sapProduct = text(fd, "sapProduct");
+  if (fd.get("terminar") === "1") {
+    after(() => changeDiscountViaRpa({ sapProduct, amount: 0, until: null }).catch(() => {}));
+    return { ok: true, message: "O robô está a terminar a promoção no SAP (cerca de 1 min). Acompanha no monitor de integração." };
+  }
+
+  const pct = Number(text(fd, "pct").replace(",", "."));
+  if (!(Number.isInteger(pct) && pct >= 1 && pct <= 90)) return { ok: false, message: "Indica uma percentagem inteira entre 1 e 90." };
+  const until = text(fd, "until") || null;
+  const today = sapToday().toISOString().slice(0, 10);
+  if (until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || until < today)) return { ok: false, message: "A data de fim tem de ser hoje ou depois." };
+
+  let pr00: Awaited<ReturnType<typeof getSapPriceRecord>>;
+  try {
+    pr00 = await getSapPriceRecord(sapProduct, `Desconto ${sapProduct}`);
+  } catch {
+    return { ok: false, message: "Não foi possível ler o preço no SAP. Tenta outra vez daqui a pouco." };
+  }
+  if (!pr00) return { ok: false, message: "Este perfume ainda não tem preço (PR00): cria o preço primeiro." };
+
+  const amount = -Math.round(pr00.valor * pct) / 100; // EUR por unidade, sem IVA
+  after(() => changeDiscountViaRpa({ sapProduct, amount, until }).catch(() => {}));
+  return {
+    ok: true,
+    message: `O robô está a gravar o desconto de ${pct}% (${amount.toFixed(2).replace(".", ",")} € por unidade, sem IVA) no SAP (cerca de 1 min). Acompanha no monitor de integração.`,
+  };
 }

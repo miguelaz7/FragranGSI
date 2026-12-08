@@ -68,7 +68,27 @@ export async function openFiori(hash, { visivel = false, pdf = false } = {}) {
   }
   // Depois do login o Fiori abre a página inicial: voltar ao endereço da app
   await page.goto(url, { timeout: 90_000 });
+  // Cada robô fecha com browser.close(): antes disso, terminar a sessão no SAP. Sem logout,
+  // cada execução deixava uma sessão aberta no servidor até expirar, e com muitas o Fiori
+  // chegou a recusar logins (07/12).
+  const fecharBrowser = browser.close.bind(browser);
+  browser.close = async () => {
+    await terminarSessao(page);
+    return fecharBrowser();
+  };
   return { browser, page };
+}
+
+/**
+ * Logout: o endereço de logoff do SAP termina a sessão do utilizador no servidor (e apaga
+ * os cookies dela). Se falhar, não impede o robô de acabar: a sessão expira sozinha.
+ */
+async function terminarSessao(page) {
+  if (page.isClosed()) return;
+  const resposta = await page
+    .goto(`${new URL(SAP_BASE_URL).origin}/sap/public/bc/icf/logoff`, { timeout: 15_000 })
+    .catch(() => null);
+  if (!resposta || resposta.status() >= 400) console.log("  (logout no SAP falhou: a sessão expira sozinha)");
 }
 
 /**

@@ -104,6 +104,7 @@ async function ProductTable({ searchParams }: { searchParams: Search }) {
               <td className="px-4 py-3 font-bold">{sap ? sap.name : <span className="text-muted">Ainda não existe no SAP</span>}</td>
               <td className="px-4 py-3">
                 {sap?.price != null ? formatEur(sap.price) : sap ? <span className="text-erro">Sem preço PR00</span> : "—"}
+                {sap?.discount && <span className="ml-1.5 rounded-full bg-lima px-2 py-0.5 text-xs font-extrabold">−{sap.discount.pct}%</span>}
               </td>
               <td className="px-4 py-3 tabular-nums">
                 {!sap ? "—" : sap.stock <= 0 ? <span className="font-semibold text-erro">Esgotado</span> : sap.stockStatus === "low" ? <span className="font-semibold text-[#B45309]">{sap.stock} un.</span> : `${sap.stock} un.`}

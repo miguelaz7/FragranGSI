@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { sapGet } from "@/lib/integration/sap";
 import { withLog } from "@/lib/integration/log";
 import { retryCustomerSapRpa, retryCustomerSapUpdateRpa } from "@/lib/customers";
-import { retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
+import { retryDiscountRpa, retryPriceRpa, retryProductRpa, retryStockRpa } from "@/lib/rpa-products";
 import { retrySaleRpa } from "@/lib/sales";
 import { getCatalog } from "@/lib/catalog";
 import { modoDemo, setModoDemo } from "@/lib/rpa/fiori.mjs";
@@ -26,6 +26,7 @@ const RETRY_HANDLERS: Record<string, (payload: unknown) => Promise<void>> = {
   "cliente-sap-dados-rpa": retryCustomerSapUpdateRpa,
   "produto-sap-rpa": retryProductRpa,
   "preco-sap-rpa": retryPriceRpa,
+  "desconto-sap-rpa": retryDiscountRpa,
   "stock-sap-rpa": retryStockRpa,
   "venda-sap-rpa": retrySaleRpa,
 };

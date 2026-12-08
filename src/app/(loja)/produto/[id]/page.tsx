@@ -11,6 +11,7 @@ import { ProductGallery } from "@/components/loja/ProductGallery";
 import { CatalogError } from "@/components/loja/CatalogError";
 import { AddToCart } from "@/components/loja/AddToCart";
 import { Accent } from "@/components/ui/Title";
+import { Price } from "@/components/loja/Price";
 import { ArrowIcon } from "@/components/ui/icons";
 
 export const metadata: Metadata = { title: "Perfume" };
@@ -119,7 +120,7 @@ async function Product({ params }: { params: PageProps<"/produto/[id]">["params"
           <div className="flex flex-wrap items-baseline gap-3">
             {product.price !== null ? (
               <>
-                <span className="font-display text-[44px] font-extrabold tracking-[-0.03em]">{formatEur(product.price)}</span>
+                <Price product={product} size="lg" />
                 <span className="text-sm text-muted">
                   IVA incluído{info && info.sizeMl > 0 && ` · ${formatEur(product.price / info.sizeMl)} / ml`}
                 </span>

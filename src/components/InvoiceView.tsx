@@ -1,32 +1,46 @@
 import type { SapInvoice } from "@/lib/integration/sap-invoices";
 import { formatEur } from "@/lib/format";
 import { COMPANY, formatNif, invoiceDocNumber } from "@/lib/company";
-import { VAT_RATE, netFromGross } from "@/lib/vat";
+import { VAT_RATE } from "@/lib/vat";
 import { PrintButton } from "@/components/PrintButton";
 
 // Fatura-recibo da loja, com o aspeto de uma fatura portuguesa: emitente com os dados legais
 // (lib/company.ts), cliente, linhas, resumo do IVA, totais e pagamento. Os valores vêm do SAP
-// (nº, data, totais, IVA, documento contabilístico); as linhas vêm da encomenda da loja.
+// (nº, data, linhas, totais, IVA, documento contabilístico). O desconto de cada linha (K004)
+// = PR00 em vigor na data de preço × qtd − valor líquido da linha no SAP (`listPrices`).
 // O IVA é o que o SAP aplicou (19%, ver lib/vat.ts). Sem ATCUD/QR code nem software
 // certificado, por isso o rodapé diz que não tem validade fiscal.
 // Imprime-se (ou guarda-se em PDF) pelo browser: os layouts escondem o resto da página.
 
 type Customer = { name: string; address: string | null; postalCode: string | null; city: string | null; nif: string | null };
-type Line = { sapProduct: string; name: string; quantity: number; unitPrice: number };
 
 const fmtDate = (d: Date, tz = "UTC") => d.toLocaleDateString("pt-PT", { timeZone: tz }); // datas do SAP: dia, sem hora
 const head = "text-[10.5px] font-extrabold tracking-[0.1em] text-muted uppercase";
 const cell = "py-2.5 px-2 first:pl-0 last:pr-0";
 
-export function InvoiceView({ invoice, customer, lines, orderId, paidAt }: {
+export function InvoiceView({ invoice, customer, listPrices, orderId, paid }: {
   invoice: NonNullable<SapInvoice>;
   customer: Customer;
-  lines: Line[];
+  listPrices: Map<string, number>; // PR00 sem IVA por material, na data de preço
   orderId: number;
-  paidAt: Date;
+  paid: { at: Date; amount: number }; // o que a loja cobrou no checkout
 }) {
   const docNumber = invoiceDocNumber(invoice.number, invoice.date);
   const vat = `${Math.round(VAT_RATE * 100)}%`;
+  const cents = (n: number) => Math.round(n * 100) / 100;
+
+  // Linhas do SAP. Sem o PR00 (leitura falhou), o preço unitário é o líquido e não há desconto
+  const lines = invoice.items.map((i) => {
+    const list = listPrices.get(i.material);
+    const gross = list != null ? cents(list * i.quantity) : i.net;
+    const discount = cents(Math.max(0, gross - i.net));
+    return { ...i, unit: list ?? (i.quantity ? i.net / i.quantity : i.net), gross, discount };
+  });
+  const totalGross = cents(lines.reduce((n, l) => n + l.gross, 0));
+  const totalDiscount = cents(lines.reduce((n, l) => n + l.discount, 0));
+  const hasDiscount = totalDiscount > 0;
+  // A loja cobrou outro valor (ex.: o desconto mudou entre a compra e a venda no SAP)
+  const paidDiff = cents(paid.amount - invoice.gross);
 
   return (
     <article className="invoice-print mx-auto flex w-full max-w-[860px] flex-col gap-8 rounded-[20px] bg-white px-[clamp(22px,5vw,52px)] py-[clamp(24px,5vw,48px)] text-[13.5px] leading-snug text-ink shadow-[0_10px_40px_rgba(22,18,29,.08)] print:max-w-none print:rounded-none print:p-0 print:shadow-none print:[print-color-adjust:exact]">
@@ -83,28 +97,29 @@ export function InvoiceView({ invoice, customer, lines, orderId, paidAt }: {
             <th className={`${cell} ${head} text-right`}>Qtd.</th>
             <th className={`${cell} ${head}`}>Un.</th>
             <th className={`${cell} ${head} text-right`}>Preço unit.</th>
+            {hasDiscount && <th className={`${cell} ${head} text-right`}>Desconto</th>}
             <th className={`${cell} ${head} text-right`}>IVA</th>
             <th className={`${cell} ${head} text-right`}>Valor</th>
           </tr>
         </thead>
         <tbody>
-          {lines.map((l) => {
-            const unit = netFromGross(l.unitPrice);
-            return (
-              <tr key={l.sapProduct} className="border-b border-linha break-inside-avoid">
-                <td className={`${cell} font-mono text-xs`}>{l.sapProduct}</td>
-                <td className={`${cell} font-semibold`}>{l.name}</td>
-                <td className={`${cell} text-right tabular-nums`}>{l.quantity}</td>
-                <td className={cell}>UN</td>
-                <td className={`${cell} text-right tabular-nums`}>{formatEur(unit)}</td>
-                <td className={`${cell} text-right tabular-nums`}>{vat}</td>
-                <td className={`${cell} text-right font-semibold tabular-nums`}>{formatEur(unit * l.quantity)}</td>
-              </tr>
-            );
-          })}
+          {lines.map((l) => (
+            <tr key={l.item} className="border-b border-linha break-inside-avoid">
+              <td className={`${cell} font-mono text-xs`}>{l.material}</td>
+              <td className={`${cell} font-semibold`}>{l.text}</td>
+              <td className={`${cell} text-right tabular-nums`}>{l.quantity}</td>
+              <td className={cell}>UN</td>
+              <td className={`${cell} text-right tabular-nums`}>{formatEur(l.unit)}</td>
+              {hasDiscount && <td className={`${cell} text-right tabular-nums`}>{l.discount > 0 ? `−${formatEur(l.discount)}` : "—"}</td>}
+              <td className={`${cell} text-right tabular-nums`}>{vat}</td>
+              <td className={`${cell} text-right font-semibold tabular-nums`}>{formatEur(l.net)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
-      <p className="-mt-6 text-xs text-muted">Preços sem IVA. Bens colocados à disposição do cliente na data de emissão.</p>
+      <p className="-mt-6 text-xs text-muted">
+        Preços sem IVA{hasDiscount && "; valor já com o desconto da promoção"}. Bens colocados à disposição do cliente na data de emissão.
+      </p>
 
       {/* Resumo do IVA, pagamento e totais */}
       <section className="flex flex-wrap items-start justify-between gap-6 break-inside-avoid">
@@ -128,12 +143,19 @@ export function InvoiceView({ invoice, customer, lines, orderId, paidAt }: {
           </table>
           <div className="flex max-w-[360px] items-center gap-3 rounded-[14px] bg-entregue-bg px-4 py-3 text-entregue">
             <span className="font-display text-lg font-extrabold">Pago</span>
-            <span className="text-[12.5px]">Loja online · {fmtDate(paidAt, "Europe/Lisbon")} · {formatEur(invoice.gross)}</span>
+            <span className="text-[12.5px]">Loja online · {fmtDate(paid.at, "Europe/Lisbon")} · {formatEur(paid.amount)}</span>
           </div>
+          {paidDiff !== 0 && (
+            <p className="max-w-[360px] rounded-[14px] bg-pendente-bg px-4 py-3 text-[12.5px] text-pendente">
+              O valor pago na loja ({formatEur(paid.amount)}) difere do faturado ({formatEur(invoice.gross)}) em{" "}
+              <strong>{formatEur(Math.abs(paidDiff))}</strong>{paidDiff > 0 ? ", a devolver ao cliente" : ", em falta"}.
+            </p>
+          )}
         </div>
         <dl className="ml-auto grid w-full max-w-[320px] grid-cols-[1fr_auto] gap-x-6 gap-y-1.5">
-          <dt className="text-muted">Total ilíquido</dt><dd className="text-right tabular-nums">{formatEur(invoice.net)}</dd>
-          <dt className="text-muted">Descontos</dt><dd className="text-right tabular-nums">{formatEur(0)}</dd>
+          <dt className="text-muted">Total ilíquido</dt><dd className="text-right tabular-nums">{formatEur(totalGross)}</dd>
+          <dt className="text-muted">Descontos</dt><dd className="text-right tabular-nums">{totalDiscount > 0 ? `−${formatEur(totalDiscount)}` : formatEur(0)}</dd>
+          <dt className="text-muted">Total líquido</dt><dd className="text-right tabular-nums">{formatEur(invoice.net)}</dd>
           <dt className="text-muted">Total IVA</dt><dd className="text-right tabular-nums">{formatEur(invoice.tax)}</dd>
           <div className="col-span-2 mt-2 flex items-center justify-between gap-4 rounded-[14px] bg-ink px-4 py-3">
             <dt className="text-xs font-extrabold tracking-[0.08em] text-lima uppercase">Total ({invoice.currency})</dt>
