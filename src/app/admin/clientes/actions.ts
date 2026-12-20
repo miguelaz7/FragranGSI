@@ -7,7 +7,6 @@ import { hashPassword } from "@/lib/auth";
 import { deleteCustomer, registerCustomer, updateCustomer } from "@/lib/customers";
 import { normalizeCustomer, validateCustomer, validatePassword } from "@/lib/customer-validation";
 
-// TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
 export type CustomerFormState = { ok?: boolean; message: string; errors?: Record<string, string> } | null;
 

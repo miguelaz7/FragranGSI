@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { customerSelect, toCustomerJson } from "../select";
 
 // GET /api/admin/clientes/{id} — um cliente e as suas encomendas.
-// TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET(_req: Request, ctx: RouteContext<"/api/admin/clientes/[id]">) {
   await connection();
   const { id } = await ctx.params;

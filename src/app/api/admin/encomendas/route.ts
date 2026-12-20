@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 
 // GET /api/admin/encomendas — encomendas com linhas e cliente.
 // Filtros: ?status=Pendente|Enviada|Entregue  ?demo=false  ?limit=50
-// TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET(req: Request) {
   await connection();
   const params = new URL(req.url).searchParams;

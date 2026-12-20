@@ -2,7 +2,6 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 
 // GET /api/admin/encomendas/{id} — uma encomenda (ex.: /api/admin/encomendas/1048).
-// TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET(_req: Request, ctx: RouteContext<"/api/admin/encomendas/[id]">) {
   await connection();
   const id = Number((await ctx.params).id);

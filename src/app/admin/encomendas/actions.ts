@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { retrySaleRpa } from "@/lib/sales";
 
 // Ações do detalhe da encomenda no backoffice.
-// TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
 const ESTADOS = ["Pendente", "Enviada", "Entregue"];
 

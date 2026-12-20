@@ -16,7 +16,6 @@ import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 // também no SAP o material, o primeiro preço e o stock inicial (saveProduct, modo "novo").
 // Todas as escritas no SAP são feitas pelo Fiori (RPA, src/lib/rpa-products.ts): demoram,
 // por isso correm depois de responder (after) e o progresso fica no monitor de integração.
-// TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
 export type ProductFormState = { ok: boolean; message: string; errors?: Record<string, string> } | null;
 

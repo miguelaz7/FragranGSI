@@ -4,7 +4,6 @@ import { customerSelect, toCustomerJson } from "./select";
 
 // GET /api/admin/clientes — clientes da BD local com o nº de parceiro no SAP.
 // ?demo=false esconde os clientes de demonstração.
-// TODO(admin): só para admin (o /admin ainda está aberto, ver CLAUDE.md).
 export async function GET(req: Request) {
   await connection();
   const demo = new URL(req.url).searchParams.get("demo");

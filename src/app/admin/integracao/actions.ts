@@ -13,7 +13,6 @@ import { modoDemo, setModoDemo } from "@/lib/rpa/fiori.mjs";
 
 // Ações do monitor de integração. Os erros não são relançados: cada chamada
 // já fica registada no IntegrationLog por withLog() e aparece na tabela.
-// TODO(admin): confirmar que quem chama é admin (getCurrentUser) antes de executar.
 
 // "Tentar novamente": cada operação repetível tem aqui a sua função,
 // identificada pelo retryAction guardado no registo do erro.
