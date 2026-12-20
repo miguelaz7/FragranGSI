@@ -149,7 +149,7 @@ async function Checkout({ searchParams }: { searchParams: Search }) {
         </div>
         <label className="flex items-start gap-2.5 text-sm leading-normal text-muted-claro">
           <input type="checkbox" name="terms" required className="mt-0.5 size-5 shrink-0 accent-lima" />
-          Li e aceito os termos e condições e a política de devoluções.
+          Li e aceito os termos e condições.
         </label>
         <PayButton total={cart.total} disabled={!cart.canCheckout} />
         <span className="text-[13px] leading-normal text-muted-escuro">

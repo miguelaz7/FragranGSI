@@ -38,7 +38,7 @@ export function Header() {
   return (
     <>
       <div className="bg-ink px-4 py-2.5 inicio:border-b inicio:border-white/10 inicio:bg-noite text-center text-[13px] font-medium text-white">
-        Stock atualizado ao minuto · Fatura no teu email logo após o pagamento · Devoluções na tua conta
+        Stock atualizado ao minuto · Fatura no teu email logo após o pagamento · Portes grátis
       </div>
       <header className="flex flex-wrap inicio:bg-noite inicio:text-white items-center justify-between gap-x-8 gap-y-3 px-[clamp(16px,3vw,40px)] py-4">
         <Link href="/" aria-label="fragranGSI, página inicial">

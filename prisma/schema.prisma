@@ -135,3 +135,24 @@ model IntegrationLog {
   @@index([createdAt])
   @@index([system, status])
 }
+
+// Decisões sugeridas pelo Analista IA («Analisar a loja»): a IA propõe, uma pessoa aprova
+// («Aplicar») e o robô executa no SAP (promoção K004, entrada de stock) ou a loja muda o
+// destaque. Guarda os números em que a sugestão se baseou, para depois medir o efeito.
+model AiSuggestion {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  batchId     String // uma análise = um lote de sugestões
+  kind        String // "promocao" | "terminar_promocao" | "stock" | "destacar" | "tirar_destaque"
+  sapProduct  String
+  productName String
+  title       String // frase curta da IA, ex.: "Promoção de 15% na Brisa Salgada"
+  reason      String // porquê, com os números
+  params      Json // { pct, until } | { quantity } | {}
+  metrics     Json // métricas do perfume no momento da análise (calculadas no servidor)
+  status      String    @default("pendente") // "pendente" | "a aplicar" | "aplicada" | "ignorada" | "erro"
+  message     String? // resultado da aplicação (ex.: erro do robô)
+  appliedAt   DateTime?
+
+  @@index([status])
+}

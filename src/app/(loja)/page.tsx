@@ -28,7 +28,7 @@ const MARQUEE = [
   "Fatura na hora no teu email",
   "Assistente com IA",
   "MB WAY, Multibanco ou cartão",
-  "Devoluções na tua conta",
+  "Portes grátis",
 ];
 
 // Momentos → filtro de família do catálogo (o filtro já aceita várias famílias)

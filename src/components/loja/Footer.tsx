@@ -10,7 +10,6 @@ const columns = [
   // TODO: páginas de ajuda ainda não existem
   { title: "Ajuda", links: [
     { href: "#", label: "Envios" },
-    { href: "#", label: "Devoluções" },
     { href: "#", label: "Contactos" },
   ] },
   { title: "Conta", links: [

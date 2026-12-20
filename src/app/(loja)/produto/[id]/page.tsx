@@ -24,11 +24,10 @@ const PYRAMID = [
   { key: "baseNotes", title: "Fundo", when: "Até ao fim do dia", width: "w-full", mix: 100 },
 ] as const;
 
-// TODO: prazos de envio e devoluções ainda não estão definidos (devoluções no SAP não estão ativas)
 const INFO_BOXES = [
-  { title: "Envio", text: "[PRAZO DE ENVIO]" },
+  { title: "Envio", text: "Grátis, em 2 a 4 dias úteis" },
   { title: "Pagamento", text: "MB WAY, Multibanco ou cartão" },
-  { title: "Devoluções", text: "Pedes na tua conta" },
+  { title: "Fatura", text: "Na tua conta, logo após a compra" },
 ];
 
 const splitNotes = (s: string) => s.split(",").map((n) => n.trim()).filter(Boolean);

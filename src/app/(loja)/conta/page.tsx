@@ -75,8 +75,7 @@ function SignIn({ creating, voltar }: { creating: boolean; voltar: string }) {
         <div className="relative flex flex-col gap-4.5">
           <h2 className="title text-[clamp(36px,4vw,56px)] leading-[0.95]">Tudo o que compras, <Accent>num só sítio.</Accent></h2>
           <ul className="flex flex-col gap-2.5 text-base">
-            {/* TODO: as devoluções na conta ainda não existem (API de devoluções do SAP inativa) */}
-            {["Encomendas e faturas sempre à mão", "Devoluções em poucos cliques", "Checkout mais rápido com os teus dados"].map((t) => (
+            {["Encomendas e faturas sempre à mão", "Acompanhas cada encomenda até à entrega", "Checkout mais rápido com os teus dados"].map((t) => (
               <li key={t} className="flex items-center gap-3">
                 <span aria-hidden className="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-lima text-ink"><CheckIcon /></span>
                 {t}

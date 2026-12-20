@@ -25,7 +25,6 @@ const paths: Record<string, React.ReactNode> = {
     </>
   ),
   faturas: (<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>),
-  devolucoes: (<><path d="M9 14l-5-5 5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>),
   integracao: (
     <>
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
@@ -50,7 +49,6 @@ const items = [
   { href: "/admin/encomendas", label: "Encomendas", icon: "encomendas", ready: true },
   { href: "/admin/clientes", label: "Clientes", icon: "clientes", ready: true },
   { href: "/admin/faturas", label: "Faturas", icon: "faturas", ready: true },
-  { href: "/admin/devolucoes", label: "Devoluções", icon: "devolucoes", ready: false },
   { href: "/admin/integracao", label: "Integração", icon: "integracao", ready: true },
 ];
 
