@@ -24,36 +24,36 @@
     <!-- Browser <-> Next.js -->
     <path d="M482 132 V206" marker-end="url(#seta)"/>
     <path d="M518 206 V132" marker-end="url(#seta)"/>
-    <!-- Next.js <-> Moloni -->
+    <!-- Next.js <-> Gemini -->
     <path d="M378 240 H252" marker-end="url(#seta)"/>
     <path d="M252 270 H378" marker-end="url(#seta)"/>
-    <!-- Next.js <-> SAP -->
+    <!-- Next.js <-> SAP (leituras OData) -->
     <path d="M622 240 H780" marker-end="url(#seta)"/>
     <path d="M780 270 H622" marker-end="url(#seta)"/>
     <!-- Next.js <-> BD -->
-    <path d="M485 342 V458" marker-end="url(#seta)"/>
-    <path d="M515 458 V342" marker-end="url(#seta)"/>
-    <!-- Next.js <-> Gemini -->
-    <path d="M420 342 V385 H140 V458" marker-start="url(#seta)" marker-end="url(#seta)"/>
+    <path d="M420 342 V385 H200 V452" marker-start="url(#seta)" marker-end="url(#seta)"/>
+    <!-- Next.js -> robô -->
+    <path d="M580 342 V385 H800 V452" marker-end="url(#seta)"/>
+    <!-- robô -> SAP (escritas pelo Fiori) -->
+    <path d="M880 462 V334" marker-end="url(#seta)"/>
   </g>
-  <!-- Next.js <-> Auth0 -->
-  <path d="M580 342 V385 H860 V458" stroke="#1A1917" stroke-width="2" fill="none" marker-start="url(#seta)" marker-end="url(#seta)"/>
 
   <!-- etiquetas das ligações -->
   <g font-size="11.5" fill="#1A1917">
     <text x="472" y="174" text-anchor="end">Pedidos HTTPS</text>
     <text x="528" y="174">Páginas / JSON</text>
 
-    <text x="315" y="232" text-anchor="middle">REST</text>
-    <text x="315" y="287" text-anchor="middle" font-weight="bold">Token OAuth2</text>
+    <text x="315" y="232" text-anchor="middle">REST (JSON)</text>
+    <text x="315" y="287" text-anchor="middle" font-weight="bold">API key</text>
 
-    <text x="701" y="232" text-anchor="middle">OData v2</text>
-    <text x="701" y="287" text-anchor="middle" font-weight="bold">Token CSRF</text>
+    <text x="701" y="232" text-anchor="middle">OData v2 (leituras)</text>
+    <text x="701" y="287" text-anchor="middle" font-weight="bold">Basic auth + CSRF</text>
 
-    <text x="525" y="404">Prisma ORM</text>
+    <text x="310" y="377" text-anchor="middle">Prisma ORM</text>
+    <text x="690" y="377" text-anchor="middle">fila de robôs</text>
 
-    <text x="280" y="377" text-anchor="middle" font-weight="bold">API key</text>
-    <text x="720" y="377" text-anchor="middle" font-weight="bold">Token JWT</text>
+    <text x="890" y="392">Fiori</text>
+    <text x="890" y="407" font-weight="bold">escritas</text>
   </g>
 
   <!-- ============ BROWSER (React) ============ -->
@@ -74,45 +74,41 @@
   <text x="500" y="306" text-anchor="middle" font-size="11" fill="#5F5B54">API Routes + Server Actions</text>
   <text x="500" y="321" text-anchor="middle" font-size="11" fill="#5F5B54">withLog() → log de integração</text>
 
-  <!-- ============ MOLONI ============ -->
-  <g transform="translate(140 232)">
-    <ellipse cx="-14" cy="0" rx="7" ry="17" transform="rotate(-28 -14 0)" fill="#7FC8F2"/>
-    <ellipse cx="0" cy="-4" rx="7" ry="19" fill="#2D8FD5"/>
-    <ellipse cx="14" cy="0" rx="7" ry="17" transform="rotate(28 14 0)" fill="#1C5FA8"/>
-  </g>
-  <text x="140" y="280" text-anchor="middle" font-size="30" font-weight="bold" fill="#1B2A4A" letter-spacing="-0.5">moloni</text>
-  <text x="140" y="300" text-anchor="middle" font-size="11" fill="#5F5B54">Clientes e faturas-recibo</text>
+  <!-- ============ GEMINI ============ -->
+  <path d="M140 210 C143 234 152 243 176 246 C152 249 143 258 140 282 C137 258 128 249 104 246 C128 243 137 234 140 210 Z" fill="url(#gemini)"/>
+  <text x="140" y="304" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">Google Gemini</text>
+  <text x="140" y="319" text-anchor="middle" font-size="11" fill="#5F5B54">Assistente, analista e gestor IA</text>
 
   <!-- ============ SAP ============ -->
   <path d="M800 222 H928 L866 284 H800 Z" fill="url(#sap)"/>
   <text x="806" y="264" font-size="30" font-weight="bold" fill="#FFFFFF" letter-spacing="-0.5">SAP</text>
-  <text x="864" y="304" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">SAP S/4HANA</text>
-  <text x="864" y="319" text-anchor="middle" font-size="11" fill="#5F5B54">Produtos, preços, stock, clientes</text>
+  <text x="864" y="304" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">SAP S/4HANA (S20)</text>
+  <text x="864" y="319" text-anchor="middle" font-size="11" fill="#5F5B54">Produtos, preços, stock, clientes, vendas</text>
 
   <!-- ============ BASE DE DADOS ============ -->
   <g fill="#E8F1FB" stroke="#0F80CC" stroke-width="2">
-    <path d="M455 474 V530 A45 12 0 0 0 545 530 V474"/>
-    <ellipse cx="500" cy="474" rx="45" ry="12"/>
-    <path d="M455 502 A45 12 0 0 0 545 502" fill="none"/>
+    <path d="M155 474 V530 A45 12 0 0 0 245 530 V474"/>
+    <ellipse cx="200" cy="474" rx="45" ry="12"/>
+    <path d="M155 502 A45 12 0 0 0 245 502" fill="none"/>
   </g>
-  <text x="500" y="568" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">SQLite + Prisma 7</text>
-  <text x="500" y="583" text-anchor="middle" font-size="11" fill="#5F5B54">Utilizadores, carrinho, fichas, encomendas, log</text>
+  <text x="200" y="568" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">PostgreSQL (Supabase) + Prisma 7</text>
+  <text x="200" y="583" text-anchor="middle" font-size="11" fill="#5F5B54">Contas, carrinhos, fichas, encomendas, log</text>
 
-  <!-- ============ GEMINI ============ -->
-  <path d="M140 466 C143 490 152 499 176 502 C152 505 143 514 140 538 C137 514 128 505 104 502 C128 499 137 490 140 466 Z" fill="url(#gemini)"/>
-  <text x="140" y="568" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">Google Gemini</text>
-  <text x="140" y="583" text-anchor="middle" font-size="11" fill="#5F5B54">Assistente e analista IA</text>
-
-  <!-- ============ AUTH0 (planeado) ============ -->
-  <g transform="translate(860 502)">
-    <path d="M0 -36 L26 -26 L22 14 C18 24 8 32 0 36 C-8 32 -18 24 -22 14 L-26 -26 Z" fill="#EB5424"/>
-    <path d="M0 -20 L5 -6 L19 -6 L8 3 L12 17 L0 8 L-12 17 L-8 3 L-19 -6 L-5 -6 Z" fill="#FFFFFF"/>
+  <!-- ============ ROBÔ (RPA) ============ -->
+  <g transform="translate(800 504)">
+    <line x1="0" y1="-38" x2="0" y2="-28" stroke="#5B2EFF" stroke-width="3"/>
+    <circle cx="0" cy="-41" r="4" fill="#D4FF3F" stroke="#5B2EFF" stroke-width="2"/>
+    <rect x="-34" y="-28" width="68" height="52" rx="12" fill="#5B2EFF"/>
+    <rect x="-24" y="-17" width="48" height="24" rx="8" fill="#16121D"/>
+    <circle cx="-11" cy="-5" r="5" fill="#D4FF3F"/>
+    <circle cx="11" cy="-5" r="5" fill="#D4FF3F"/>
+    <rect x="-12" y="13" width="24" height="4" rx="2" fill="#FFFFFF"/>
   </g>
-  <text x="860" y="568" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">Auth0</text>
-  <text x="860" y="583" text-anchor="middle" font-size="11" fill="#5F5B54">Login de clientes e role admin</text>
+  <text x="800" y="568" text-anchor="middle" font-size="13" font-weight="bold" fill="#1A1917">Robô RPA (Playwright)</text>
+  <text x="800" y="583" text-anchor="middle" font-size="11" fill="#5F5B54">Cliques no Fiori: produtos, preços, stock, clientes, vendas</text>
 
   <!-- legenda -->
   <g font-size="10.5" fill="#5F5B54">
-    <text x="960" y="624" text-anchor="end">Credenciais só no servidor (.env) · nada chega ao browser</text>
+    <text x="960" y="624" text-anchor="end">Login próprio (bcrypt + sessão em cookie) · credenciais só no servidor (.env), nada chega ao browser</text>
   </g>
 </svg>

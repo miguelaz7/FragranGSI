@@ -1,16 +1,11 @@
 import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 
 const columns = [
   { title: "Loja", links: [
     { href: "/catalogo", label: "Todos os perfumes" },
     { href: "/assistente", label: "Descobre o teu perfume" },
-    { href: "/catalogo", label: "Novidades" }, // TODO: ainda não há ordenação por novidade
-  ] },
-  // TODO: páginas de ajuda ainda não existem
-  { title: "Ajuda", links: [
-    { href: "#", label: "Envios" },
-    { href: "#", label: "Contactos" },
   ] },
   { title: "Conta", links: [
     { href: "/conta", label: "Entrar" },
@@ -25,19 +20,10 @@ export function Footer() {
         <div className="flex flex-wrap justify-between gap-12">
           <div className="flex max-w-[480px] flex-[1_1_360px] flex-col gap-4.5">
             <span className="font-display text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em]">
-              Lançamentos e novidades, primeiro para ti.
+              Não sabes qual escolher? Pergunta ao assistente.
             </span>
-            {/* TODO: a newsletter ainda não está ligada a nada (não guarda o email) */}
-            <form className="flex flex-wrap gap-2">
-              <label htmlFor="news-email" className="sr-only">O teu email</label>
-              <input
-                id="news-email"
-                type="email"
-                placeholder="o-teu@email.pt"
-                className="h-13 min-w-0 flex-[1_1_220px] rounded-full border border-ink-line bg-ink-2 px-5 text-[15px] text-white placeholder:text-muted-escuro"
-              />
-              <button type="button" className="btn-lift h-13 rounded-full bg-lima px-6 text-[15px] font-bold text-ink">Subscrever</button>
-            </form>
+            <span className="text-[15px] text-muted-escuro">Responde a quatro perguntas e a IA sugere-te os perfumes da coleção que combinam contigo.</span>
+            <ButtonLink href="/assistente" variant="lima" className="self-start">Descobre o teu perfume</ButtonLink>
           </div>
           <div className="flex flex-wrap gap-12">
             {columns.map((col) => (
@@ -52,7 +38,7 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap items-end justify-between gap-6 border-t border-ink-line pt-8">
           <Logo className="text-[clamp(64px,11vw,168px)] leading-[0.82] tracking-[-0.06em]" accent="text-lima" />
-          <span className="text-[13px] text-muted-escuro">Projeto académico IAIE · UMinho 2026/27</span>
+          <span className="text-right text-[13px] text-muted-escuro">Portes grátis · entrega em 2 a 4 dias úteis<br />Projeto académico IAIE · UMinho 2026/27</span>
         </div>
       </div>
     </footer>

@@ -22,10 +22,10 @@ import { Pill } from "@/components/ui/Pill";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon } from "@/components/ui/icons";
 
-// TODO: "MB WAY, Multibanco ou cartão" e "Fatura na hora" dependem do checkout, que ainda está em construção
+// Faixa em movimento da página inicial (o pagamento é simulado: escolhe-se o método no checkout)
 const MARQUEE = [
   "Stock em tempo real",
-  "Fatura na hora no teu email",
+  "Fatura emitida pelo SAP",
   "Assistente com IA",
   "MB WAY, Multibanco ou cartão",
   "Portes grátis",
@@ -226,7 +226,7 @@ async function Featured() {
   return (
     <section className={`${PAGE} flex flex-col gap-8 pt-24`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        {/* TODO: o mockup numera "N.º 1…4" por vendas; por agora são os destaques escolhidos no backoffice */}
+        {/* Os destaques escolhidos no backoffice (ou pelo Gestor de loja com IA) */}
         <h2 className={sectionTitle}>
           Os mais <Accent>desejados</Accent>
         </h2>

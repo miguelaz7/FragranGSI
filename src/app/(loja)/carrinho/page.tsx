@@ -175,10 +175,9 @@ async function Cart() {
               <span className="text-muted">Subtotal · {countLabel}</span>
               <span className="font-bold">{formatEur(cart.total)}</span>
             </div>
-            {/* TODO: portes ainda não definidos; o código promocional do mockup não existe */}
             <div className="flex justify-between gap-3 text-[15px]">
               <span className="text-muted">Portes</span>
-              <span className="font-bold">Calculados no checkout</span>
+              <span className="font-bold">Grátis</span>
             </div>
             <div className="flex items-baseline justify-between border-t-2 border-linha pt-4">
               <span className="text-[17px] font-extrabold">Total</span>
@@ -197,7 +196,7 @@ async function Cart() {
                 <span className="text-[13px] font-semibold text-erro">Corrige os artigos assinalados para continuar.</span>
               </>
             )}
-            {/* TODO: métodos de pagamento do mockup; o checkout ainda está em construção */}
+            {/* Métodos aceites no checkout (pagamento simulado) */}
             <div className="flex flex-wrap justify-center gap-1.5">
               {["MB WAY", "Multibanco", "Cartão"].map((m) => (
                 <span key={m} className="rounded-full bg-white px-3 py-1.5 text-[13px] font-bold">{m}</span>

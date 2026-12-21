@@ -43,7 +43,7 @@ export function PaymentPicker() {
       )}
       {pay === "mb" && (
         <div className="rounded-[20px] bg-nevoa px-4.5 py-4 text-[15px] leading-normal">
-          A referência Multibanco aparece no passo seguinte e segue também para o teu email. A encomenda é preparada assim que o pagamento for confirmado.
+          Pagas com a referência Multibanco no homebanking ou numa caixa. A encomenda é preparada assim que o pagamento for confirmado.
         </div>
       )}
       {pay === "card" && (

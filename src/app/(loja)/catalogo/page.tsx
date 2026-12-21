@@ -28,7 +28,6 @@ type Filters = {
 };
 
 const SORTS = [
-  // TODO: o mockup tem "Mais populares"; ainda não há dados de popularidade
   { value: "nome", label: "Nome: A–Z" },
   { value: "preco-asc", label: "Preço: mais baixo" },
   { value: "preco-desc", label: "Preço: mais alto" },

@@ -37,10 +37,7 @@ export function ProductCard({ product, badge }: { product: CatalogProduct; badge
         <div className="mt-2.5 flex min-h-11 items-center justify-between gap-3">
           <Price product={product} />
           {out ? (
-            // TODO: "Avisa-me" ainda não existe (aviso de reposição); por agora abre o produto
-            <Link href={href} className="btn-lift inline-flex h-11 items-center rounded-full border-2 border-ink px-4 text-[13px] font-extrabold">
-              Avisa-me
-            </Link>
+            <span className="inline-flex h-11 items-center rounded-full bg-nevoa px-4 text-[13px] font-extrabold text-muted">Esgotado</span>
           ) : (
             product.price !== null && <QuickAdd sapProduct={product.sapProduct} name={product.name} />
           )}
