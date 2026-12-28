@@ -4,8 +4,8 @@ import { AnalystProvider } from "@/components/admin/AnalystProvider";
 import { AnalystWidget } from "@/components/admin/AnalystWidget";
 
 // Layout do backoffice (fundo névoa, barra lateral escura).
-// O backoffice não tem login (decisão do grupo, 20/12): a app corre só em localhost para a
-// apresentação. Num ambiente real ficaria reservado a utilizadores com User.role = "admin".
+// O backoffice não tem login porque a app corre só em localhost.
+// Num ambiente real ficaria reservado a utilizadores com User.role = "admin".
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     // O AnalystProvider guarda as conversas do Analista IA para todo o backoffice

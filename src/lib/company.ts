@@ -1,5 +1,5 @@
 // Dados da empresa (fictícia) que aparecem nos documentos da loja, como a fatura.
-// Decididos pelo grupo a 06/12. O NIPC é inventado e tem o dígito de controlo errado de
+// O NIPC é inventado e tem o dígito de controlo errado de
 // propósito, para não ser o de nenhuma empresa real.
 // Fatura sem ATCUD nem QR code da AT e sem certificação do software: não tem validade fiscal.
 

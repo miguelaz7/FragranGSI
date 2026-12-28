@@ -1,7 +1,7 @@
 // IVA dos preços. O SAP guarda o preço de venda (condição PR00) SEM IVA e, ao faturar,
 // soma o IVA da empresa que vende: Global Bike Germany (DE00), 19% (taxa normal alemã).
 // A loja mostra os preços COM IVA; para o total da loja bater com a fatura do SAP, usa a
-// mesma taxa. (Decisão de 28/11; antes o PR00 guardava o preço já com IVA.)
+// mesma taxa.
 
 export const VAT_RATE = 0.19;
 
