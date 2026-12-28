@@ -2,7 +2,7 @@
 // Master Data", sem OData.
 // Criar = copiar o cliente modelo (MODELO_CLIENTE), que já está pronto para vender: funções
 // FLCU01 (vendas) e FLCU00 (contabilidade), empresa DE00 com conta de reconciliação, áreas
-// de vendas DS00/WH/BI e DS00/WH/AS com IVA, pagamento e Incoterms (ver CLAUDE.md → Vendas).
+// de vendas DS00/WH/BI e DS00/WH/AS com IVA, pagamento e Incoterms.
 // Passos: abrir o modelo → Copy → diálogo "Select Organizational Data to Copy" (empresa e
 // áreas de vendas marcadas) → OK abre o rascunho → trocar nome e morada → Create. O nº do
 // parceiro lê-se do endereço da página depois de ativar.

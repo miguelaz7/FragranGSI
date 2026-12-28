@@ -4,7 +4,7 @@ import { parseODataDate, sapConfig, sapGet } from "./sap";
 
 // Leitura de uma fatura do SAP (OData, só GET), no serviço da app Fiori "Manage Billing
 // Documents". Serve para mostrar a fatura na loja e no backoffice. (O PDF oficial do SAP
-// sai em SAPWIN para o robô; ver CLAUDE.md → Vendas.)
+// sai em SAPWIN para o robô.)
 
 const SERVICE = "SD_CUSTOMER_INVOICES_MANAGE";
 

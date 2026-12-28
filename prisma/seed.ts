@@ -2,7 +2,7 @@
 // Correr com: npx prisma db seed
 //
 // O nome, o preço e o stock NÃO estão aqui: vêm do SAP. Cada entrada tem de
-// usar o nº de material real do SAP (ver CLAUDE.md, "Perfumes no SAP").
+// usar o nº de material real do SAP.
 import "dotenv/config";
 import { db } from "../src/lib/db";
 

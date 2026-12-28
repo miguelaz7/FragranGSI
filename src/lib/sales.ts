@@ -12,7 +12,7 @@ import { faturarEntrega } from "@/lib/rpa/fatura.mjs";
 import { enqueueRpa } from "@/lib/rpa-queue";
 
 // Vendas: o checkout grava a encomenda na BD (rápido) e o robô faz a venda no SAP em segundo
-// plano, pelo Fiori/WebGUI (ver CLAUDE.md → Vendas):
+// plano, pelo Fiori/WebGUI:
 //   1. cliente com parceiro no SAP (cria-o se ainda não existir, por cópia do modelo)
 //   2. encomenda de venda (Manage Sales Orders V2)  → Order.sapSalesOrder
 //   3. entrega + saída de mercadoria (VL01N)        → Order.sapDelivery, status "Enviada"

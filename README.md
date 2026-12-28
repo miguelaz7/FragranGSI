@@ -152,5 +152,3 @@ docs/                  arquitetura e design
 ```
 
 **Tecnologias:** Next.js 16, React 19, Tailwind CSS 4, Prisma 7, PostgreSQL, Playwright e Google Gemini.
-
-O [`CLAUDE.md`](CLAUDE.md) tem o detalhe todo: decisões do grupo, serviços SAP testados e o funcionamento de cada fluxo.
