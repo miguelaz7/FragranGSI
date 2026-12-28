@@ -1,11 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
-import { saveProduct, type ProductFormState } from "@/app/admin/produtos/actions";
+import { useState } from "react";
+import { saveProduct } from "@/app/admin/produtos/actions";
 import { CONCENTRATIONS, FAMILIES, GENDERS } from "@/lib/product-options";
+import { useKeptForm } from "@/lib/use-kept-form";
+import type { BottleInfo } from "@/lib/bottle";
+import { BottleEditor } from "@/components/admin/BottleEditor";
+import type { ProfileInfo } from "@/lib/design";
+import { ProfileEditor } from "@/components/admin/ProfileEditor";
 
-type Info = {
-  family: string;
+type Info = BottleInfo & ProfileInfo & {
   gender: string;
   concentration: string;
   sizeMl: number;
@@ -13,7 +17,6 @@ type Info = {
   heartNotes: string;
   baseNotes: string;
   description: string;
-  imageUrl: string | null;
   featured: boolean;
   visible: boolean;
 };
@@ -25,7 +28,12 @@ const label = "flex flex-col gap-1.5 text-[13px] font-semibold";
 // Formulário da ficha da loja (BD local). Em modo "novo" pede também o código SAP.
 // Em modo "novo", `sapProduct` é o código sugerido (último + 1), que se pode alterar.
 export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar"; sapProduct?: string; info?: Info | null }) {
-  const [state, action, pending] = useActionState<ProductFormState, FormData>(saveProduct, null);
+  // useKeptForm: um erro (ou guardar) não apaga o que está escrito
+  const { state, action, pending, formRef, onSubmit } = useKeptForm(saveProduct);
+  // Só para mostrar o frasco e o perfil automáticos enquanto se preenche
+  const [code, setCode] = useState(sapProduct ?? "");
+  const [family, setFamily] = useState(info?.family ?? "");
+  const [concentration, setConcentration] = useState(info?.concentration ?? "");
   const err = state?.errors ?? {};
 
   const field = (name: string) => ({
@@ -37,14 +45,14 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
     err[name] && <span id={`${name}-erro`} className="text-xs font-normal text-erro">{err[name]}</span>;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-5">
       <input type="hidden" name="mode" value={mode} />
 
       {mode === "novo" ? (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
           <label className={label}>
             Código do material no SAP
-            <input {...field("sapProduct")} defaultValue={sapProduct} placeholder="PERF003-093" className={`${input} uppercase`} autoComplete="off" />
+            <input {...field("sapProduct")} onChange={(e) => setCode(e.target.value.toUpperCase())} defaultValue={sapProduct} placeholder="PERF003-093" className={`${input} uppercase`} autoComplete="off" />
             <span className="text-xs font-normal text-muted">
               {sapProduct ? "Sugerido: o seguinte ao último código usado (podes alterá-lo). " : ""}
               O material é criado no SAP com este código e não se pode apagar depois.
@@ -77,7 +85,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
         <label className={label}>
           Família olfativa
-          <input {...field("family")} list="familias" defaultValue={info?.family} placeholder="ex.: Oriental amadeirado" className={input} />
+          <input {...field("family")} onChange={(e) => setFamily(e.target.value)} list="familias" defaultValue={info?.family} placeholder="ex.: Oriental amadeirado" className={input} />
           <datalist id="familias">
             {FAMILIES.map((f) => <option key={f} value={f} />)}
           </datalist>
@@ -95,7 +103,7 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
         </label>
         <label className={label}>
           Concentração
-          <select key={info?.concentration} {...field("concentration")} defaultValue={info?.concentration ?? ""} className={input}>
+          <select key={info?.concentration} {...field("concentration")} onChange={(e) => setConcentration(e.target.value)} defaultValue={info?.concentration ?? ""} className={input}>
             <option value="" disabled>Escolher…</option>
             {CONCENTRATIONS.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -132,18 +140,9 @@ export function ProductForm({ mode, sapProduct, info }: { mode: "novo" | "editar
         {error("description")}
       </label>
 
-      <div className="flex flex-wrap items-end gap-5">
-        {info?.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={info.imageUrl} alt="Foto atual" className="h-28 w-[90px] rounded-2xl object-cover" />
-        )}
-        <label className={label}>
-          {info?.imageUrl ? "Substituir foto" : "Foto"}
-          <input {...field("photo")} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm font-normal file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border-0 file:bg-nevoa file:px-4 file:font-bold" />
-          <span className="text-xs font-normal text-muted">JPG, PNG ou WebP, até 4 MB.</span>
-          {error("photo")}
-        </label>
-      </div>
+      <BottleEditor code={code} family={family} info={info} error={err.bottle} />
+
+      <ProfileEditor concentration={concentration} family={family} info={info} error={err.profile} />
 
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2">

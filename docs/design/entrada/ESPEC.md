@@ -1,5 +1,7 @@
 # Cortina de entrada — especificação
 
+> Desde 28/12 os textos não têm números nem coleções: no canto «PERFUMARIA ONLINE · GUIMARÃES» e, por baixo do título, «Há um perfume que só faz sentido na tua pele.»
+
 Ecrã escuro de ecrã inteiro **antes** do hero da loja (seletor de mood "Hoje apetece-me algo…"). Substitui o hero escuro "Cheira a ti." que está hoje no topo da `/`.
 Não tem botões nem links visíveis: o utilizador puxa a cortina para cima e a loja aparece por baixo.
 

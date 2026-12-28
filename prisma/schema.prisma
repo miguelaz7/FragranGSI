@@ -1,7 +1,7 @@
 // Base de dados local da loja.
 // O SAP é o System of Record de produtos, preços, stock e clientes;
 // aqui guardamos apenas o que o SAP não tem (contas, carrinho,
-// fotos e notas olfativas, mapeamento de IDs e o log de integração).
+// notas olfativas, mapeamento de IDs e o log de integração).
 
 generator client {
   provider = "prisma-client"
@@ -45,7 +45,7 @@ model Session {
   @@index([userId])
 }
 
-// Enriquecimento do produto SAP (o SAP não guarda fotos nem notas olfativas).
+// Enriquecimento do produto SAP (o SAP não guarda as notas olfativas).
 // O nome, o preço e o stock vêm sempre do SAP.
 model ProductInfo {
   sapProduct  String  @id // nº de material no SAP, ex.: "PERF001-093"
@@ -57,7 +57,19 @@ model ProductInfo {
   heartNotes  String
   baseNotes   String
   description String
-  imageUrl    String? // ex.: "/fotos/PERF001-093-1730000000.jpg"
+  imageUrl    String? // já não se usa (desde 28/12 a loja só mostra os frascos ilustrados)
+  // Frasco ilustrado escolhido no backoffice; tudo null = automático (bottleStyleFor em lib/bottle.ts)
+  bottleLiquid     String? // cor do líquido, ex.: "#E8A33D"
+  bottleShape      String? // "square" | "slim" | "round" | "tall" | "wide"
+  bottleCap        String? // cor da tampa
+  bottleLabel      String? // texto da etiqueta
+  bottleLabelColor String? // cor de fundo da etiqueta
+  // Perfil na página do produto (1 a 5); null = automático pela concentração e família (productProfile)
+  intensity   Int?
+  longevity   Int?
+  projection  Int?
+  sweetness   Int?
+  idealFor    String? // ocasiões separadas por vírgulas, ex.: "Noite, Encontros"
   featured    Boolean @default(false) // destaque na página inicial
   visible     Boolean @default(true) // false = escondido da loja ("remover"); no SAP não se apaga
 }

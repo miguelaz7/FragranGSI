@@ -26,7 +26,7 @@ export function ProductCard({ product, badge }: { product: CatalogProduct; badge
         <span className="absolute top-1.5 right-1.5">
           <DiscountSticker discount={product.discount} />
         </span>
-        <Bottle code={product.sapProduct} width={160} className={`mb-1.5 ${out ? "opacity-55" : ""}`} />
+        <Bottle code={product.sapProduct} info={info} width={160} className={`mb-1.5 ${out ? "opacity-55" : ""}`} />
       </Link>
       <div className="flex flex-col gap-1 rounded-[20px] bg-white p-4">
         {info && <span className="text-xs font-bold tracking-[0.08em] text-muted uppercase">{info.family}</span>}

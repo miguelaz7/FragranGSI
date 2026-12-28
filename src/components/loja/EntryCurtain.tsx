@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Bottle, { sideGeometry, type BottleShape } from "@/components/Bottle";
+import Bottle, { sideGeometry } from "@/components/Bottle";
+import type { BottleShape } from "@/lib/bottle";
+import { COMPANY } from "@/lib/company";
 import { Logo } from "./Logo";
 
 // Cortina de entrada da página inicial (docs/design/entrada/ESPEC.md).
@@ -792,9 +794,8 @@ export function EntryCurtain({ children }: { children: React.ReactNode }) {
               className="absolute top-[22px] left-0 w-full text-center text-2xl md:top-[30px] md:left-10 md:w-auto md:text-left md:text-[28px]"
               accent="text-lima"
             />
-            {/* TODO: texto fixo; se a coleção mudar, ler o número de perfumes do catálogo */}
             <p className="absolute top-[38px] right-10 hidden text-[13px] font-bold tracking-[0.16em] text-muted-escuro md:block">
-              COLEÇÃO OUTONO 2026 · 11 PERFUMES
+              PERFUMARIA ONLINE · {COMPANY.city.toUpperCase()}
             </p>
             <div className="absolute top-[92px] left-[22px] md:top-[21vh] md:left-[6.4vw]">
               {/* O único h1 da página inicial; o hero da loja usa h2 */}
@@ -805,8 +806,8 @@ export function EntryCurtain({ children }: { children: React.ReactNode }) {
                   ti.
                 </span>
               </h1>
-              <p className="mt-[18px] w-[220px] text-base leading-normal text-muted-claro md:mt-[min(64px,4.4vw,7vh)] md:ml-1.5 md:w-[420px] md:text-xl">
-                Onze perfumes novos. Um deles é teu.
+              <p className="mt-[18px] w-[220px] text-base leading-normal text-balance text-muted-claro md:mt-[min(64px,4.4vw,7vh)] md:ml-1.5 md:w-[420px] md:text-xl">
+                Há um perfume que só faz sentido na tua pele.
               </p>
             </div>
 

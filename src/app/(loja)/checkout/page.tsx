@@ -127,7 +127,7 @@ async function Checkout({ searchParams }: { searchParams: Search }) {
           return (
             <div key={line.sapProduct} className="flex items-center gap-3.5">
               <span className={`flex h-19 w-16 shrink-0 items-end justify-center rounded-2xl ${familyStyle(p?.info?.family).tintClass}`}>
-                <Bottle code={line.sapProduct} width={44} className="mb-1" />
+                <Bottle code={line.sapProduct} info={p?.info} width={44} className="mb-1" />
               </span>
               <span className="flex flex-auto flex-col gap-0.5">
                 <span className="text-base font-extrabold">{p?.name ?? line.sapProduct}</span>

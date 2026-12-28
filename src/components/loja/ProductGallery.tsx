@@ -1,13 +1,11 @@
-"use client";
-
-import { useState } from "react";
 import Bottle from "@/components/Bottle";
+import type { BottleInfo } from "@/lib/bottle";
 
 type Props = {
   name: string;
   tint: string;
-  code: string; // material SAP (estilo do frasco)
-  photo?: string | null; // foto carregada no backoffice (ficha do produto)
+  code: string; // material SAP 
+  info: BottleInfo | null; // ficha: família e frasco personalizado
   notes: string[]; // até 4 notas, a flutuar à volta do frasco
 };
 
@@ -19,59 +17,24 @@ const NOTE_STYLES = [
   "bottom-[12%] right-[10%] bg-white [animation-duration:6.5s] [animation-delay:-3s]",
 ];
 
-// Galeria da página de produto: frasco ilustrado e, se existir, a foto real.
-export function ProductGallery({ name, tint, code, photo, notes }: Props) {
-  const [view, setView] = useState<"frasco" | "foto">("frasco");
-  const showPhoto = view === "foto" && photo;
-
+// Imagem da página de produto: o frasco ilustrado com as notas à volta.
+export function ProductGallery({ name, tint, code, info, notes }: Props) {
   return (
     <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-3">
       <div className="relative flex h-[clamp(420px,60vw,640px)] items-center justify-center overflow-hidden rounded-section" style={{ background: tint }}>
-        {showPhoto ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={`Fotografia de ${name}`} className="size-full object-cover" />
-        ) : (
-          <>
-            <div aria-hidden className="absolute aspect-square w-[min(440px,84%)] rounded-full bg-white/45" />
-            <div className="relative animate-float">
-              <Bottle code={code} width={300} label={`Frasco de ${name}`} className="h-auto max-w-[58vw]" />
-            </div>
-            {notes.slice(0, 4).map((n, i) => (
-              <span
-                key={n}
-                className={`absolute animate-float rounded-full px-4.5 py-3 text-[15px] font-extrabold text-ink shadow-[0_16px_32px_-20px_rgba(22,18,29,0.6)] ${NOTE_STYLES[i]}`}
-              >
-                {n}
-              </span>
-            ))}
-          </>
-        )}
-      </div>
-      {photo && (
-        <div role="group" aria-label="Imagens do produto" className="grid grid-cols-4 gap-3">
-          {(["frasco", "foto"] as const).map((v) => {
-            const on = view === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={on}
-                aria-label={v === "frasco" ? "Imagem 1: frasco" : "Imagem 2: fotografia"}
-                onClick={() => setView(v)}
-                className={`btn-lift flex h-24 cursor-pointer items-end justify-center overflow-hidden rounded-[20px] border-3 ${on ? "border-violeta" : "border-transparent"}`}
-                style={{ background: tint }}
-              >
-                {v === "frasco" ? (
-                  <Bottle code={code} width={52} className="mb-1.5" />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="" className="size-full object-cover" />
-                )}
-              </button>
-            );
-          })}
+        <div aria-hidden className="absolute aspect-square w-[min(440px,84%)] rounded-full bg-white/45" />
+        <div className="relative animate-float">
+          <Bottle code={code} info={info} width={300} label={`Frasco de ${name}`} className="h-auto max-w-[58vw]" />
         </div>
-      )}
+        {notes.slice(0, 4).map((n, i) => (
+          <span
+            key={n}
+            className={`absolute animate-float rounded-full px-4.5 py-3 text-[15px] font-extrabold text-ink shadow-[0_16px_32px_-20px_rgba(22,18,29,0.6)] ${NOTE_STYLES[i]}`}
+          >
+            {n}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

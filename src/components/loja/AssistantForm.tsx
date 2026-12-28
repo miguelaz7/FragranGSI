@@ -6,6 +6,7 @@ import { formatEur } from "@/lib/format";
 import { familyStyle } from "@/lib/design";
 import { MAX_TEXT, QUESTIONS, type Answers, type RecommendResult } from "@/lib/assistant-options";
 import Bottle from "@/components/Bottle";
+import type { BottleInfo } from "@/lib/bottle";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
 import { QuickAdd } from "./QuickAdd";
 
@@ -34,26 +35,26 @@ const CheckIcon = () => (
 // /api/recomendar, que escolhe os perfumes no servidor (IA ou regras).
 // As sugestões atualizam-se sozinhas depois de cada resposta (com uma pequena
 // pausa, para não fazer um pedido por clique); o texto livre envia-se com o botão.
-// families: família de cada perfume (só para a cor do frasco). Chega como promessa
+// bottles: família e frasco de cada perfume (só para o desenho). Chega como promessa
 // para o quiz aparecer logo, sem esperar pelo catálogo.
-type Families = Promise<Record<string, string>>;
+type Bottles = Promise<Record<string, BottleInfo | null>>;
 
-function RecBottle({ sapProduct, families, href }: { sapProduct: string; families: Families; href: string }) {
-  const family = use(families)[sapProduct];
+function RecBottle({ sapProduct, bottles, href }: { sapProduct: string; bottles: Bottles; href: string }) {
+  const info = use(bottles)[sapProduct];
   return (
     <Link
       href={href}
       tabIndex={-1}
       aria-hidden
       className="flex h-34 w-26 shrink-0 items-end justify-center rounded-[20px]"
-      style={{ background: familyStyle(family).tint }}
+      style={{ background: familyStyle(info?.family).tint }}
     >
-      <Bottle code={sapProduct} width={82} className="mb-1.5" />
+      <Bottle code={sapProduct} info={info} width={82} className="mb-1.5" />
     </Link>
   );
 }
 
-export function AssistantForm({ families }: { families: Families }) {
+export function AssistantForm({ bottles }: { bottles: Bottles }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<RecommendResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -209,7 +210,7 @@ export function AssistantForm({ families }: { families: Families }) {
             return (
               <div key={r.sapProduct} className="flex gap-4 rounded-card bg-ink-2 p-3.5">
                 <Suspense fallback={<span className="h-34 w-26 shrink-0 rounded-[20px] bg-nevoa" />}>
-                  <RecBottle sapProduct={r.sapProduct} families={families} href={href} />
+                  <RecBottle sapProduct={r.sapProduct} bottles={bottles} href={href} />
                 </Suspense>
                 <div className="flex min-w-0 flex-auto flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2">

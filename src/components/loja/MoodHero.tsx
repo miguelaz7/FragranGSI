@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { FAMILY_STYLES, MOODS, type MoodKey } from "@/lib/design";
 import Bottle from "@/components/Bottle";
+import type { BottleInfo } from "@/lib/bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Accent } from "@/components/ui/Title";
 import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
@@ -11,6 +12,7 @@ import { ArrowIcon, SparkleIcon } from "@/components/ui/icons";
 /** Perfume mostrado no hero para um mood (dados reais, preparados no servidor). */
 export type HeroPick = {
   sapProduct: string;
+  bottle: BottleInfo | null;
   name: string;
   family: string;
   notes: string;
@@ -82,6 +84,7 @@ export function MoodHero({ picks }: { picks: Partial<Record<MoodKey, HeroPick | 
             <Bottle
               // Sem perfume (catálogo a carregar ou sem stock): frasco na cor da família do mood
               code={pick?.sapProduct}
+              info={pick?.bottle}
               style={pick ? undefined : { liquid: FAMILY_STYLES[mood.families[0]].strong, shape: "square" }}
               width={290}
               label={pick ? `Frasco de ${pick.name}` : undefined}

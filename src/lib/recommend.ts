@@ -56,7 +56,7 @@ function describe(p: CatalogProduct) {
 }
 
 function toRec(p: CatalogProduct, index: number, why: string): Recommendation {
-  return { sapProduct: p.sapProduct, name: p.name, price: p.price!, imageUrl: p.info?.imageUrl ?? null, match: LABELS[index] ?? "Opção", why };
+  return { sapProduct: p.sapProduct, name: p.name, price: p.price!, match: LABELS[index] ?? "Opção", why };
 }
 
 async function withGemini(candidates: CatalogProduct[], a: Answers): Promise<Recommendation[]> {

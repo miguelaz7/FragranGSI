@@ -97,7 +97,7 @@ async function Product({ params }: { params: PageProps<"/produto/[id]">["params"
           name={product.name}
           tint={style.tint}
           code={product.sapProduct}
-          photo={info?.imageUrl}
+          info={info}
           notes={floatingNotes}
         />
 

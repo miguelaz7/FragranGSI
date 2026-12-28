@@ -148,7 +148,7 @@ async function Confirmation({ params }: { params: Params }) {
               return (
                 <div key={item.id} className="flex items-center gap-4">
                   <span className={`flex h-21.5 w-18 shrink-0 items-end justify-center rounded-[18px] ${familyStyle(info?.family).tintClass}`}>
-                    <Bottle code={item.sapProduct} width={50} className="mb-1" />
+                    <Bottle code={item.sapProduct} info={info} width={50} className="mb-1" />
                   </span>
                   <span className="flex flex-auto flex-col gap-0.5">
                     <span className="text-[17px] font-extrabold">{item.name}</span>

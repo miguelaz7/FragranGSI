@@ -3,8 +3,9 @@
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
+import { MAX_IDEAL, MAX_IDEAL_LENGTH, METERS, splitIdeal } from "@/lib/design";
+import { MAX_BOTTLE_LABEL, isBottleShape, isHexColor } from "@/lib/bottle";
 import { db } from "@/lib/db";
-import { findPhotoFor, savePhoto } from "@/lib/photos";
 import { addStockViaRpa, changeDiscountViaRpa, changePriceViaRpa, createProductViaRpa } from "@/lib/rpa-products";
 import { getSapPriceRecord } from "@/lib/integration/sap-prices";
 import { sapToday } from "@/lib/integration/sap";
@@ -17,9 +18,10 @@ import { CONCENTRATIONS, GENDERS } from "@/lib/product-options";
 // Todas as escritas no SAP são feitas pelo Fiori (RPA, src/lib/rpa-products.ts): demoram,
 // por isso correm depois de responder (after) e o progresso fica no monitor de integração.
 
-export type ProductFormState = { ok: boolean; message: string; errors?: Record<string, string> } | null;
+export type ProductFormState = { ok?: boolean; message: string; errors?: Record<string, string> } | null;
 
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim();
+const meter = (fd: FormData, name: string) => (text(fd, name) ? Number(text(fd, name)) : null);
 
 export async function saveProduct(_prev: ProductFormState, fd: FormData): Promise<ProductFormState> {
   const mode = text(fd, "mode"); // "novo" | "editar"
@@ -41,6 +43,18 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
     description: text(fd, "description"),
     featured: fd.get("featured") === "on",
     visible: fd.get("visible") === "on",
+    // Frasco: em automático o formulário não envia estes campos (ficam null)
+    bottleLiquid: text(fd, "bottleLiquid") || null,
+    bottleShape: text(fd, "bottleShape") || null,
+    bottleCap: text(fd, "bottleCap") || null,
+    bottleLabel: text(fd, "bottleLabel") || null,
+    bottleLabelColor: text(fd, "bottleLabelColor") || null,
+    // Perfil: em automático também não vem no formulário
+    intensity: meter(fd, "intensity"),
+    longevity: meter(fd, "longevity"),
+    projection: meter(fd, "projection"),
+    sweetness: meter(fd, "sweetness"),
+    idealFor: splitIdeal(text(fd, "idealFor")).join(", ") || null,
   };
 
   // --- Validação ---
@@ -59,33 +73,29 @@ export async function saveProduct(_prev: ProductFormState, fd: FormData): Promis
   for (const f of ["topNotes", "heartNotes", "baseNotes", "description"] as const) {
     if (!data[f]) errors[f] = "Campo obrigatório.";
   }
+  const colors = [data.bottleLiquid, data.bottleCap, data.bottleLabelColor];
+  if (colors.some((c) => c && !isHexColor(c)) || (data.bottleShape && !isBottleShape(data.bottleShape))) {
+    errors.bottle = "Cor ou forma do frasco inválida.";
+  } else if (data.bottleLabel && data.bottleLabel.length > MAX_BOTTLE_LABEL) {
+    errors.bottle = `O texto da etiqueta pode ter até ${MAX_BOTTLE_LABEL} caracteres.`;
+  }
+  if (METERS.some(({ key }) => data[key] !== null && ![1, 2, 3, 4, 5].includes(data[key]))) {
+    errors.profile = "Cada valor do perfil vai de 1 a 5.";
+  }
+  const ideal = splitIdeal(data.idealFor ?? "");
+  if (ideal.length > MAX_IDEAL || ideal.some((t) => t.length > MAX_IDEAL_LENGTH)) {
+    errors.profile = `Indica até ${MAX_IDEAL} ocasiões, cada uma com até ${MAX_IDEAL_LENGTH} caracteres.`;
+  }
   if (Object.keys(errors).length > 0) return { ok: false, message: "Corrige os campos assinalados.", errors };
 
   if (mode === "novo" && (await db.productInfo.findUnique({ where: { sapProduct } }))) {
     return { ok: false, message: "Já existe uma ficha para este código.", errors: { sapProduct: "Código já usado." } };
   }
 
-  // --- Foto (opcional) ---
-  let imageUrl: string | undefined;
-  const photo = fd.get("photo");
-  if (photo instanceof File && photo.size > 0) {
-    try {
-      imageUrl = await savePhoto(photo, sapProduct);
-    } catch (e) {
-      return { ok: false, message: (e as Error).message, errors: { photo: (e as Error).message } };
-    }
-  }
-
-  // Sem foto enviada e sem foto na ficha: usa a foto com o nome do código, se existir
-  if (!imageUrl) {
-    const current = await db.productInfo.findUnique({ where: { sapProduct }, select: { imageUrl: true } });
-    if (!current?.imageUrl) imageUrl = (await findPhotoFor(sapProduct)) ?? undefined;
-  }
-
   await db.productInfo.upsert({
     where: { sapProduct },
-    update: { ...data, ...(imageUrl && { imageUrl }) },
-    create: { sapProduct, ...data, imageUrl },
+    update: data,
+    create: { sapProduct, ...data },
   });
   updateTag("catalogo"); // a loja passa a mostrar a ficha nova já no próximo pedido
 

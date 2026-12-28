@@ -14,7 +14,6 @@ export type Recommendation = {
   sapProduct: string;
   name: string;
   price: number;
-  imageUrl: string | null;
   match: string; // ex.: "Melhor correspondência"
   why: string;
 };

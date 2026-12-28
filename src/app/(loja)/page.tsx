@@ -17,6 +17,7 @@ import { CatalogError } from "@/components/loja/CatalogError";
 import { MoodHero, type HeroPick } from "@/components/loja/MoodHero";
 import { EntryCurtain } from "@/components/loja/EntryCurtain";
 import Bottle from "@/components/Bottle";
+import { pickBottleInfo } from "@/lib/bottle";
 import { ButtonLink } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { Accent } from "@/components/ui/Title";
@@ -104,6 +105,7 @@ function SeeAll({
 function toHeroPick(p: CatalogProduct): HeroPick {
   return {
     sapProduct: p.sapProduct,
+    bottle: p.info && pickBottleInfo(p.info),
     name: p.name,
     family: p.info?.family ?? "",
     notes: shortNotes(p.info),
@@ -261,7 +263,7 @@ async function AssistantExample() {
         href={`/produto/${encodeURIComponent(p.sapProduct)}`}
         className={`flex items-center gap-3.5 rounded-[18px] px-3 py-2.5 ${familyStyle(p.info?.family).tintClass}`}
       >
-        <Bottle code={p.sapProduct} width={48} />
+        <Bottle code={p.sapProduct} info={p.info} width={48} />
         <span className="flex flex-auto flex-col gap-0.5">
           <span className="text-base font-extrabold">{p.name}</span>
           <span className="text-[13px] text-muted-2">

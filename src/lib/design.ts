@@ -80,9 +80,8 @@ export function pickByFamilies<T extends { stockStatus: StockStatus; info: { fam
 }
 
 // --- Perfil do perfume (página de produto) ---
-// A ficha não tem estes campos. Intensidade e duração seguem a concentração;
-// o resto é uma estimativa pela família.
-// TODO: valores de exemplo; passar para a ficha do produto (ProductInfo) se o grupo quiser dados reais
+// Valem os valores escolhidos na ficha. O que estiver vazio é estimado: intensidade e
+// duração pela concentração; projeção, doçura e ocasiões pela família.
 const BY_CONCENTRATION: Record<string, { intensidade: number; duracao: number }> = {
   Extrait: { intensidade: 5, duracao: 5 },
   "Eau de Parfum": { intensidade: 4, duracao: 4 },
@@ -98,17 +97,40 @@ const BY_FAMILY: Record<FamilyKey, { projecao: number; docura: number; ideal: st
   verde: { projecao: 2, docura: 1, ideal: ["Dia", "Primavera e verão", "Trabalho"] },
 };
 
-export function productProfile(info: { concentration: string; family: string }) {
-  const c = BY_CONCENTRATION[info.concentration] ?? { intensidade: 3, duracao: 3 };
-  const f = BY_FAMILY[familyKey(info.family) ?? "amadeirado"];
+// Família desconhecida: valores médios
+const UNKNOWN_FAMILY = { projecao: 3, docura: 3, ideal: ["Dia a dia"] };
+
+export const METERS = [
+  { key: "intensity", label: "Intensidade" },
+  { key: "longevity", label: "Duração" },
+  { key: "projection", label: "Projeção" },
+  { key: "sweetness", label: "Doçura" },
+] as const;
+
+export type MeterKey = (typeof METERS)[number]["key"];
+export type ProfileInfo = Record<MeterKey, number | null> & { idealFor: string | null };
+
+export const MAX_IDEAL = 4; // etiquetas "Ideal para"
+export const MAX_IDEAL_LENGTH = 24; // letras de cada uma
+
+/** "Noite, Encontros" → ["Noite", "Encontros"] (sem vazios nem repetidos). */
+export const splitIdeal = (s: string) => [...new Set(s.split(",").map((t) => t.trim()).filter(Boolean))];
+
+/** Perfil estimado pela concentração e pela família. */
+export function autoProfile(concentration: string, family: string) {
+  const c = BY_CONCENTRATION[concentration] ?? { intensidade: 3, duracao: 3 };
+  const key = familyKey(family);
+  const f = key ? BY_FAMILY[key] : UNKNOWN_FAMILY;
+  const values: Record<MeterKey, number> = { intensity: c.intensidade, longevity: c.duracao, projection: f.projecao, sweetness: f.docura };
+  return { values, ideal: f.ideal };
+}
+
+/** Perfil a mostrar: as escolhas da ficha por cima do estimado. */
+export function productProfile(info: ProfileInfo & { concentration: string; family: string }) {
+  const auto = autoProfile(info.concentration, info.family);
   return {
-    meters: [
-      { label: "Intensidade", value: c.intensidade },
-      { label: "Duração", value: c.duracao },
-      { label: "Projeção", value: f.projecao },
-      { label: "Doçura", value: f.docura },
-    ],
-    ideal: f.ideal,
+    meters: METERS.map((m) => ({ label: m.label, value: info[m.key] ?? auto.values[m.key] })),
+    ideal: info.idealFor ? splitIdeal(info.idealFor) : auto.ideal,
   };
 }
 

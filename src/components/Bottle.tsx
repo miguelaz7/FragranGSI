@@ -1,26 +1,8 @@
 // components/Bottle.tsx — frasco "realista" desenhado em SVG (igual aos mockups do canvas)
 import { useId } from "react";
+import { isDark } from "@/lib/design";
 
-export type BottleShape = "square" | "slim" | "round" | "tall" | "wide";
-
-export type BottleStyle = { liquid: string; shape: BottleShape; cap: string };
-
-// Estilo de cada perfume da ficha da coleção (chave = material SAP)
-export const bottleStyles: Record<string, BottleStyle> = {
-  "PERF001-093": { liquid: "#E8A33D", shape: "square", cap: "#16121D" }, // Âmbar Amadeirado
-  "PERF002-093": { liquid: "#F7C9A6", shape: "round", cap: "#D9A93A" },  // Flor de Laranjeira
-  "PERF003-093": { liquid: "#5F7E96", shape: "tall", cap: "#1E2A44" },   // Cedro Atlântico
-  "PERF004-093": { liquid: "#B7CF8A", shape: "wide", cap: "#C79B62" },   // Figo Verde
-  "PERF005-093": { liquid: "#7A1530", shape: "square", cap: "#16121D" }, // Rosa Noturna
-  "PERF006-093": { liquid: "#F2E27A", shape: "slim", cap: "#F4F1FA" },   // Limão do Algarve
-  "PERF007-093": { liquid: "#6B3A1E", shape: "wide", cap: "#9C7A4A" },   // Couro & Tabaco
-  "PERF008-093": { liquid: "#BFE3F2", shape: "tall", cap: "#C9CED6" },   // Brisa Salgada
-  "PERF009-093": { liquid: "#C9B3E6", shape: "round", cap: "#F4F1FA" },  // Íris Pó
-  "PERF010-093": { liquid: "#C8D27A", shape: "slim", cap: "#16121D" },   // Chá Verde & Mate
-  "PERF011-093": { liquid: "#5A2A12", shape: "square", cap: "#D9A93A" }, // Oud Imperial
-};
-
-const DEFAULT_STYLE: BottleStyle = { liquid: "#E8A33D", shape: "square", cap: "#16121D" };
+import { DEFAULT_BOTTLE, bottleStyleFor, type BottleInfo, type BottleShape, type BottleStyle } from "@/lib/bottle";
 
 // Mistura uma cor com branco (amt > 0) ou preto (amt < 0)
 function shade(hex: string, amt: number) {
@@ -43,8 +25,10 @@ const SHAPES: Record<BottleShape, [number, number, number, number]> = {
 };
 
 type Props = {
-  /** Material SAP (ex.: "PERF001-093"); usa o estilo da tabela acima */
+  /** Material SAP (ex.: "PERF001-093"): escolhe o frasco (lib/bottle.ts) */
   code?: string;
+  /** Ficha do perfume: traz o frasco personalizado e a família */
+  info?: BottleInfo | null;
   /** Ou passa o estilo diretamente */
   style?: Partial<BottleStyle>;
   /** Largura em px (a altura é proporcional, 160×220) */
@@ -80,9 +64,9 @@ export function sideGeometry(shape: BottleShape, sideW: number, right: boolean) 
   };
 }
 
-export default function Bottle({ code, style, width = 160, label, className, side, highlightX, shadowX, liquidTilt, onDark }: Props) {
+export default function Bottle({ code, info, style, width = 160, label, className, side, highlightX, shadowX, liquidTilt, onDark }: Props) {
   const uid = useId().replace(/:/g, "");
-  const s = { ...DEFAULT_STYLE, ...(code ? bottleStyles[code] : undefined), ...style };
+  const s = { ...(code ? bottleStyleFor(code, info) : DEFAULT_BOTTLE), ...style };
   const [w, h, r, capW] = SHAPES[s.shape];
   const round = s.shape === "round";
   const x = 80 - w / 2, y = 206 - h;
@@ -91,7 +75,9 @@ export default function Bottle({ code, style, width = 160, label, className, sid
   const lqY = y + Math.round(h * (round ? 0.2 : 0.17));
   const lw = Math.round(w * 0.6), lh = 30, lx = 80 - lw / 2;
   const ly = Math.round(y + h * (round ? 0.47 : 0.5) - lh / 2 + 4);
-  const fs = Math.max(6, Math.round(lw * 0.13));
+  // Textos com mais de 10 letras encolhem para caber na etiqueta
+  const fs = Math.max(6, Math.round(lw * 0.13)) * Math.min(1, 10 / Math.max(s.label.length, 1));
+  const labelInk = isDark(s.labelColor) ? "#FFFFFF" : "#16121D";
   const id = (k: string) => `fgb-${uid}-${k}`;
   const hlX = highlightX ?? x + (round ? 16 : 7);
   const hl2X = highlightX !== undefined ? 152 - highlightX : x + w - (round ? 22 : 12);
@@ -191,11 +177,11 @@ export default function Bottle({ code, style, width = 160, label, className, sid
       <rect data-fg="hl2" x={hl2X} y={y + (round ? 40 : 16)} width={3} height={h - (round ? 80 : 48)} rx={1.5} fill="#FFFFFF" opacity={0.35} />
 
       {/* etiqueta */}
-      <rect x={lx} y={ly} width={lw} height={lh} rx={3} fill="#FBF9F6" />
-      <text x={80} y={ly + 17} textAnchor="middle" fontFamily="var(--font-dm-sans), system-ui, sans-serif" fontSize={fs} fontWeight={700} letterSpacing={0.5} fill="#16121D">
-        fragranGSI
+      <rect x={lx} y={ly} width={lw} height={lh} rx={3} fill={s.labelColor} />
+      <text x={80} y={ly + 17} textAnchor="middle" fontFamily="var(--font-dm-sans), system-ui, sans-serif" fontSize={fs} fontWeight={700} letterSpacing={0.5} fill={labelInk}>
+        {s.label}
       </text>
-      <rect x={80 - Math.round(lw * 0.18)} y={ly + 22} width={Math.round(lw * 0.36)} height={1.5} fill="#16121D" opacity={0.35} />
+      <rect x={80 - Math.round(lw * 0.18)} y={ly + 22} width={Math.round(lw * 0.36)} height={1.5} fill={labelInk} opacity={0.35} />
     </svg>
   );
 }
